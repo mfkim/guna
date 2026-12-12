@@ -41,4 +41,5 @@ jobs:
       - run: uv run lotto db load
       - run: uv run lotto db verify
       - run: uv run lotto analyze --source db
+      - run: uv run lotto backtest --source db --permutations 500
       - run: uv run pytest

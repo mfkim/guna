@@ -1,7 +1,7 @@
 """PostgreSQL 19 integration tests for schema, Alembic migrations, loader, and CLI."""
 
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -247,3 +247,45 @@ def test_cli_analyze_db_empty_and_rejected(
     out = capsys.readouterr().out
     assert "=== Lotto 6/45 Analysis (db: rounds 1..20) ===" in out
     assert "[REJECT]" in out
+
+
+def test_cli_backtest_db_empty_and_significant_diff(
+    db_engine, test_db_url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["backtest", "--source", "db", "--database-url", test_db_url]) == 1
+    assert "no draws available" in capsys.readouterr().err
+
+    biased = [
+        Draw(
+            round=r,
+            drawn_on=date(2002, 12, 7) + timedelta(days=7 * (r - 1)),
+            numbers=(1, 2, 3, 4, 5, 6),
+            bonus=7,
+        )
+        for r in range(1, 31)
+    ]
+    load_draws(db_engine, biased)
+
+    assert (
+        main(
+            [
+                "backtest",
+                "--source",
+                "db",
+                "--database-url",
+                test_db_url,
+                "--warmup",
+                "5",
+                "--games",
+                "3",
+                "--permutations",
+                "200",
+                "--seed",
+                "7",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "=== Walk-Forward Backtest (db: rounds 6..30, n=25) ===" in out
+    assert "[DIFF]" in out
