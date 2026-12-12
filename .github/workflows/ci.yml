@@ -10,6 +10,22 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: lotto
+          POSTGRES_PASSWORD: lotto_ci
+          POSTGRES_DB: lotto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lotto -d lotto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lotto:lotto_ci@localhost:5432/lotto
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -20,4 +36,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run ty check src tests
+      - run: uv run alembic upgrade head
+      - run: uv run alembic check
+      - run: uv run lotto db load
+      - run: uv run lotto db verify
       - run: uv run pytest

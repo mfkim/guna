@@ -9,7 +9,10 @@ description = "Korean Lotto 6/45: data pipeline, randomness tests and backtestin
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+  "alembic>=1.14",
   "httpx>=0.28",
+  "psycopg[binary]>=3.2",
+  "sqlalchemy>=2.0",
   "tzdata>=2025.2; sys_platform == 'win32'",
 ]
 
