@@ -1,4 +1,4 @@
-"""Command line interface: ``lotto ingest | verify | score | db | analyze``."""
+"""Command line interface: ``lotto ingest | verify | score | db | analyze | backtest``."""
 
 import argparse
 import json
@@ -9,17 +9,40 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from lotto.backtest import (
+    DEFAULT_GAMES_PER_ROUND,
+    DEFAULT_PERMUTATIONS,
+    DEFAULT_SEED,
+    DEFAULT_WARMUP,
+    BacktestReport,
+    run_backtest,
+)
 from lotto.db.engine import build_engine
 from lotto.db.loader import DatabaseConflictError, load_draws, read_draws
 from lotto.features.extract import FeatureSummary, extract_features, summarize_features
 from lotto.ingest.pipeline import DRAWS_CSV, run_ingest
 from lotto.ingest.sources import IngestError, build_client
 from lotto.ingest.store import read_csv
+from lotto.models import Draw
 from lotto.scoring import rank
 from lotto.stats.randomness import DEFAULT_ALPHA, RandomnessReport, run_randomness_tests
 from lotto.validate import check_history
 
 KST = ZoneInfo("Asia/Seoul")
+
+
+def _load_draws_from_source(
+    source: str,
+    data_dir: Path,
+    database_url: str | None,
+) -> list[Draw]:
+    if source == "db":
+        engine = build_engine(database_url)
+        try:
+            return read_draws(engine)
+        finally:
+            engine.dispose()
+    return read_csv(data_dir / DRAWS_CSV)
 
 
 def _cmd_ingest(args: argparse.Namespace) -> int:
@@ -157,15 +180,7 @@ def _print_analysis_text(
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:
-    if args.source == "db":
-        engine = build_engine(args.database_url)
-        try:
-            draws = read_draws(engine)
-        finally:
-            engine.dispose()
-    else:
-        draws = read_csv(args.data_dir / DRAWS_CSV)
-
+    draws = _load_draws_from_source(args.source, args.data_dir, args.database_url)
     if not draws:
         print(f"analyze failed: no draws available from {args.source}", file=sys.stderr)
         return 1
@@ -187,6 +202,65 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
         print(json.dumps(payload, indent=2))
     else:
         _print_analysis_text(args.source, summary, report)
+    return 0
+
+
+def _print_backtest_text(source: str, report: BacktestReport) -> None:
+    print(
+        f"=== Walk-Forward Backtest ({source}: rounds "
+        f"{report.first_eval_round}..{report.last_eval_round}, "
+        f"n={report.rounds_evaluated}) ==="
+    )
+    print(
+        f"Config: warmup={report.warmup}, games/round={report.games_per_round} "
+        f"(total={report.total_games_per_strategy}/strategy), "
+        f"permutations={report.n_permutations}, seed={report.seed}, alpha={report.alpha:.2f}"
+    )
+    print("Theory: 0.8000 match/game, 2.36% prize rate (1st..5th)")
+    print("")
+    for res in report.results:
+        if res.is_baseline:
+            tag = "BASE"
+        elif res.significant_diff:
+            tag = "DIFF"
+        else:
+            tag = "ZERO"
+        ranks_str = "/".join(f"{r}등:{res.rank_counts[r]}" for r in range(1, 6))
+        print(
+            f"  [{tag:<4}] {res.name:<11} "
+            f"match/game={res.mean_matches_per_game:.4f}  "
+            f"diff/rnd={res.diff_vs_random:+.4f}  "
+            f"p={res.p_value:.4f}  p_adj={res.adjusted_p_value:.4f}  "
+            f"hit={res.prize_hit_rate_pct:.2f}% ({ranks_str})"
+        )
+    print("")
+    print(f"Conclusion: {report.conclusion}")
+
+
+def _cmd_backtest(args: argparse.Namespace) -> int:
+    draws = _load_draws_from_source(args.source, args.data_dir, args.database_url)
+    if not draws:
+        print(f"backtest failed: no draws available from {args.source}", file=sys.stderr)
+        return 1
+
+    try:
+        report = run_backtest(
+            draws,
+            warmup=args.warmup,
+            games_per_round=args.games,
+            n_permutations=args.permutations,
+            seed=args.seed,
+            alpha=args.alpha,
+        )
+    except ValueError as exc:
+        print(f"backtest failed: {exc}", file=sys.stderr)
+        return 1
+
+    if args.output_format == "json":
+        payload = {"source": args.source, "backtest": asdict(report)}
+        print(json.dumps(payload, indent=2))
+    else:
+        _print_backtest_text(args.source, report)
     return 0
 
 
@@ -232,6 +306,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="text",
     )
     analyze.set_defaults(handler=_cmd_analyze)
+
+    backtest = sub.add_parser("backtest", help="walk-forward strategy comparison vs random")
+    backtest.add_argument("--source", choices=["db", "csv"], default="db")
+    backtest.add_argument("--data-dir", type=Path, default=Path("data"))
+    backtest.add_argument("--database-url", default=None)
+    backtest.add_argument("--warmup", type=int, default=DEFAULT_WARMUP)
+    backtest.add_argument("--games", type=int, default=DEFAULT_GAMES_PER_ROUND)
+    backtest.add_argument("--permutations", type=int, default=DEFAULT_PERMUTATIONS)
+    backtest.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    backtest.add_argument("--alpha", type=float, default=DEFAULT_ALPHA)
+    backtest.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+    )
+    backtest.set_defaults(handler=_cmd_backtest)
 
     args = parser.parse_args(argv)
     return int(args.handler(args))
