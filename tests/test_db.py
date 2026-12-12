@@ -224,3 +224,26 @@ def test_cli_db_verify_failure_on_empty_db(
 ) -> None:
     assert main(["db", "verify", "--database-url", test_db_url]) == 1
     assert "db verify failed" in capsys.readouterr().err
+
+
+def test_cli_analyze_db_empty_and_rejected(
+    db_engine, test_db_url: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["analyze", "--source", "db", "--database-url", test_db_url]) == 1
+    assert "no draws available" in capsys.readouterr().err
+
+    biased = [
+        Draw(
+            round=r,
+            drawn_on=date(2002, 12, 7) + __import__("datetime").timedelta(days=7 * (r - 1)),
+            numbers=(1, 2, 3, 4, 5, 6),
+            bonus=7,
+        )
+        for r in range(1, 21)
+    ]
+    load_draws(db_engine, biased)
+
+    assert main(["analyze", "--source", "db", "--database-url", test_db_url]) == 0
+    out = capsys.readouterr().out
+    assert "=== Lotto 6/45 Analysis (db: rounds 1..20) ===" in out
+    assert "[REJECT]" in out
