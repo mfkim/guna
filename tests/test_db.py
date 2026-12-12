@@ -70,7 +70,7 @@ def db_engine(test_db_url: str):
     """Yield a clean SQLAlchemy engine against the isolated test database."""
     engine = build_engine(test_db_url)
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE TABLE draws"))
+        conn.execute(text("TRUNCATE TABLE draws CASCADE"))
     try:
         yield engine
     finally:

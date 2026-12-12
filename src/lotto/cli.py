@@ -1,4 +1,4 @@
-"""Command line interface: ``lotto ingest | verify | score | db | analyze | backtest``."""
+"""CLI: ``lotto ingest | verify | score | db | analyze | backtest | prizes | retailers``."""
 
 import argparse
 import json
@@ -18,12 +18,21 @@ from lotto.backtest import (
     run_backtest,
 )
 from lotto.db.engine import build_engine
-from lotto.db.loader import DatabaseConflictError, load_draws, read_draws
+from lotto.db.loader import (
+    DatabaseConflictError,
+    load_draws,
+    load_prizes,
+    load_retailers,
+    read_draws,
+    read_loaded_retailer_rounds,
+)
 from lotto.features.extract import FeatureSummary, extract_features, summarize_features
 from lotto.ingest.pipeline import DRAWS_CSV, run_ingest
-from lotto.ingest.sources import IngestError, build_client
+from lotto.ingest.retailers import fetch_official_prizes, fetch_retailers_range
+from lotto.ingest.sources import FetchError, IngestError, ParseError, build_client
 from lotto.ingest.store import read_csv
-from lotto.models import Draw
+from lotto.models import RETAILER_START_ROUND, Draw
+from lotto.retailers import RetailerReport, analyze_retailers
 from lotto.scoring import rank
 from lotto.stats.randomness import DEFAULT_ALPHA, RandomnessReport, run_randomness_tests
 from lotto.validate import check_history
@@ -264,6 +273,179 @@ def _cmd_backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_prizes_sync(args: argparse.Namespace) -> int:
+    try:
+        with build_client() as client:
+            prizes = fetch_official_prizes(client)
+    except (FetchError, ParseError) as exc:
+        print(f"prizes sync failed: {exc}", file=sys.stderr)
+        return 1
+
+    engine = build_engine(args.database_url)
+    try:
+        report = load_prizes(engine, prizes)
+    finally:
+        engine.dispose()
+    print(
+        f"prizes synced: updated={report.updated}, "
+        f"unchanged={report.unchanged}, missing_rounds={report.missing_rounds}"
+    )
+    return 0
+
+
+def _cmd_retailers_sync(args: argparse.Namespace) -> int:
+    engine = build_engine(args.database_url)
+    try:
+        draws = read_draws(engine)
+        if not draws:
+            print("retailers sync failed: no draws in database", file=sys.stderr)
+            return 1
+        latest_round = draws[-1].round
+        start_round = (
+            max(RETAILER_START_ROUND, latest_round - args.recent + 1)
+            if args.recent is not None
+            else max(RETAILER_START_ROUND, args.from_round)
+        )
+        end_round = min(latest_round, args.to_round) if args.to_round is not None else latest_round
+        if start_round > end_round:
+            print(
+                f"retailers sync failed: invalid range {start_round}..{end_round}", file=sys.stderr
+            )
+            return 1
+
+        target_rounds = list(range(start_round, end_round + 1))
+        if not args.force:
+            already_loaded = read_loaded_retailer_rounds(engine)
+            target_rounds = [r for r in target_rounds if r not in already_loaded]
+
+        if not target_rounds:
+            print(f"retailers already up to date (range {start_round}..{end_round})")
+            return 0
+
+        try:
+            with build_client() as client:
+                retailers, events = fetch_retailers_range(
+                    client,
+                    target_rounds,
+                    max_workers=args.workers,
+                )
+        except (FetchError, ParseError, ValueError) as exc:
+            print(f"retailers sync failed: {exc}", file=sys.stderr)
+            return 1
+
+        report = load_retailers(engine, retailers, events)
+    except DatabaseConflictError as exc:
+        print(f"retailers sync failed: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        engine.dispose()
+
+    print(
+        f"retailers synced ({target_rounds[0]}..{target_rounds[-1]}): "
+        f"rounds={report.rounds_covered}, "
+        f"shops=+{report.retailers_inserted}/~{report.retailers_updated}, "
+        f"events=+{report.events_inserted}/~{report.events_updated}/={report.events_unchanged}"
+    )
+    return 0
+
+
+def _print_retailers_text(report: RetailerReport) -> None:
+    scope = f"region={report.region_filter}" if report.region_filter else "nationwide"
+    print(
+        f"=== Winning Retailers ({scope}: rounds {report.first_round}..{report.last_round}, "
+        f"n={report.rounds_covered}) ==="
+    )
+    print(
+        f"Totals: 1st={report.total_rank1_wins} (auto={report.auto_rank1_share_pct:.1f}%), "
+        f"2nd={report.total_rank2_wins} | "
+        f"Online excluded from rankings: 1st={report.online_rank1_wins}, "
+        f"2nd={report.online_rank2_wins}"
+    )
+    print(
+        "Note: High-win shops reflect ticket volume (base-rate effect), not higher per-ticket odds."
+    )
+    print("")
+    print("=== Top Offline Retailers (All Covered Rounds) ===")
+    for idx, shop in enumerate(report.top_offline_all, 1):
+        loc = f"{shop.region} {shop.district}" if shop.district else shop.region
+        print(
+            f"  {idx:>2}. {shop.name} ({loc}) — "
+            f"1등 {shop.rank1_wins}회 (자동:{shop.auto_rank1}/수동:{shop.manual_rank1}/"
+            f"반자동:{shop.semi_auto_rank1}), 2등 {shop.rank2_wins}회 "
+            f"[{shop.first_win_round}..{shop.last_win_round}]"
+        )
+
+    if report.top_offline_recent:
+        print("")
+        print(f"=== Recent {report.recent_window} Rounds Hotspots ===")
+        for idx, shop in enumerate(report.top_offline_recent[:5], 1):
+            loc = f"{shop.region} {shop.district}" if shop.district else shop.region
+            print(
+                f"  {idx:>2}. {shop.name} ({loc}) — "
+                f"1등 {shop.rank1_wins}회, 2등 {shop.rank2_wins}회"
+            )
+
+    if report.regions:
+        print("")
+        print("=== Regional Distribution (Offline) ===")
+        for reg in report.regions[:8]:
+            print(
+                f"  {reg.region:<4} 1등={reg.rank1_wins:>4}  2등={reg.rank2_wins:>5}  "
+                f"shops={reg.unique_shops:>4}  auto={reg.auto_rank1_share_pct:.1f}%"
+            )
+
+    if report.multi_manual_alerts:
+        print("")
+        print("=== Same-Round Multi-Manual 1st Wins (Duplicate Ticket Signal) ===")
+        for alert in report.multi_manual_alerts[:5]:
+            print(
+                f"  round {alert.round}: {alert.name} ({alert.region}) — "
+                f"수동 1등 {alert.win_count}건 동시 배출"
+            )
+
+    if report.prize_crowding is not None:
+        pc = report.prize_crowding
+        print("")
+        print(f"=== Prize Crowding Check (n={pc.rounds_with_prizes} rounds with 1st winners) ===")
+        print(
+            f"  Overall: mean {pc.mean_first_winners:.2f} winners, "
+            f"{pc.mean_first_prize_krw / 1e8:.2f}억원/인 "
+            f"(max={pc.max_first_winners} winners at round {pc.max_first_winners_round})"
+        )
+        print(
+            f"  Birthday-heavy (>=5 nums <=31, n={pc.birthday_heavy_rounds}): "
+            f"mean {pc.birthday_heavy_mean_winners:.2f} winners, "
+            f"{pc.birthday_heavy_mean_prize_krw / 1e8:.2f}억원/인"
+        )
+        print(
+            f"  High-number    (>=3 nums >31,  n={pc.high_number_rounds}): "
+            f"mean {pc.high_number_mean_winners:.2f} winners, "
+            f"{pc.high_number_mean_prize_krw / 1e8:.2f}억원/인"
+        )
+
+
+def _cmd_retailers_analyze(args: argparse.Namespace) -> int:
+    engine = build_engine(args.database_url)
+    try:
+        report = analyze_retailers(
+            engine,
+            top_n=args.top,
+            recent_rounds=args.recent,
+            region=args.region,
+        )
+    except ValueError as exc:
+        print(f"retailers analyze failed: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        engine.dispose()
+
+    if args.output_format == "json":
+        print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
+    else:
+        _print_retailers_text(report)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="lotto", description="Lotto 6/45 toolkit")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -323,6 +505,37 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="text",
     )
     backtest.set_defaults(handler=_cmd_backtest)
+
+    prizes_parser = sub.add_parser("prizes", help="sync official prize and sales history")
+    prizes_sub = prizes_parser.add_subparsers(dest="prizes_command", required=True)
+    prizes_sync = prizes_sub.add_parser("sync", help="fetch and load official prize breakdown")
+    prizes_sync.add_argument("--database-url", default=None)
+    prizes_sync.set_defaults(handler=_cmd_prizes_sync)
+
+    retailers_parser = sub.add_parser("retailers", help="sync and analyze winning retailers")
+    retailers_sub = retailers_parser.add_subparsers(dest="retailers_command", required=True)
+
+    ret_sync = retailers_sub.add_parser("sync", help="fetch and load official winning retailers")
+    ret_sync.add_argument("--from-round", type=int, default=RETAILER_START_ROUND)
+    ret_sync.add_argument("--to-round", type=int, default=None)
+    ret_sync.add_argument("--recent", type=int, default=None)
+    ret_sync.add_argument("--workers", type=int, default=6)
+    ret_sync.add_argument("--force", action="store_true")
+    ret_sync.add_argument("--database-url", default=None)
+    ret_sync.set_defaults(handler=_cmd_retailers_sync)
+
+    ret_analyze = retailers_sub.add_parser("analyze", help="analyze winning retailers and crowding")
+    ret_analyze.add_argument("--top", type=int, default=10)
+    ret_analyze.add_argument("--recent", type=int, default=52)
+    ret_analyze.add_argument("--region", default=None)
+    ret_analyze.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+    )
+    ret_analyze.add_argument("--database-url", default=None)
+    ret_analyze.set_defaults(handler=_cmd_retailers_analyze)
 
     args = parser.parse_args(argv)
     return int(args.handler(args))
