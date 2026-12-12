@@ -1,0 +1,7 @@
+services:
+  app:
+    build:
+      context: .devcontainer
+    volumes:
+      - .:/workspaces/lotto
+    command: sleep infinity
