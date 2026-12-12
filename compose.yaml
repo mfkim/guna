@@ -1,7 +1,34 @@
+name: lotto
+
 services:
   app:
     build:
       context: .devcontainer
     volumes:
       - .:/workspaces/lotto
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lotto}:${POSTGRES_PASSWORD:-lotto_dev}@db:5432/${POSTGRES_DB:-lotto}
+    depends_on:
+      db:
+        condition: service_healthy
     command: sleep infinity
+
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lotto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lotto_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-lotto}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
