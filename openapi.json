@@ -1,0 +1,2235 @@
+{
+  "components": {
+    "schemas": {
+      "BacktestAnalyticsResponse": {
+        "properties": {
+          "as_of_round": {
+            "title": "As Of Round",
+            "type": "integer"
+          },
+          "backtest": {
+            "$ref": "#/components/schemas/BacktestReportSchema"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "as_of_round",
+          "cached",
+          "backtest"
+        ],
+        "title": "BacktestAnalyticsResponse",
+        "type": "object"
+      },
+      "BacktestReportSchema": {
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "number"
+          },
+          "any_significant": {
+            "title": "Any Significant",
+            "type": "boolean"
+          },
+          "conclusion": {
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "first_eval_round": {
+            "title": "First Eval Round",
+            "type": "integer"
+          },
+          "games_per_round": {
+            "title": "Games Per Round",
+            "type": "integer"
+          },
+          "last_eval_round": {
+            "title": "Last Eval Round",
+            "type": "integer"
+          },
+          "n_permutations": {
+            "title": "N Permutations",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyResultSchema"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "rounds_evaluated": {
+            "title": "Rounds Evaluated",
+            "type": "integer"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "total_games_per_strategy": {
+            "title": "Total Games Per Strategy",
+            "type": "integer"
+          },
+          "warmup": {
+            "title": "Warmup",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_eval_round",
+          "last_eval_round",
+          "rounds_evaluated",
+          "warmup",
+          "games_per_round",
+          "total_games_per_strategy",
+          "n_permutations",
+          "seed",
+          "alpha",
+          "any_significant",
+          "results",
+          "conclusion"
+        ],
+        "title": "BacktestReportSchema",
+        "type": "object"
+      },
+      "DrawDetail": {
+        "properties": {
+          "bonus": {
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "drawn_on": {
+            "format": "date",
+            "title": "Drawn On",
+            "type": "string"
+          },
+          "fifth_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fifth Winners"
+          },
+          "first_auto_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Auto Winners"
+          },
+          "first_manual_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Manual Winners"
+          },
+          "first_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Prize Amount"
+          },
+          "first_semi_auto_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Semi Auto Winners"
+          },
+          "first_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Winners"
+          },
+          "fourth_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fourth Winners"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "second_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Prize Amount"
+          },
+          "second_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Winners"
+          },
+          "third_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Third Prize Amount"
+          },
+          "third_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Third Winners"
+          },
+          "total_sales_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Sales Amount"
+          }
+        },
+        "required": [
+          "round",
+          "drawn_on",
+          "numbers",
+          "bonus"
+        ],
+        "title": "DrawDetail",
+        "type": "object"
+      },
+      "DrawListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrawDetail"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "DrawListResponse",
+        "type": "object"
+      },
+      "FeatureSummarySchema": {
+        "properties": {
+          "above_31_ge_2_pct": {
+            "title": "Above 31 Ge 2 Pct",
+            "type": "number"
+          },
+          "above_31_mean": {
+            "title": "Above 31 Mean",
+            "type": "number"
+          },
+          "bonus_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Bonus Counts",
+            "type": "object"
+          },
+          "consecutive_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Consecutive Distribution",
+            "type": "object"
+          },
+          "decade_totals": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Decade Totals",
+            "type": "object"
+          },
+          "first_round": {
+            "title": "First Round",
+            "type": "integer"
+          },
+          "last_round": {
+            "title": "Last Round",
+            "type": "integer"
+          },
+          "number_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Number Counts",
+            "type": "object"
+          },
+          "odd_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Odd Distribution",
+            "type": "object"
+          },
+          "repeat_mean": {
+            "title": "Repeat Mean",
+            "type": "number"
+          },
+          "rounds": {
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "sum_in_100_175_pct": {
+            "title": "Sum In 100 175 Pct",
+            "type": "number"
+          },
+          "sum_max": {
+            "title": "Sum Max",
+            "type": "integer"
+          },
+          "sum_mean": {
+            "title": "Sum Mean",
+            "type": "number"
+          },
+          "sum_min": {
+            "title": "Sum Min",
+            "type": "integer"
+          },
+          "sum_std": {
+            "title": "Sum Std",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rounds",
+          "first_round",
+          "last_round",
+          "sum_mean",
+          "sum_std",
+          "sum_min",
+          "sum_max",
+          "sum_in_100_175_pct",
+          "odd_distribution",
+          "decade_totals",
+          "consecutive_distribution",
+          "above_31_mean",
+          "above_31_ge_2_pct",
+          "repeat_mean",
+          "number_counts",
+          "bonus_counts"
+        ],
+        "title": "FeatureSummarySchema",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "database": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database"
+          },
+          "latest_round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Round"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "HypothesisTestSchema": {
+        "properties": {
+          "adjusted_p_value": {
+            "title": "Adjusted P Value",
+            "type": "number"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "p_value": {
+            "title": "P Value",
+            "type": "number"
+          },
+          "reject_h0": {
+            "title": "Reject H0",
+            "type": "boolean"
+          },
+          "statistic": {
+            "title": "Statistic",
+            "type": "number"
+          },
+          "statistic_name": {
+            "title": "Statistic Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "statistic_name",
+          "statistic",
+          "p_value",
+          "adjusted_p_value",
+          "reject_h0",
+          "detail"
+        ],
+        "title": "HypothesisTestSchema",
+        "type": "object"
+      },
+      "MultiManualAlertSchema": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "retailer_id": {
+            "title": "Retailer Id",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "win_count": {
+            "title": "Win Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "retailer_id",
+          "name",
+          "region",
+          "win_count"
+        ],
+        "title": "MultiManualAlertSchema",
+        "type": "object"
+      },
+      "OverviewAnalyticsResponse": {
+        "properties": {
+          "as_of_round": {
+            "title": "As Of Round",
+            "type": "integer"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "randomness": {
+            "$ref": "#/components/schemas/RandomnessReportSchema"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FeatureSummarySchema"
+          }
+        },
+        "required": [
+          "as_of_round",
+          "cached",
+          "summary",
+          "randomness"
+        ],
+        "title": "OverviewAnalyticsResponse",
+        "type": "object"
+      },
+      "PredictionCreateRequest": {
+        "properties": {
+          "games": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Games",
+            "type": "array"
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "strategy": {
+            "default": "anti_crowding_ridge_v1",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "label",
+          "games"
+        ],
+        "title": "PredictionCreateRequest",
+        "type": "object"
+      },
+      "PredictionListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "PredictionListResponse",
+        "type": "object"
+      },
+      "PredictionResponse": {
+        "properties": {
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "boolean"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "string"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "label",
+          "strategy",
+          "created_at",
+          "metadata",
+          "scored",
+          "games"
+        ],
+        "title": "PredictionResponse",
+        "type": "object"
+      },
+      "PrizeCrowdingSchema": {
+        "properties": {
+          "birthday_heavy_mean_prize_krw": {
+            "title": "Birthday Heavy Mean Prize Krw",
+            "type": "number"
+          },
+          "birthday_heavy_mean_winners": {
+            "title": "Birthday Heavy Mean Winners",
+            "type": "number"
+          },
+          "birthday_heavy_rounds": {
+            "title": "Birthday Heavy Rounds",
+            "type": "integer"
+          },
+          "high_number_mean_prize_krw": {
+            "title": "High Number Mean Prize Krw",
+            "type": "number"
+          },
+          "high_number_mean_winners": {
+            "title": "High Number Mean Winners",
+            "type": "number"
+          },
+          "high_number_rounds": {
+            "title": "High Number Rounds",
+            "type": "integer"
+          },
+          "max_first_winners": {
+            "title": "Max First Winners",
+            "type": "integer"
+          },
+          "max_first_winners_round": {
+            "title": "Max First Winners Round",
+            "type": "integer"
+          },
+          "mean_first_prize_krw": {
+            "title": "Mean First Prize Krw",
+            "type": "number"
+          },
+          "mean_first_winners": {
+            "title": "Mean First Winners",
+            "type": "number"
+          },
+          "rounds_with_prizes": {
+            "title": "Rounds With Prizes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rounds_with_prizes",
+          "mean_first_winners",
+          "mean_first_prize_krw",
+          "max_first_winners_round",
+          "max_first_winners",
+          "birthday_heavy_rounds",
+          "birthday_heavy_mean_winners",
+          "birthday_heavy_mean_prize_krw",
+          "high_number_rounds",
+          "high_number_mean_winners",
+          "high_number_mean_prize_krw"
+        ],
+        "title": "PrizeCrowdingSchema",
+        "type": "object"
+      },
+      "RandomnessReportSchema": {
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "number"
+          },
+          "any_rejected": {
+            "title": "Any Rejected",
+            "type": "boolean"
+          },
+          "conclusion": {
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "rounds": {
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisTestSchema"
+            },
+            "title": "Tests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rounds",
+          "alpha",
+          "any_rejected",
+          "tests",
+          "conclusion"
+        ],
+        "title": "RandomnessReportSchema",
+        "type": "object"
+      },
+      "RecommendationRequest": {
+        "properties": {
+          "n_games": {
+            "default": 5,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "N Games",
+            "type": "integer"
+          },
+          "pool_size": {
+            "default": 2000,
+            "maximum": 10000.0,
+            "minimum": 100.0,
+            "title": "Pool Size",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "RecommendationRequest",
+        "type": "object"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "feature_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Feature Weights",
+            "type": "object"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "model_r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model R2"
+          },
+          "pool_size": {
+            "title": "Pool Size",
+            "type": "integer"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "string"
+          },
+          "trained_rounds": {
+            "title": "Trained Rounds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "strategy",
+          "trained_rounds",
+          "model_r2",
+          "pool_size",
+          "seed",
+          "feature_weights",
+          "games",
+          "disclaimer"
+        ],
+        "title": "RecommendationResponse",
+        "type": "object"
+      },
+      "RecommendedGameSchema": {
+        "properties": {
+          "birthday_count": {
+            "title": "Birthday Count",
+            "type": "integer"
+          },
+          "consecutive_pairs": {
+            "title": "Consecutive Pairs",
+            "type": "integer"
+          },
+          "high_number_count": {
+            "title": "High Number Count",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "predicted_crowding_ratio": {
+            "title": "Predicted Crowding Ratio",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_sum": {
+            "title": "Total Sum",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numbers",
+          "predicted_crowding_ratio",
+          "birthday_count",
+          "high_number_count",
+          "consecutive_pairs",
+          "total_sum",
+          "reasons"
+        ],
+        "title": "RecommendedGameSchema",
+        "type": "object"
+      },
+      "RegionStatSchema": {
+        "properties": {
+          "auto_rank1_share_pct": {
+            "title": "Auto Rank1 Share Pct",
+            "type": "number"
+          },
+          "rank1_wins": {
+            "title": "Rank1 Wins",
+            "type": "integer"
+          },
+          "rank2_wins": {
+            "title": "Rank2 Wins",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "unique_shops": {
+            "title": "Unique Shops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "region",
+          "rank1_wins",
+          "rank2_wins",
+          "unique_shops",
+          "auto_rank1_share_pct"
+        ],
+        "title": "RegionStatSchema",
+        "type": "object"
+      },
+      "RetailerDetailResponse": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RetailerWinEventSchema"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "rank1_wins": {
+            "title": "Rank1 Wins",
+            "type": "integer"
+          },
+          "rank2_wins": {
+            "title": "Rank2 Wins",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "retailer_id": {
+            "title": "Retailer Id",
+            "type": "string"
+          },
+          "road_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Address"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "retailer_id",
+          "name",
+          "address",
+          "road_address",
+          "region",
+          "district",
+          "phone",
+          "status",
+          "is_online",
+          "latitude",
+          "longitude",
+          "rank1_wins",
+          "rank2_wins",
+          "events"
+        ],
+        "title": "RetailerDetailResponse",
+        "type": "object"
+      },
+      "RetailerMapPoint": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "last_win_round": {
+            "title": "Last Win Round",
+            "type": "integer"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank1_wins": {
+            "title": "Rank1 Wins",
+            "type": "integer"
+          },
+          "rank2_wins": {
+            "title": "Rank2 Wins",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "retailer_id": {
+            "title": "Retailer Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "retailer_id",
+          "name",
+          "region",
+          "district",
+          "address",
+          "status",
+          "latitude",
+          "longitude",
+          "rank1_wins",
+          "rank2_wins",
+          "last_win_round"
+        ],
+        "title": "RetailerMapPoint",
+        "type": "object"
+      },
+      "RetailerMapResponse": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/RetailerMapPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "region_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Filter"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "region_filter",
+          "points"
+        ],
+        "title": "RetailerMapResponse",
+        "type": "object"
+      },
+      "RetailerRankingSchema": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "auto_rank1": {
+            "title": "Auto Rank1",
+            "type": "integer"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "first_win_round": {
+            "title": "First Win Round",
+            "type": "integer"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "last_win_round": {
+            "title": "Last Win Round",
+            "type": "integer"
+          },
+          "manual_rank1": {
+            "title": "Manual Rank1",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank1_wins": {
+            "title": "Rank1 Wins",
+            "type": "integer"
+          },
+          "rank2_wins": {
+            "title": "Rank2 Wins",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "retailer_id": {
+            "title": "Retailer Id",
+            "type": "string"
+          },
+          "semi_auto_rank1": {
+            "title": "Semi Auto Rank1",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "retailer_id",
+          "name",
+          "region",
+          "district",
+          "address",
+          "status",
+          "is_online",
+          "rank1_wins",
+          "rank2_wins",
+          "auto_rank1",
+          "manual_rank1",
+          "semi_auto_rank1",
+          "first_win_round",
+          "last_win_round"
+        ],
+        "title": "RetailerRankingSchema",
+        "type": "object"
+      },
+      "RetailerSummaryResponse": {
+        "properties": {
+          "auto_rank1_share_pct": {
+            "title": "Auto Rank1 Share Pct",
+            "type": "number"
+          },
+          "first_round": {
+            "title": "First Round",
+            "type": "integer"
+          },
+          "last_round": {
+            "title": "Last Round",
+            "type": "integer"
+          },
+          "multi_manual_alerts": {
+            "items": {
+              "$ref": "#/components/schemas/MultiManualAlertSchema"
+            },
+            "title": "Multi Manual Alerts",
+            "type": "array"
+          },
+          "online_rank1_wins": {
+            "title": "Online Rank1 Wins",
+            "type": "integer"
+          },
+          "online_rank2_wins": {
+            "title": "Online Rank2 Wins",
+            "type": "integer"
+          },
+          "prize_crowding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrizeCrowdingSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent_window": {
+            "title": "Recent Window",
+            "type": "integer"
+          },
+          "region_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Filter"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionStatSchema"
+            },
+            "title": "Regions",
+            "type": "array"
+          },
+          "rounds_covered": {
+            "title": "Rounds Covered",
+            "type": "integer"
+          },
+          "top_offline_all": {
+            "items": {
+              "$ref": "#/components/schemas/RetailerRankingSchema"
+            },
+            "title": "Top Offline All",
+            "type": "array"
+          },
+          "top_offline_recent": {
+            "items": {
+              "$ref": "#/components/schemas/RetailerRankingSchema"
+            },
+            "title": "Top Offline Recent",
+            "type": "array"
+          },
+          "total_rank1_wins": {
+            "title": "Total Rank1 Wins",
+            "type": "integer"
+          },
+          "total_rank2_wins": {
+            "title": "Total Rank2 Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rounds_covered",
+          "first_round",
+          "last_round",
+          "region_filter",
+          "total_rank1_wins",
+          "total_rank2_wins",
+          "online_rank1_wins",
+          "online_rank2_wins",
+          "auto_rank1_share_pct",
+          "top_offline_all",
+          "recent_window",
+          "top_offline_recent",
+          "regions",
+          "multi_manual_alerts",
+          "prize_crowding"
+        ],
+        "title": "RetailerSummaryResponse",
+        "type": "object"
+      },
+      "RetailerWinEventSchema": {
+        "properties": {
+          "purchase_type": {
+            "title": "Purchase Type",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "win_count": {
+            "title": "Win Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "rank",
+          "purchase_type",
+          "win_count"
+        ],
+        "title": "RetailerWinEventSchema",
+        "type": "object"
+      },
+      "ScoredGameSchema": {
+        "properties": {
+          "game_label": {
+            "title": "Game Label",
+            "type": "string"
+          },
+          "matches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matches"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "result_label": {
+            "title": "Result Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "game_label",
+          "numbers",
+          "result_label"
+        ],
+        "title": "ScoredGameSchema",
+        "type": "object"
+      },
+      "SnapshotRefreshResponse": {
+        "properties": {
+          "as_of_round": {
+            "title": "As Of Round",
+            "type": "integer"
+          },
+          "refreshed_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refreshed Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of_round",
+          "refreshed_keys"
+        ],
+        "title": "SnapshotRefreshResponse",
+        "type": "object"
+      },
+      "StrategyResultSchema": {
+        "properties": {
+          "adjusted_p_value": {
+            "title": "Adjusted P Value",
+            "type": "number"
+          },
+          "diff_vs_random": {
+            "title": "Diff Vs Random",
+            "type": "number"
+          },
+          "is_baseline": {
+            "title": "Is Baseline",
+            "type": "boolean"
+          },
+          "mean_matches_per_game": {
+            "title": "Mean Matches Per Game",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "p_value": {
+            "title": "P Value",
+            "type": "number"
+          },
+          "prize_hit_rate_pct": {
+            "title": "Prize Hit Rate Pct",
+            "type": "number"
+          },
+          "rank_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rank Counts",
+            "type": "object"
+          },
+          "significant_diff": {
+            "title": "Significant Diff",
+            "type": "boolean"
+          },
+          "total_games": {
+            "title": "Total Games",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "is_baseline",
+          "total_games",
+          "mean_matches_per_game",
+          "diff_vs_random",
+          "p_value",
+          "adjusted_p_value",
+          "significant_diff",
+          "prize_hit_rate_pct",
+          "rank_counts"
+        ],
+        "title": "StrategyResultSchema",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Korean Lotto 6/45 Analytics API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/analytics/backtest": {
+      "get": {
+        "description": "Return walk-forward strategy backtest against uniform random baseline.",
+        "operationId": "getAnalyticsBacktest",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "warmup",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "minimum": 1,
+              "title": "Warmup",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "games_per_round",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Games Per Round",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "permutations",
+            "required": false,
+            "schema": {
+              "default": 2000,
+              "maximum": 5000,
+              "minimum": 50,
+              "title": "Permutations",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seed",
+            "required": false,
+            "schema": {
+              "default": 42,
+              "minimum": 0,
+              "title": "Seed",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alpha",
+            "required": false,
+            "schema": {
+              "default": 0.05,
+              "exclusiveMaximum": 1.0,
+              "exclusiveMinimum": 0.0,
+              "title": "Alpha",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestAnalyticsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analytics Backtest",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/overview": {
+      "get": {
+        "description": "Return feature summary and 6 randomness hypothesis tests (snapshot-cached).",
+        "operationId": "getAnalyticsOverview",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewAnalyticsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analytics Overview",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/snapshots/refresh": {
+      "post": {
+        "description": "Recompute and persist default overview and backtest snapshots.",
+        "operationId": "refreshAnalyticsSnapshots",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotRefreshResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refresh Snapshots",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/draws": {
+      "get": {
+        "description": "List draws ordered from latest to oldest with pagination.",
+        "operationId": "listDraws",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Draws",
+        "tags": [
+          "draws"
+        ]
+      }
+    },
+    "/api/v1/draws/latest": {
+      "get": {
+        "description": "Return the most recent ingested draw.",
+        "operationId": "getLatestDraw",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Latest Draw",
+        "tags": [
+          "draws"
+        ]
+      }
+    },
+    "/api/v1/draws/{round_no}": {
+      "get": {
+        "description": "Return draw numbers and prize breakdown for a specific round.",
+        "operationId": "getDrawByRound",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_no",
+            "required": true,
+            "schema": {
+              "title": "Round No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Draw By Round",
+        "tags": [
+          "draws"
+        ]
+      }
+    },
+    "/api/v1/predictions": {
+      "get": {
+        "description": "List pre-registered predictions with automatic scoring once draws complete.",
+        "operationId": "listPredictions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "round",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Predictions",
+        "tags": [
+          "recommendations"
+        ]
+      },
+      "post": {
+        "description": "Register a pre-draw prediction set into the permanent PostgreSQL ledger.",
+        "operationId": "createPrediction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Prediction",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/recommendations/generate": {
+      "post": {
+        "description": "Generate a diverse set of anti-crowding 6-number tickets.",
+        "operationId": "generateRecommendations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Recommendations",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/retailers/map": {
+      "get": {
+        "description": "Return geocoded offline retailers for map clustering.",
+        "operationId": "getRetailerMap",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_rank1",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Min Rank1",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetailerMapResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retailer Map",
+        "tags": [
+          "retailers"
+        ]
+      }
+    },
+    "/api/v1/retailers/summary": {
+      "get": {
+        "description": "Return nationwide or regional winning retailer analytics and crowding summary.",
+        "operationId": "getRetailerSummary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "top",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Top",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recent",
+            "required": false,
+            "schema": {
+              "default": 52,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Recent",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetailerSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retailer Summary",
+        "tags": [
+          "retailers"
+        ]
+      }
+    },
+    "/api/v1/retailers/{retailer_id}": {
+      "get": {
+        "description": "Return store profile and complete chronological winning history.",
+        "operationId": "getRetailerDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "retailer_id",
+            "required": true,
+            "schema": {
+              "title": "Retailer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetailerDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retailer Detail",
+        "tags": [
+          "retailers"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "description": "Process liveness check (no external dependencies).",
+        "operationId": "healthLive",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Live",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Database connectivity and latest round readiness probe.",
+        "operationId": "healthReady",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Ready",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}

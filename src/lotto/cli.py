@@ -9,6 +9,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from lotto.api import ApiSettings, create_app
 from lotto.backtest import (
     DEFAULT_GAMES_PER_ROUND,
     DEFAULT_PERMUTATIONS,
@@ -26,12 +30,19 @@ from lotto.db.loader import (
     read_draws,
     read_loaded_retailer_rounds,
 )
+from lotto.db.models import DrawRow
 from lotto.features.extract import FeatureSummary, extract_features, summarize_features
 from lotto.ingest.pipeline import DRAWS_CSV, run_ingest
 from lotto.ingest.retailers import fetch_official_prizes, fetch_retailers_range
 from lotto.ingest.sources import FetchError, IngestError, ParseError, build_client
 from lotto.ingest.store import read_csv
 from lotto.models import RETAILER_START_ROUND, Draw
+from lotto.recommend import (
+    DEFAULT_N_GAMES,
+    DEFAULT_POOL_SIZE,
+    generate_anti_crowding_games,
+)
+from lotto.recommend import DEFAULT_SEED as DEFAULT_RECOMMEND_SEED
 from lotto.retailers import RetailerReport, analyze_retailers
 from lotto.scoring import rank
 from lotto.stats.randomness import DEFAULT_ALPHA, RandomnessReport, run_randomness_tests
@@ -446,6 +457,70 @@ def _cmd_retailers_analyze(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_recommend(args: argparse.Namespace) -> int:
+    engine = build_engine(args.database_url)
+    try:
+        with Session(engine) as session:
+            draws = list(session.scalars(select(DrawRow).order_by(DrawRow.round)).all())
+    finally:
+        engine.dispose()
+
+    try:
+        result = generate_anti_crowding_games(
+            draws,
+            n_games=args.games,
+            pool_size=args.pool_size,
+            seed=args.seed,
+        )
+    except ValueError as exc:
+        print(f"recommend failed: {exc}", file=sys.stderr)
+        return 1
+
+    if args.output_format == "json":
+        print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
+        return 0
+
+    r2_txt = f"{result.model_r2:.4f}" if result.model_r2 is not None else "n/a"
+    print(
+        f"=== Anti-Crowding Recommendations ({result.strategy}: "
+        f"trained={result.trained_rounds} rounds, R2={r2_txt}) ==="
+    )
+    print(f"Notice: {result.disclaimer}")
+    weights_str = ", ".join(f"{k}={v:+.4f}" for k, v in result.feature_weights.items())
+    print(f"Weights: {weights_str}")
+    print("")
+    for idx, game in enumerate(result.games):
+        label = chr(ord("A") + idx)
+        nums = ", ".join(f"{n:>2}" for n in game.numbers)
+        why = " | ".join(game.reasons)
+        print(
+            f"  game {label}: [{nums}]  crowding={game.predicted_crowding_ratio:.3f}x  "
+            f"sum={game.total_sum:>3}  (>31:{game.high_number_count})  {why}"
+        )
+    return 0
+
+
+def _cmd_api_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    settings = ApiSettings(database_url=args.database_url)
+    app = create_app(settings)
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
+def _cmd_api_export_openapi(args: argparse.Namespace) -> int:
+    app = create_app()
+    schema = app.openapi()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(schema, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    print(f"exported OpenAPI {schema.get('openapi', '')} -> {args.output}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="lotto", description="Lotto 6/45 toolkit")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -536,6 +611,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     ret_analyze.add_argument("--database-url", default=None)
     ret_analyze.set_defaults(handler=_cmd_retailers_analyze)
+
+    rec = sub.add_parser("recommend", help="generate anti-crowding 6/45 games")
+    rec.add_argument("--games", type=int, default=DEFAULT_N_GAMES)
+    rec.add_argument("--pool-size", type=int, default=DEFAULT_POOL_SIZE)
+    rec.add_argument("--seed", type=int, default=DEFAULT_RECOMMEND_SEED)
+    rec.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["text", "json"],
+        default="text",
+    )
+    rec.add_argument("--database-url", default=None)
+    rec.set_defaults(handler=_cmd_recommend)
+
+    api_parser = sub.add_parser("api", help="run FastAPI backend or export OpenAPI contract")
+    api_sub = api_parser.add_subparsers(dest="api_command", required=True)
+
+    api_serve = api_sub.add_parser("serve", help="start the FastAPI backend server")
+    api_serve.add_argument("--host", default="127.0.0.1")
+    api_serve.add_argument("--port", type=int, default=18000)
+    api_serve.add_argument("--database-url", default=None)
+    api_serve.set_defaults(handler=_cmd_api_serve)
+
+    api_export = api_sub.add_parser("export-openapi", help="export OpenAPI 3.1 JSON schema")
+    api_export.add_argument("--output", type=Path, default=Path("openapi.json"))
+    api_export.set_defaults(handler=_cmd_api_export_openapi)
 
     args = parser.parse_args(argv)
     return int(args.handler(args))
