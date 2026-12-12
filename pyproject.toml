@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lotto"
+version = "0.1.0"
+description = "Korean Lotto 6/45: data pipeline, randomness tests and backtesting"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+  "httpx>=0.28",
+  "tzdata>=2025.2; sys_platform == 'win32'",
+]
+
+[project.scripts]
+lotto = "lotto.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.12",
+  "ty>=1.4.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lotto"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config --cov=lotto --cov-report=term-missing --cov-fail-under=95"
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PT", "RUF", "C4", "PTH", "N", "ANN", "S", "T20"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "S"]
+"src/lotto/cli.py" = ["T20"]

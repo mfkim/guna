@@ -1,0 +1,95 @@
+"""Command line interface: ``lotto ingest | verify | score``."""
+
+import argparse
+import json
+import sys
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from lotto.ingest.pipeline import DRAWS_CSV, run_ingest
+from lotto.ingest.sources import IngestError, build_client
+from lotto.ingest.store import read_csv
+from lotto.scoring import rank
+from lotto.validate import check_history
+
+KST = ZoneInfo("Asia/Seoul")
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    sources = ("official", "mirror") if args.source == "auto" else (args.source,)
+    now = datetime.now(UTC)
+    try:
+        with build_client() as client:
+            report = run_ingest(
+                client,
+                data_dir=args.data_dir,
+                today=now.astimezone(KST).date(),
+                now=now,
+                sources=sources,
+            )
+    except IngestError as exc:
+        print(f"ingest failed: {exc}", file=sys.stderr)
+        return 1
+    if report.new_rounds:
+        print(
+            f"[{report.source}] added rounds {report.new_rounds[0]}..{report.new_rounds[-1]} "
+            f"(total {report.total_rounds}) -> {report.csv_path}"
+        )
+    else:
+        print(f"[{report.source}] already up to date (total {report.total_rounds})")
+    return 0
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    draws = read_csv(args.data_dir / DRAWS_CSV)
+    issues = check_history(draws, today=datetime.now(KST).date())
+    if issues:
+        print(f"verify failed ({len(issues)} issues):", file=sys.stderr)
+        for issue in issues[:20]:
+            print(f"  - {issue}", file=sys.stderr)
+        return 1
+    print(f"OK: {len(draws)} rounds (1..{draws[-1].round})")
+    return 0
+
+
+def _cmd_score(args: argparse.Namespace) -> int:
+    prediction = json.loads(args.prediction.read_text(encoding="utf-8"))
+    draws = {d.round: d for d in read_csv(args.data_dir / DRAWS_CSV)}
+    draw = draws.get(prediction["round"])
+    if draw is None:
+        print(
+            f"round {prediction['round']} not ingested yet - run `lotto ingest` first",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"round {draw.round}: {list(draw.numbers)} + {draw.bonus}")
+    for index, game in enumerate(prediction["games"]):
+        matches = len(set(game) & set(draw.numbers))
+        result = rank(game, draw)
+        label = f"{result}등" if result else "낙첨"
+        print(f"  game {chr(ord('A') + index)}: {game} -> {matches} match, {label}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="lotto", description="Lotto 6/45 toolkit")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    ingest = sub.add_parser("ingest", help="fetch, validate and store draw history")
+    ingest.add_argument("--data-dir", type=Path, default=Path("data"))
+    ingest.add_argument("--source", choices=["auto", "official", "mirror"], default="auto")
+    ingest.set_defaults(handler=_cmd_ingest)
+
+    verify = sub.add_parser("verify", help="validate the stored CSV")
+    verify.add_argument("--data-dir", type=Path, default=Path("data"))
+    verify.set_defaults(handler=_cmd_verify)
+
+    score = sub.add_parser("score", help="score a predictions/*.json file")
+    score.add_argument("prediction", type=Path)
+    score.add_argument("--data-dir", type=Path, default=Path("data"))
+    score.set_defaults(handler=_cmd_score)
+
+    args = parser.parse_args(argv)
+    return int(args.handler(args))
