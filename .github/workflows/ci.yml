@@ -40,4 +40,5 @@ jobs:
       - run: uv run alembic check
       - run: uv run lotto db load
       - run: uv run lotto db verify
+      - run: uv run lotto analyze --source db
       - run: uv run pytest
