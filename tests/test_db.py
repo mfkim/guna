@@ -23,6 +23,7 @@ from lotto.db import (
     read_draws,
 )
 from lotto.db.engine import DEFAULT_DATABASE_URL
+from lotto.ingest.store import read_csv
 from lotto.models import Draw
 
 SAMPLE_DRAWS = [
@@ -180,14 +181,18 @@ def test_postgres_unique_drawn_on_constraint(db_engine) -> None:
 def test_cli_db_load_and_verify_full_dataset(
     db_engine, test_db_url: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(["db", "load", "--database-url", test_db_url]) == 0
-    assert "inserted=1253, unchanged=0, total=1253" in capsys.readouterr().out
+    draws = read_csv(Path("data/processed/draws.csv"))
+    total = len(draws)
+    last_round = draws[-1].round
 
     assert main(["db", "load", "--database-url", test_db_url]) == 0
-    assert "inserted=0, unchanged=1253, total=1253" in capsys.readouterr().out
+    assert f"inserted={total}, unchanged=0, total={total}" in capsys.readouterr().out
+
+    assert main(["db", "load", "--database-url", test_db_url]) == 0
+    assert f"inserted=0, unchanged={total}, total={total}" in capsys.readouterr().out
 
     assert main(["db", "verify", "--database-url", test_db_url]) == 0
-    assert "OK (db): 1253 rounds (1..1253)" in capsys.readouterr().out
+    assert f"OK (db): {total} rounds (1..{last_round})" in capsys.readouterr().out
 
 
 def test_cli_db_load_validation_failure(

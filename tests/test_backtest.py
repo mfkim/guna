@@ -155,6 +155,12 @@ def test_run_backtest_real_history_shows_zero_edge() -> None:
 def test_cli_backtest_csv_text_json_and_errors(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    draws = read_csv(Path("data/processed/draws.csv"))
+    total = len(draws)
+    last_round = draws[-1].round
+    warmup_text = total - 50
+    warmup_json = total - 10
+
     assert (
         main(
             [
@@ -162,7 +168,7 @@ def test_cli_backtest_csv_text_json_and_errors(
                 "--source",
                 "csv",
                 "--warmup",
-                "1200",
+                str(warmup_text),
                 "--games",
                 "2",
                 "--permutations",
@@ -172,7 +178,11 @@ def test_cli_backtest_csv_text_json_and_errors(
         == 0
     )
     out = capsys.readouterr().out
-    assert "=== Walk-Forward Backtest (csv: rounds 1201..1253, n=53) ===" in out
+    first_eval = draws[warmup_text].round
+    expected_header = (
+        f"=== Walk-Forward Backtest (csv: rounds {first_eval}..{last_round}, n=50) ==="
+    )
+    assert expected_header in out
     assert "[BASE]" in out
     assert "[ZERO]" in out
 
@@ -183,7 +193,7 @@ def test_cli_backtest_csv_text_json_and_errors(
                 "--source",
                 "csv",
                 "--warmup",
-                "1240",
+                str(warmup_json),
                 "--games",
                 "2",
                 "--permutations",
@@ -196,7 +206,7 @@ def test_cli_backtest_csv_text_json_and_errors(
     )
     payload = json.loads(capsys.readouterr().out)
     assert payload["source"] == "csv"
-    assert payload["backtest"]["rounds_evaluated"] == 13
+    assert payload["backtest"]["rounds_evaluated"] == 10
 
     assert main(["backtest", "--source", "csv", "--warmup", "0"]) == 1
     assert "backtest failed" in capsys.readouterr().err
