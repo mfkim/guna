@@ -109,15 +109,19 @@ def test_randomness_passes_full_history_csv() -> None:
 def test_cli_analyze_csv_text_json_and_invalid_alpha(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    draws = read_csv(Path("data/processed/draws.csv"))
+    total = len(draws)
+    last_round = draws[-1].round
+
     assert main(["analyze", "--source", "csv"]) == 0
     text_out = capsys.readouterr().out
-    assert "=== Lotto 6/45 Analysis (csv: rounds 1..1253) ===" in text_out
+    assert f"=== Lotto 6/45 Analysis (csv: rounds 1..{last_round}) ===" in text_out
     assert "[PASS  ]" in text_out
 
     assert main(["analyze", "--source", "csv", "--format", "json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["source"] == "csv"
-    assert payload["summary"]["rounds"] == 1253
+    assert payload["summary"]["rounds"] == total
     assert payload["randomness"]["any_rejected"] is False
 
     assert main(["analyze", "--source", "csv", "--alpha", "1.5"]) == 1
