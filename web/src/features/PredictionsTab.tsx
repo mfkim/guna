@@ -106,7 +106,7 @@ export function PredictionsTab({ latestRound }: { latestRound: number | null }) 
             <button
               type="button"
               onClick={() => setShowComposer((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400"
             >
               <Plus className="h-3.5 w-3.5" />
               {showComposer ? "작성 닫기" : "수동 조합 등록"}
@@ -179,7 +179,7 @@ export function PredictionsTab({ latestRound }: { latestRound: number | null }) 
                       className={clsx(
                         "h-8 rounded-lg font-mono text-xs font-semibold tabular-nums transition",
                         active
-                          ? "bg-sky-500 text-slate-950 ring-2 ring-sky-300"
+                          ? "bg-sky-500 text-white ring-2 ring-sky-300"
                           : "border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600",
                       )}
                     >

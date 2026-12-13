@@ -222,13 +222,17 @@ export function OverviewTab() {
                 domain={["dataMin - 15", "dataMax + 10"]}
               />
               <Tooltip
-                cursor={{ fill: "rgba(148,163,184,0.08)" }}
+                cursor={{ fill: "rgba(169,127,239,0.28)", stroke: "#c6a6ff" }}
                 contentStyle={{
-                  backgroundColor: "#0f172a",
-                  borderColor: "#334155",
-                  borderRadius: "0.75rem",
+                  backgroundColor: "#17131f",
+                  borderColor: "#70549e",
+                  borderRadius: "0.85rem",
+                  boxShadow: "0 14px 36px rgba(0,0,0,0.5)",
+                  color: "#f5f0ff",
                   fontSize: "12px",
                 }}
+                labelStyle={{ color: "#faf7ff", fontWeight: 600 }}
+                itemStyle={{ color: "#e4d7fa" }}
                 formatter={(value) => [`${String(value)}회`, "누적 출현"]}
                 labelFormatter={(label) => `번호 ${String(label)}`}
               />
@@ -238,7 +242,11 @@ export function OverviewTab() {
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
               />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+              <Bar
+                dataKey="count"
+                radius={[4, 4, 0, 0]}
+                activeBar={{ fill: "#c4a4ff", stroke: "#f7f0ff", strokeWidth: 2 }}
+              >
                 {freqData.map((entry) => (
                   <Cell key={entry.num} fill={entry.color} />
                 ))}

@@ -64,7 +64,7 @@ describe("App navigation shell", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText("LOTTO 6/45 QUANT LAB")).toBeInTheDocument();
+    expect(screen.getByText("Lotto Quant Lab")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "워크포워드 백테스트" }));
     expect(await screen.findByText("워크포워드 백테스트 설정")).toBeInTheDocument();
     vi.unstubAllGlobals();

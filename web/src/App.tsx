@@ -12,8 +12,10 @@ import {
 import { Suspense, lazy, useState } from "react";
 import { api, unwrap } from "./api/client";
 import { LoadingBlock } from "./components/UiPrimitives";
-import { OverviewTab } from "./features/OverviewTab";
 
+const OverviewTab = lazy(() =>
+  import("./features/OverviewTab").then((m) => ({ default: m.OverviewTab })),
+);
 const RecommendTab = lazy(() =>
   import("./features/RecommendTab").then((m) => ({ default: m.RecommendTab })),
 );
@@ -54,79 +56,89 @@ export function App() {
   const latestRound = healthQuery.data?.latest_round ?? null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 text-slate-950 shadow-lg shadow-sky-500/20">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-white">
-                  LOTTO 6/45 QUANT LAB
-                </span>
-                <span className="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] text-slate-400">
-                  OpenAPI 3.1
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                판매액 정규화 안티크라우딩 &amp; 통계 검증 대시보드
-              </p>
-            </div>
-          </div>
+    <div className="app-shell min-h-screen bg-slate-950 text-slate-100">
+      <a className="skip-link" href="#main-content">
+        본문으로 바로가기
+      </a>
 
-          <div className="flex items-center gap-2.5 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
-            <span
-              className={clsx(
-                "h-2 w-2 rounded-full",
-                healthQuery.isSuccess
-                  ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
-                  : healthQuery.isLoading
-                    ? "animate-pulse bg-amber-400"
-                    : "bg-rose-500",
-              )}
-            />
-            {healthQuery.isSuccess ? (
-              <span className="font-mono text-slate-300 tabular-nums">
-                API CONNECTED · 최신 {latestRound ?? 0}회
+      <header className="app-header sticky top-0 z-30">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
+          <div className="flex min-h-[76px] items-center justify-between gap-4">
+            <button
+              type="button"
+              className="brand-lockup group flex min-w-0 items-center gap-3"
+              aria-label="Lotto Quant Lab 홈"
+              onClick={() => setActiveTab("overview")}
+            >
+              <span className="brand-mark">
+                <BarChart3 aria-hidden="true" className="h-[21px] w-[21px]" strokeWidth={2.2} />
               </span>
-            ) : healthQuery.isLoading ? (
-              <span className="text-slate-400">백엔드 연결 확인 중...</span>
-            ) : (
-              <span className="text-rose-300">API 오프라인 (18000 포트 확인)</span>
-            )}
-          </div>
-        </div>
+              <span className="min-w-0">
+                <span className="flex items-center gap-2">
+                  <span className="brand-name">Lotto Quant Lab</span>
+                  <span className="brand-edition">6 / 45</span>
+                </span>
+                <span className="brand-caption">데이터로 읽는 로또 분석</span>
+              </span>
+            </button>
 
-        <nav
-          aria-label="대시보드 섹션"
-          className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6"
-        >
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const selected = tab.id === activeTab;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={clsx(
-                  "inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-                  selected
-                    ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700"
-                    : "text-slate-400 hover:bg-slate-900 hover:text-slate-200",
-                )}
-              >
-                <Icon className={clsx("h-4 w-4", selected ? "text-sky-400" : "text-slate-500")} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+            <output
+              className={clsx(
+                "service-status",
+                healthQuery.isSuccess
+                  ? "is-connected"
+                  : healthQuery.isLoading
+                    ? "is-checking"
+                    : "is-offline",
+              )}
+              aria-live="polite"
+            >
+              <span className="status-indicator" aria-hidden="true" />
+              <span className="status-copy">
+                <span className="status-label">
+                  {healthQuery.isSuccess
+                    ? "데이터 연결됨"
+                    : healthQuery.isLoading
+                      ? "연결 확인 중"
+                      : "연결할 수 없음"}
+                </span>
+                <span className="status-detail">
+                  {healthQuery.isSuccess
+                    ? `최신 ${latestRound ?? 0}회 기준`
+                    : healthQuery.isLoading
+                      ? "분석 데이터를 확인하고 있습니다"
+                      : "API 서버 상태를 확인해 주세요"}
+                </span>
+              </span>
+            </output>
+          </div>
+
+          <nav aria-label="대시보드 섹션" className="dashboard-nav">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const selected = tab.id === activeTab;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={selected ? "page" : undefined}
+                  className={clsx("nav-item", selected && "is-active")}
+                >
+                  <Icon aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.8} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
+      <main
+        id="main-content"
+        className="mx-auto max-w-[1440px] px-4 pb-14 pt-7 sm:px-7 sm:pt-9"
+        tabIndex={-1}
+      >
         <Suspense fallback={<LoadingBlock label="화면 모듈을 불러오는 중..." />}>
           {activeTab === "overview" && <OverviewTab />}
           {activeTab === "recommend" && (

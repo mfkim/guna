@@ -180,7 +180,7 @@ export function RecommendTab({
               type="button"
               onClick={handleGenerate}
               disabled={recQuery.isFetching}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               {recQuery.isFetching ? "생성 중..." : "조합 생성"}
@@ -350,17 +350,25 @@ export function RecommendTab({
                     tickLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(148,163,184,0.08)" }}
+                    cursor={{ fill: "rgba(169,127,239,0.28)", stroke: "#c6a6ff" }}
                     contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#334155",
-                      borderRadius: "0.75rem",
+                      backgroundColor: "#17131f",
+                      borderColor: "#70549e",
+                      borderRadius: "0.85rem",
+                      boxShadow: "0 14px 36px rgba(0,0,0,0.5)",
+                      color: "#f5f0ff",
                       fontSize: "12px",
                     }}
+                    labelStyle={{ color: "#faf7ff", fontWeight: 600 }}
+                    itemStyle={{ color: "#e4d7fa" }}
                     formatter={(value) => [Number(value).toFixed(4), "표준화 가중치"]}
                   />
                   <ReferenceLine x={0} stroke="#64748b" />
-                  <Bar dataKey="weight" radius={[4, 4, 4, 4]}>
+                  <Bar
+                    dataKey="weight"
+                    radius={[4, 4, 4, 4]}
+                    activeBar={{ fill: "#c4a4ff", stroke: "#f7f0ff", strokeWidth: 2 }}
+                  >
                     {weightRows.map((row) => (
                       <Cell key={row.key} fill={row.weight >= 0 ? "#f43f5e" : "#10b981"} />
                     ))}

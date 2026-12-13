@@ -121,7 +121,7 @@ export function BacktestTab() {
               type="button"
               onClick={() => setApplied({ ...form })}
               disabled={btQuery.isFetching}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               실행
@@ -197,20 +197,28 @@ export function BacktestTab() {
                     tickFormatter={(v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(3)}`}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(148,163,184,0.08)" }}
+                    cursor={{ fill: "rgba(169,127,239,0.28)", stroke: "#c6a6ff" }}
                     contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#334155",
-                      borderRadius: "0.75rem",
+                      backgroundColor: "#17131f",
+                      borderColor: "#70549e",
+                      borderRadius: "0.85rem",
+                      boxShadow: "0 14px 36px rgba(0,0,0,0.5)",
+                      color: "#f5f0ff",
                       fontSize: "12px",
                     }}
+                    labelStyle={{ color: "#faf7ff", fontWeight: 600 }}
+                    itemStyle={{ color: "#e4d7fa" }}
                     formatter={(value) => [
                       `${Number(value) >= 0 ? "+" : ""}${Number(value).toFixed(4)}개`,
                       "랜덤 대비 Δ",
                     ]}
                   />
                   <ReferenceLine y={0} stroke="#64748b" />
-                  <Bar dataKey="diff" radius={[6, 6, 0, 0]}>
+                  <Bar
+                    dataKey="diff"
+                    radius={[6, 6, 0, 0]}
+                    activeBar={{ fill: "#c4a4ff", stroke: "#f7f0ff", strokeWidth: 2 }}
+                  >
                     {chartData.map((row) => (
                       <Cell
                         key={row.rawName}
