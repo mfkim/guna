@@ -15,8 +15,10 @@ from sqlalchemy import (
     MetaData,
     SmallInteger,
     String,
+    UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from lotto.models import Draw, DrawPrize, PurchaseType, Retailer, WinningRetailerEvent
@@ -273,3 +275,41 @@ class WinningRetailerRow(Base):
             purchase_type=cast(PurchaseType, self.purchase_type),
             win_count=self.win_count,
         )
+
+
+class PredictionRow(Base):
+    """Pre-registered game sets for prospective evaluation."""
+
+    __tablename__ = "predictions"
+    __table_args__ = (
+        CheckConstraint("round >= 1", name="round_positive"),
+        UniqueConstraint("round", "label", name="uq_predictions_round_label"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    round: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    label: Mapped[str] = mapped_column(String(100), nullable=False)
+    strategy: Mapped[str] = mapped_column(String(64), nullable=False)
+    games: Mapped[list[list[int]]] = mapped_column(JSONB, nullable=False)
+    metadata_json: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class AnalysisSnapshotRow(Base):
+    """Pre-computed analytics payloads keyed by snapshot_key and draw round."""
+
+    __tablename__ = "analysis_snapshots"
+    __table_args__ = (CheckConstraint("as_of_round >= 1", name="as_of_round_positive"),)
+
+    snapshot_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    as_of_round: Mapped[int] = mapped_column(Integer, nullable=False)
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )

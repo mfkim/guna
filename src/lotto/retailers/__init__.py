@@ -6,6 +6,7 @@ from lotto.retailers.analyze import (
     RegionStat,
     RetailerRanking,
     RetailerReport,
+    analyze_retailer_records,
     analyze_retailers,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "RegionStat",
     "RetailerRanking",
     "RetailerReport",
+    "analyze_retailer_records",
     "analyze_retailers",
 ]

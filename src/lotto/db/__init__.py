@@ -1,5 +1,6 @@
 """PostgreSQL database layer (SQLAlchemy 2 + Alembic)."""
 
+from lotto.db.async_engine import build_async_engine, build_session_factory
 from lotto.db.engine import (
     DEFAULT_DATABASE_URL,
     build_engine,
@@ -17,19 +18,30 @@ from lotto.db.loader import (
     read_draws,
     read_loaded_retailer_rounds,
 )
-from lotto.db.models import Base, DrawRow, RetailerRow, WinningRetailerRow
+from lotto.db.models import (
+    AnalysisSnapshotRow,
+    Base,
+    DrawRow,
+    PredictionRow,
+    RetailerRow,
+    WinningRetailerRow,
+)
 
 __all__ = [
     "DEFAULT_DATABASE_URL",
+    "AnalysisSnapshotRow",
     "Base",
     "DatabaseConflictError",
     "DrawRow",
     "LoadReport",
+    "PredictionRow",
     "PrizeLoadReport",
     "RetailerLoadReport",
     "RetailerRow",
     "WinningRetailerRow",
+    "build_async_engine",
     "build_engine",
+    "build_session_factory",
     "get_database_url",
     "load_draws",
     "load_prizes",

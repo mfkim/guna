@@ -198,14 +198,16 @@ def _compute_prize_crowding(draws: list[DrawRow]) -> PrizeCrowdingSummary | None
     )
 
 
-def analyze_retailers(
-    engine: Engine,
+def analyze_retailer_records(
+    retailers: dict[str, RetailerRow],
+    events: list[WinningRetailerRow],
+    draws: list[DrawRow],
     *,
     top_n: int = 10,
     recent_rounds: int = 52,
     region: str | None = None,
 ) -> RetailerReport:
-    """Compute retailer rankings, regional density, multi-manual alerts, and prize crowding."""
+    """Pure retailer analytics shared by sync CLI and async API."""
     if top_n < 1:
         msg = f"top_n must be >= 1, got {top_n}"
         raise ValueError(msg)
@@ -213,41 +215,38 @@ def analyze_retailers(
         msg = f"recent_rounds must be >= 1, got {recent_rounds}"
         raise ValueError(msg)
 
-    with Session(engine) as session:
-        retailers = {row.retailer_id: row for row in session.scalars(select(RetailerRow)).all()}
-        events = list(session.scalars(select(WinningRetailerRow)).all())
-        draws = list(session.scalars(select(DrawRow).order_by(DrawRow.round)).all())
-
-    if region is not None:
-        events = [ev for ev in events if retailers[ev.retailer_id].region == region]
-
-    if not events:
+    filtered = (
+        [ev for ev in events if retailers[ev.retailer_id].region == region]
+        if region is not None
+        else events
+    )
+    if not filtered:
         msg = "no winning retailer records available"
         if region is not None:
             msg = f"{msg} for region={region!r}"
         raise ValueError(msg)
 
-    rounds = sorted({ev.round for ev in events})
+    rounds = sorted({ev.round for ev in filtered})
     last_round = rounds[-1]
     recent_cutoff = last_round - recent_rounds + 1
-    recent_events = [ev for ev in events if ev.round >= recent_cutoff]
+    recent_events = [ev for ev in filtered if ev.round >= recent_cutoff]
 
-    total_r1 = sum(ev.win_count for ev in events if ev.rank == 1)
-    total_r2 = sum(ev.win_count for ev in events if ev.rank == 2)
+    total_r1 = sum(ev.win_count for ev in filtered if ev.rank == 1)
+    total_r2 = sum(ev.win_count for ev in filtered if ev.rank == 2)
     online_r1 = sum(
-        ev.win_count for ev in events if ev.rank == 1 and retailers[ev.retailer_id].is_online
+        ev.win_count for ev in filtered if ev.rank == 1 and retailers[ev.retailer_id].is_online
     )
     online_r2 = sum(
-        ev.win_count for ev in events if ev.rank == 2 and retailers[ev.retailer_id].is_online
+        ev.win_count for ev in filtered if ev.rank == 2 and retailers[ev.retailer_id].is_online
     )
-    auto_r1 = sum(ev.win_count for ev in events if ev.rank == 1 and ev.purchase_type == "auto")
+    auto_r1 = sum(ev.win_count for ev in filtered if ev.rank == 1 and ev.purchase_type == "auto")
     auto_share = (100.0 * auto_r1 / total_r1) if total_r1 else 0.0
 
     region_r1: dict[str, int] = defaultdict(int)
     region_r2: dict[str, int] = defaultdict(int)
     region_auto: dict[str, int] = defaultdict(int)
     region_shops: dict[str, set[str]] = defaultdict(set)
-    for ev in events:
+    for ev in filtered:
         shop = retailers[ev.retailer_id]
         if shop.is_online:
             continue
@@ -286,7 +285,7 @@ def analyze_retailers(
         for ev in sorted(
             (
                 ev
-                for ev in events
+                for ev in filtered
                 if ev.rank == 1 and ev.purchase_type == "manual" and ev.win_count >= 2
             ),
             key=lambda e: (-e.win_count, -e.round, e.retailer_id),
@@ -303,10 +302,32 @@ def analyze_retailers(
         online_rank1_wins=online_r1,
         online_rank2_wins=online_r2,
         auto_rank1_share_pct=auto_share,
-        top_offline_all=_build_rankings(events, retailers, top_n=top_n),
+        top_offline_all=_build_rankings(filtered, retailers, top_n=top_n),
         recent_window=recent_rounds,
         top_offline_recent=_build_rankings(recent_events, retailers, top_n=top_n),
         regions=region_stats,
         multi_manual_alerts=alerts,
         prize_crowding=_compute_prize_crowding(draws),
+    )
+
+
+def analyze_retailers(
+    engine: Engine,
+    *,
+    top_n: int = 10,
+    recent_rounds: int = 52,
+    region: str | None = None,
+) -> RetailerReport:
+    """Compute retailer rankings, regional density, multi-manual alerts, and prize crowding."""
+    with Session(engine) as session:
+        retailers = {row.retailer_id: row for row in session.scalars(select(RetailerRow)).all()}
+        events = list(session.scalars(select(WinningRetailerRow)).all())
+        draws = list(session.scalars(select(DrawRow).order_by(DrawRow.round)).all())
+    return analyze_retailer_records(
+        retailers,
+        events,
+        draws,
+        top_n=top_n,
+        recent_rounds=recent_rounds,
+        region=region,
     )

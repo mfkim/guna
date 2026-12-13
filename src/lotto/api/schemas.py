@@ -1,0 +1,309 @@
+"""Pydantic v2 contract schemas exported to OpenAPI 3.1."""
+
+from datetime import date, datetime
+
+from pydantic import BaseModel, Field, field_validator
+
+from lotto.models import MAX_NUMBER, MIN_NUMBER, NUMBERS_PER_DRAW
+
+
+class HealthResponse(BaseModel):
+    status: str
+    database: str | None = None
+    latest_round: int | None = None
+
+
+class DrawDetail(BaseModel):
+    round: int
+    drawn_on: date
+    numbers: list[int]
+    bonus: int
+    total_sales_amount: int | None = None
+    first_winners: int | None = None
+    first_prize_amount: int | None = None
+    first_auto_winners: int | None = None
+    first_manual_winners: int | None = None
+    first_semi_auto_winners: int | None = None
+    second_winners: int | None = None
+    second_prize_amount: int | None = None
+    third_winners: int | None = None
+    third_prize_amount: int | None = None
+    fourth_winners: int | None = None
+    fifth_winners: int | None = None
+
+
+class DrawListResponse(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[DrawDetail]
+
+
+class FeatureSummarySchema(BaseModel):
+    rounds: int
+    first_round: int
+    last_round: int
+    sum_mean: float
+    sum_std: float
+    sum_min: int
+    sum_max: int
+    sum_in_100_175_pct: float
+    odd_distribution: dict[int, int]
+    decade_totals: dict[str, int]
+    consecutive_distribution: dict[int, int]
+    above_31_mean: float
+    above_31_ge_2_pct: float
+    repeat_mean: float
+    number_counts: dict[int, int]
+    bonus_counts: dict[int, int]
+
+
+class HypothesisTestSchema(BaseModel):
+    name: str
+    statistic_name: str
+    statistic: float
+    p_value: float
+    adjusted_p_value: float
+    reject_h0: bool
+    detail: str
+
+
+class RandomnessReportSchema(BaseModel):
+    rounds: int
+    alpha: float
+    any_rejected: bool
+    tests: list[HypothesisTestSchema]
+    conclusion: str
+
+
+class OverviewAnalyticsResponse(BaseModel):
+    as_of_round: int
+    cached: bool
+    summary: FeatureSummarySchema
+    randomness: RandomnessReportSchema
+
+
+class StrategyResultSchema(BaseModel):
+    name: str
+    is_baseline: bool
+    total_games: int
+    mean_matches_per_game: float
+    diff_vs_random: float
+    p_value: float
+    adjusted_p_value: float
+    significant_diff: bool
+    prize_hit_rate_pct: float
+    rank_counts: dict[int, int]
+
+
+class BacktestReportSchema(BaseModel):
+    first_eval_round: int
+    last_eval_round: int
+    rounds_evaluated: int
+    warmup: int
+    games_per_round: int
+    total_games_per_strategy: int
+    n_permutations: int
+    seed: int
+    alpha: float
+    any_significant: bool
+    results: list[StrategyResultSchema]
+    conclusion: str
+
+
+class BacktestAnalyticsResponse(BaseModel):
+    as_of_round: int
+    cached: bool
+    backtest: BacktestReportSchema
+
+
+class SnapshotRefreshResponse(BaseModel):
+    as_of_round: int
+    refreshed_keys: list[str]
+
+
+class RetailerRankingSchema(BaseModel):
+    retailer_id: str
+    name: str
+    region: str
+    district: str | None
+    address: str
+    status: str
+    is_online: bool
+    rank1_wins: int
+    rank2_wins: int
+    auto_rank1: int
+    manual_rank1: int
+    semi_auto_rank1: int
+    first_win_round: int
+    last_win_round: int
+
+
+class RegionStatSchema(BaseModel):
+    region: str
+    rank1_wins: int
+    rank2_wins: int
+    unique_shops: int
+    auto_rank1_share_pct: float
+
+
+class MultiManualAlertSchema(BaseModel):
+    round: int
+    retailer_id: str
+    name: str
+    region: str
+    win_count: int
+
+
+class PrizeCrowdingSchema(BaseModel):
+    rounds_with_prizes: int
+    mean_first_winners: float
+    mean_first_prize_krw: float
+    max_first_winners_round: int
+    max_first_winners: int
+    birthday_heavy_rounds: int
+    birthday_heavy_mean_winners: float
+    birthday_heavy_mean_prize_krw: float
+    high_number_rounds: int
+    high_number_mean_winners: float
+    high_number_mean_prize_krw: float
+
+
+class RetailerSummaryResponse(BaseModel):
+    rounds_covered: int
+    first_round: int
+    last_round: int
+    region_filter: str | None
+    total_rank1_wins: int
+    total_rank2_wins: int
+    online_rank1_wins: int
+    online_rank2_wins: int
+    auto_rank1_share_pct: float
+    top_offline_all: list[RetailerRankingSchema]
+    recent_window: int
+    top_offline_recent: list[RetailerRankingSchema]
+    regions: list[RegionStatSchema]
+    multi_manual_alerts: list[MultiManualAlertSchema]
+    prize_crowding: PrizeCrowdingSchema | None
+
+
+class RetailerMapPoint(BaseModel):
+    retailer_id: str
+    name: str
+    region: str
+    district: str | None
+    address: str
+    status: str
+    latitude: float
+    longitude: float
+    rank1_wins: int
+    rank2_wins: int
+    last_win_round: int
+
+
+class RetailerMapResponse(BaseModel):
+    total: int
+    region_filter: str | None
+    points: list[RetailerMapPoint]
+
+
+class RetailerWinEventSchema(BaseModel):
+    round: int
+    rank: int
+    purchase_type: str
+    win_count: int
+
+
+class RetailerDetailResponse(BaseModel):
+    retailer_id: str
+    name: str
+    address: str
+    road_address: str | None
+    region: str
+    district: str | None
+    phone: str | None
+    status: str
+    is_online: bool
+    latitude: float | None
+    longitude: float | None
+    rank1_wins: int
+    rank2_wins: int
+    events: list[RetailerWinEventSchema]
+
+
+class RecommendationRequest(BaseModel):
+    n_games: int = Field(default=5, ge=1, le=10)
+    pool_size: int = Field(default=2000, ge=100, le=10000)
+    seed: int = Field(default=42, ge=0, le=2_147_483_647)
+
+
+class RecommendedGameSchema(BaseModel):
+    numbers: list[int]
+    predicted_crowding_ratio: float
+    birthday_count: int
+    high_number_count: int
+    consecutive_pairs: int
+    total_sum: int
+    reasons: list[str]
+
+
+class RecommendationResponse(BaseModel):
+    strategy: str
+    trained_rounds: int
+    model_r2: float | None
+    pool_size: int
+    seed: int
+    feature_weights: dict[str, float]
+    games: list[RecommendedGameSchema]
+    disclaimer: str
+
+
+class PredictionCreateRequest(BaseModel):
+    round: int = Field(ge=1)
+    label: str = Field(min_length=1, max_length=100)
+    strategy: str = Field(default="anti_crowding_ridge_v1", min_length=1, max_length=64)
+    games: list[list[int]] = Field(min_length=1, max_length=10)
+    metadata: dict[str, object] = Field(default_factory=dict)
+
+    @field_validator("games")
+    @classmethod
+    def validate_games(cls, games: list[list[int]]) -> list[list[int]]:
+        normalized: list[list[int]] = []
+        for idx, game in enumerate(games):
+            if len(game) != NUMBERS_PER_DRAW:
+                msg = f"game {idx + 1} must have exactly {NUMBERS_PER_DRAW} numbers"
+                raise ValueError(msg)
+            if len(set(game)) != NUMBERS_PER_DRAW:
+                msg = f"game {idx + 1} has duplicate numbers"
+                raise ValueError(msg)
+            if any(n < MIN_NUMBER or n > MAX_NUMBER for n in game):
+                msg = f"game {idx + 1} numbers must be between {MIN_NUMBER} and {MAX_NUMBER}"
+                raise ValueError(msg)
+            normalized.append(sorted(game))
+        return normalized
+
+
+class ScoredGameSchema(BaseModel):
+    game_label: str
+    numbers: list[int]
+    matches: int | None = None
+    rank: int | None = None
+    result_label: str
+
+
+class PredictionResponse(BaseModel):
+    id: int
+    round: int
+    label: str
+    strategy: str
+    created_at: datetime
+    metadata: dict[str, object]
+    scored: bool
+    winning_numbers: list[int] | None = None
+    bonus_number: int | None = None
+    games: list[ScoredGameSchema]
+
+
+class PredictionListResponse(BaseModel):
+    total: int
+    items: list[PredictionResponse]
