@@ -10,7 +10,9 @@
       "extensions": [
         "ms-python.python",
         "charliermarsh.ruff",
-        "tamasfe.even-better-toml"
+        "tamasfe.even-better-toml",
+        "biomejs.biome",
+        "bradlc.vscode-tailwindcss"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
@@ -27,6 +29,14 @@
   },
   "forwardPorts": [
     18000,
-    15173
-  ]
+    15173,
+    5173
+  ],
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22",
+      "pnpmVersion": "latest",
+      "nodeGypDependencies": false
+    }
+  }
 }
