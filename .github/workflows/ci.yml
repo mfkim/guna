@@ -43,3 +43,33 @@ jobs:
       - run: uv run lotto analyze --source db
       - run: uv run lotto backtest --source db --permutations 500
       - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify OpenAPI TypeScript contract is up to date
+        run: |
+          pnpm gen:api
+          git diff --exit-code src/api/schema.d.ts
+      - name: Biome lint & format check
+        run: pnpm check
+      - name: TypeScript strict check
+        run: pnpm typecheck
+      - name: Run Vitest suite
+        run: pnpm test
+      - name: Production Vite build
+        run: pnpm build
