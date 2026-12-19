@@ -1,0 +1,165 @@
+name: guna
+
+x-logging: &default_logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    logging: *default_logging
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_connections=100
+      - -c
+      - timezone=Asia/Seoul
+      - -c
+      - log_timezone=Asia/Seoul
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-guna}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-guna}
+      TZ: Asia/Seoul
+    volumes:
+      - guna_pgdata:/var/lib/postgresql
+    networks:
+      - guna_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: guna-api:local
+    build:
+      context: .
+      dockerfile: deploy/api/Dockerfile
+    restart: "no"
+    logging: *default_logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-guna}
+    volumes:
+      - guna_data:/data
+    networks:
+      - guna_net
+    command: ["sh", "-c", "alembic upgrade head && lotto db load --data-dir /data && lotto db verify"]
+
+  api:
+    image: guna-api:local
+    build:
+      context: .
+      dockerfile: deploy/api/Dockerfile
+    restart: unless-stopped
+    logging: *default_logging
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-guna}
+      LOTTO_API_TITLE: ${LOTTO_API_TITLE:-구나 (guna) API}
+      LOTTO_API_CORS_ORIGINS: ${LOTTO_API_CORS_ORIGINS:-["http://localhost:8080"]}
+    volumes:
+      - guna_data:/data
+    networks:
+      - guna_net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    image: guna-web:local
+    build:
+      context: .
+      dockerfile: deploy/web/Dockerfile
+    restart: unless-stopped
+    logging: *default_logging
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GUNA_HTTP_PORT:-8080}:80"
+    networks:
+      - guna_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    image: guna-api:local
+    restart: unless-stopped
+    logging: *default_logging
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-guna}
+      API_INTERNAL_URL: http://api:8000
+      TZ: Asia/Seoul
+    volumes:
+      - guna_data:/data
+    networks:
+      - guna_net
+    command: ["/app/scripts/scheduler-loop.sh"]
+
+  backup:
+    image: postgres:19
+    restart: unless-stopped
+    logging: *default_logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_USER: ${POSTGRES_USER:-guna}
+      POSTGRES_DB: ${POSTGRES_DB:-guna}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: Asia/Seoul
+    volumes:
+      - ./backups:/backups
+      - ./deploy/scripts/backup-loop.sh:/scripts/backup-loop.sh:ro
+    networks:
+      - guna_net
+    command: ["bash", "/scripts/backup-loop.sh"]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    logging: *default_logging
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - guna_net
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+
+networks:
+  guna_net:
+    driver: bridge
+
+volumes:
+  guna_pgdata:
+  guna_data:

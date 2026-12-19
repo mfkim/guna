@@ -9,6 +9,9 @@ dist/
 # 주간 수집 스냅샷은 로컬 감사용 (재현 가능). baseline_*.json 과 processed CSV 는 커밋한다.
 data/raw/snapshots/
 .env
+.env.prod
+.env.*.local
+backups/
 .pnpm-store/
 web/node_modules/
 web/dist/
