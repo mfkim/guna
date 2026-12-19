@@ -1,15 +1,20 @@
 """Randomness test and walk-forward backtest analytics endpoints."""
 
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from lotto.api.deps import get_session
+from lotto.api.errors import ApiError
 from lotto.api.schemas import (
     BacktestAnalyticsResponse,
     OverviewAnalyticsResponse,
     SnapshotRefreshResponse,
+    TimeMachineRequest,
+    TimeMachineResponse,
 )
 from lotto.api.services import (
     BACKTEST_SNAPSHOT_KEY,
@@ -23,7 +28,9 @@ from lotto.backtest import (
     DEFAULT_SEED,
     DEFAULT_WARMUP,
 )
+from lotto.db.models import DrawRow
 from lotto.stats.randomness import DEFAULT_ALPHA
+from lotto.stats.timemachine import simulate_time_machine
 
 router = APIRouter(prefix="/api/v1/analytics", tags=["analytics"])
 
@@ -82,3 +89,41 @@ async def refresh_snapshots(
         as_of_round=overview.as_of_round,
         refreshed_keys=[OVERVIEW_SNAPSHOT_KEY, BACKTEST_SNAPSHOT_KEY],
     )
+
+
+@router.post(
+    "/timemachine",
+    response_model=TimeMachineResponse,
+    operation_id="simulateTimeMachine",
+)
+async def simulate_timemachine(
+    body: TimeMachineRequest,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> TimeMachineResponse:
+    """Replay a 6-number ticket across historical draws with crowding diagnostics."""
+    if (
+        body.start_round is not None
+        and body.end_round is not None
+        and body.start_round > body.end_round
+    ):
+        raise ApiError(
+            422,
+            "Invalid round range",
+            f"start_round ({body.start_round}) must be <= end_round ({body.end_round}).",
+            error_type="urn:lotto:error:invalid-range",
+        )
+
+    draws = list((await session.scalars(select(DrawRow).order_by(DrawRow.round))).all())
+    if not draws:
+        raise ApiError(404, "No draw data", "No draws exist in the database yet.")
+
+    try:
+        result = simulate_time_machine(
+            body.numbers,
+            draws,
+            start_round=body.start_round,
+            end_round=body.end_round,
+        )
+    except ValueError as exc:
+        raise ApiError(404, "No draws in range", str(exc)) from exc
+    return TimeMachineResponse.model_validate(asdict(result))

@@ -289,6 +289,37 @@
         "title": "DrawListResponse",
         "type": "object"
       },
+      "DreamPresetSchema": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "meaning",
+          "anchor_numbers"
+        ],
+        "title": "DreamPresetSchema",
+        "type": "object"
+      },
       "FeatureSummarySchema": {
         "properties": {
           "above_31_ge_2_pct": {
@@ -481,6 +512,325 @@
           "detail"
         ],
         "title": "HypothesisTestSchema",
+        "type": "object"
+      },
+      "LuckyGameSchema": {
+        "properties": {
+          "crowding_label": {
+            "title": "Crowding Label",
+            "type": "string"
+          },
+          "high_number_count": {
+            "title": "High Number Count",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "odd_count": {
+            "title": "Odd Count",
+            "type": "integer"
+          },
+          "predicted_crowding_ratio": {
+            "title": "Predicted Crowding Ratio",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_sum": {
+            "title": "Total Sum",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numbers",
+          "predicted_crowding_ratio",
+          "crowding_label",
+          "total_sum",
+          "odd_count",
+          "high_number_count",
+          "reasons"
+        ],
+        "title": "LuckyGameSchema",
+        "type": "object"
+      },
+      "LuckyPresetsResponse": {
+        "properties": {
+          "dreams": {
+            "items": {
+              "$ref": "#/components/schemas/DreamPresetSchema"
+            },
+            "title": "Dreams",
+            "type": "array"
+          },
+          "moods": {
+            "items": {
+              "$ref": "#/components/schemas/MoodPresetSchema"
+            },
+            "title": "Moods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dreams",
+          "moods"
+        ],
+        "title": "LuckyPresetsResponse",
+        "type": "object"
+      },
+      "LuckyRecommendRequest": {
+        "properties": {
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "birth_time": {
+            "anyOf": [
+              {
+                "maxLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Time"
+          },
+          "calendar_type": {
+            "default": "solar",
+            "pattern": "^(solar|lunar)$",
+            "title": "Calendar Type",
+            "type": "string"
+          },
+          "dream_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Dream Keywords",
+            "type": "array"
+          },
+          "dream_text": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dream Text"
+          },
+          "mode": {
+            "pattern": "^(saju|dream|mood)$",
+            "title": "Mode",
+            "type": "string"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "mood_note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Note"
+          },
+          "n_games": {
+            "default": 5,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "N Games",
+            "type": "integer"
+          },
+          "reroll_nonce": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Reroll Nonce",
+            "type": "integer"
+          },
+          "target_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Round"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "LuckyRecommendRequest",
+        "type": "object"
+      },
+      "LuckyRecommendResponse": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/LuckyGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "reroll_nonce": {
+            "title": "Reroll Nonce",
+            "type": "integer"
+          },
+          "saju_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SajuProfileSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "story": {
+            "title": "Story",
+            "type": "string"
+          },
+          "target_round": {
+            "title": "Target Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "target_round",
+          "reroll_nonce",
+          "headline",
+          "story",
+          "anchor_numbers",
+          "games",
+          "disclaimer"
+        ],
+        "title": "LuckyRecommendResponse",
+        "type": "object"
+      },
+      "ManualTicketCheckRequest": {
+        "properties": {
+          "games": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Games",
+            "type": "array"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "games"
+        ],
+        "title": "ManualTicketCheckRequest",
+        "type": "object"
+      },
+      "MoodPresetSchema": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "emoji": {
+            "title": "Emoji",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "story": {
+            "title": "Story",
+            "type": "string"
+          },
+          "tagline": {
+            "title": "Tagline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "emoji",
+          "tagline",
+          "story",
+          "anchor_numbers"
+        ],
+        "title": "MoodPresetSchema",
         "type": "object"
       },
       "MultiManualAlertSchema": {
@@ -748,6 +1098,21 @@
           "high_number_mean_prize_krw"
         ],
         "title": "PrizeCrowdingSchema",
+        "type": "object"
+      },
+      "QrScanRequest": {
+        "properties": {
+          "qr_payload": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Qr Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qr_payload"
+        ],
+        "title": "QrScanRequest",
         "type": "object"
       },
       "RandomnessReportSchema": {
@@ -1396,6 +1761,93 @@
         "title": "RetailerWinEventSchema",
         "type": "object"
       },
+      "SajuProfileSchema": {
+        "properties": {
+          "balancing_element": {
+            "title": "Balancing Element",
+            "type": "string"
+          },
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "birth_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Time"
+          },
+          "calendar_type": {
+            "title": "Calendar Type",
+            "type": "string"
+          },
+          "day_pillar": {
+            "title": "Day Pillar",
+            "type": "string"
+          },
+          "dominant_element": {
+            "title": "Dominant Element",
+            "type": "string"
+          },
+          "element_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Element Counts",
+            "type": "object"
+          },
+          "hour_pillar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Pillar"
+          },
+          "lucky_digits": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lucky Digits",
+            "type": "array"
+          },
+          "month_pillar": {
+            "title": "Month Pillar",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "year_pillar": {
+            "title": "Year Pillar",
+            "type": "string"
+          }
+        },
+        "required": [
+          "birth_date",
+          "calendar_type",
+          "year_pillar",
+          "month_pillar",
+          "day_pillar",
+          "element_counts",
+          "dominant_element",
+          "balancing_element",
+          "lucky_digits",
+          "summary"
+        ],
+        "title": "SajuProfileSchema",
+        "type": "object"
+      },
       "ScoredGameSchema": {
         "properties": {
           "game_label": {
@@ -1442,6 +1894,81 @@
           "result_label"
         ],
         "title": "ScoredGameSchema",
+        "type": "object"
+      },
+      "ScoredTicketGameSchema": {
+        "properties": {
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "game_label": {
+            "title": "Game Label",
+            "type": "string"
+          },
+          "gross_prize_krw": {
+            "title": "Gross Prize Krw",
+            "type": "integer"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Matched Numbers",
+            "type": "array"
+          },
+          "net_prize_krw": {
+            "title": "Net Prize Krw",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "prize_is_estimated": {
+            "title": "Prize Is Estimated",
+            "type": "boolean"
+          },
+          "purchase_type": {
+            "title": "Purchase Type",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "result_label": {
+            "title": "Result Label",
+            "type": "string"
+          },
+          "tax_krw": {
+            "title": "Tax Krw",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "game_label",
+          "purchase_type",
+          "numbers",
+          "matched_numbers",
+          "bonus_matched",
+          "result_label",
+          "gross_prize_krw",
+          "tax_krw",
+          "net_prize_krw",
+          "prize_is_estimated"
+        ],
+        "title": "ScoredTicketGameSchema",
         "type": "object"
       },
       "SnapshotRefreshResponse": {
@@ -1524,6 +2051,349 @@
           "rank_counts"
         ],
         "title": "StrategyResultSchema",
+        "type": "object"
+      },
+      "TicketCheckResponse": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "claim_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Deadline"
+          },
+          "drawn_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn On"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredTicketGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "has_tr_code": {
+            "title": "Has Tr Code",
+            "type": "boolean"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "scheduled_draw_date": {
+            "format": "date",
+            "title": "Scheduled Draw Date",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Fingerprint"
+          },
+          "total_cost_krw": {
+            "title": "Total Cost Krw",
+            "type": "integer"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_tax_krw": {
+            "title": "Total Tax Krw",
+            "type": "integer"
+          },
+          "win_count": {
+            "title": "Win Count",
+            "type": "integer"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          }
+        },
+        "required": [
+          "round",
+          "status",
+          "scheduled_draw_date",
+          "has_tr_code",
+          "total_cost_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "win_count",
+          "games"
+        ],
+        "title": "TicketCheckResponse",
+        "type": "object"
+      },
+      "TimeMachineHitSchema": {
+        "properties": {
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "drawn_on": {
+            "format": "date",
+            "title": "Drawn On",
+            "type": "string"
+          },
+          "gross_prize_krw": {
+            "title": "Gross Prize Krw",
+            "type": "integer"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Matched Numbers",
+            "type": "array"
+          },
+          "net_prize_krw": {
+            "title": "Net Prize Krw",
+            "type": "integer"
+          },
+          "prize_is_estimated": {
+            "title": "Prize Is Estimated",
+            "type": "boolean"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "drawn_on",
+          "rank",
+          "matched_numbers",
+          "bonus_matched",
+          "gross_prize_krw",
+          "net_prize_krw",
+          "prize_is_estimated"
+        ],
+        "title": "TimeMachineHitSchema",
+        "type": "object"
+      },
+      "TimeMachineRequest": {
+        "properties": {
+          "end_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Round"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Numbers",
+            "type": "array"
+          },
+          "start_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Round"
+          }
+        },
+        "required": [
+          "numbers"
+        ],
+        "title": "TimeMachineRequest",
+        "type": "object"
+      },
+      "TimeMachineResponse": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "crowding_label": {
+            "title": "Crowding Label",
+            "type": "string"
+          },
+          "crowding_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Crowding Reasons",
+            "type": "array"
+          },
+          "first_round": {
+            "title": "First Round",
+            "type": "integer"
+          },
+          "last_round": {
+            "title": "Last Round",
+            "type": "integer"
+          },
+          "net_profit_krw": {
+            "title": "Net Profit Krw",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "predicted_crowding_ratio": {
+            "title": "Predicted Crowding Ratio",
+            "type": "number"
+          },
+          "rank_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rank Counts",
+            "type": "object"
+          },
+          "roi_pct": {
+            "title": "Roi Pct",
+            "type": "number"
+          },
+          "rounds_simulated": {
+            "title": "Rounds Simulated",
+            "type": "integer"
+          },
+          "share_headline": {
+            "title": "Share Headline",
+            "type": "string"
+          },
+          "top_hits": {
+            "items": {
+              "$ref": "#/components/schemas/TimeMachineHitSchema"
+            },
+            "title": "Top Hits",
+            "type": "array"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_hits": {
+            "title": "Total Hits",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_spent_krw": {
+            "title": "Total Spent Krw",
+            "type": "integer"
+          },
+          "used_estimated_prizes": {
+            "title": "Used Estimated Prizes",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "numbers",
+          "first_round",
+          "last_round",
+          "rounds_simulated",
+          "total_spent_krw",
+          "total_gross_prize_krw",
+          "total_net_prize_krw",
+          "net_profit_krw",
+          "roi_pct",
+          "total_hits",
+          "used_estimated_prizes",
+          "rank_counts",
+          "top_hits",
+          "predicted_crowding_ratio",
+          "crowding_label",
+          "crowding_reasons",
+          "share_headline"
+        ],
+        "title": "TimeMachineResponse",
         "type": "object"
       },
       "ValidationError": {
@@ -1737,6 +2607,48 @@
           }
         },
         "summary": "Refresh Snapshots",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/timemachine": {
+      "post": {
+        "description": "Replay a 6-number ticket across historical draws with crowding diagnostics.",
+        "operationId": "simulateTimeMachine",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeMachineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeMachineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Timemachine",
         "tags": [
           "analytics"
         ]
@@ -1997,6 +2909,70 @@
         ]
       }
     },
+    "/api/v1/recommendations/lucky": {
+      "post": {
+        "description": "Generate Saju, dream, or mood-based picks with anti-crowding diagnostics.",
+        "operationId": "generateLuckyRecommendations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LuckyRecommendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LuckyRecommendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Lucky",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/recommendations/lucky/presets": {
+      "get": {
+        "description": "Return available dream symbols and mood presets for Lucky Studio.",
+        "operationId": "getLuckyPresets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LuckyPresetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Lucky Presets",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
     "/api/v1/retailers/map": {
       "get": {
         "description": "Return geocoded offline retailers for map clustering.",
@@ -2184,6 +3160,90 @@
         "summary": "Retailer Detail",
         "tags": [
           "retailers"
+        ]
+      }
+    },
+    "/api/v1/tickets/check": {
+      "post": {
+        "description": "Manually score 1..5 games against a round draw with tax calculation.",
+        "operationId": "checkTicketGames",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualTicketCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Ticket Games",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/api/v1/tickets/scan-qr": {
+      "post": {
+        "description": "Parse a Donghaeng Lottery QR URL/payload and compute after-tax payouts.",
+        "operationId": "scanTicketQr",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scan Ticket Qr",
+        "tags": [
+          "tickets"
         ]
       }
     },

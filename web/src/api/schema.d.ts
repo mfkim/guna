@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/timemachine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate Timemachine
+         * @description Replay a 6-number ticket across historical draws with crowding diagnostics.
+         */
+        post: operations["simulateTimeMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/draws": {
         parameters: {
             query?: never;
@@ -168,6 +188,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendations/lucky": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Lucky
+         * @description Generate Saju, dream, or mood-based picks with anti-crowding diagnostics.
+         */
+        post: operations["generateLuckyRecommendations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/lucky/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lucky Presets
+         * @description Return available dream symbols and mood presets for Lucky Studio.
+         */
+        get: operations["getLuckyPresets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/retailers/map": {
         parameters: {
             query?: never;
@@ -222,6 +282,46 @@ export interface paths {
         get: operations["getRetailerDetail"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Ticket Games
+         * @description Manually score 1..5 games against a round draw with tax calculation.
+         */
+        post: operations["checkTicketGames"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/scan-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan Ticket Qr
+         * @description Parse a Donghaeng Lottery QR URL/payload and compute after-tax payouts.
+         */
+        post: operations["scanTicketQr"];
         delete?: never;
         options?: never;
         head?: never;
@@ -356,6 +456,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** DreamPresetSchema */
+        DreamPresetSchema: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Meaning */
+            meaning: string;
+        };
         /** FeatureSummarySchema */
         FeatureSummarySchema: {
             /** Above 31 Ge 2 Pct */
@@ -431,6 +542,106 @@ export interface components {
             statistic: number;
             /** Statistic Name */
             statistic_name: string;
+        };
+        /** LuckyGameSchema */
+        LuckyGameSchema: {
+            /** Crowding Label */
+            crowding_label: string;
+            /** High Number Count */
+            high_number_count: number;
+            /** Numbers */
+            numbers: number[];
+            /** Odd Count */
+            odd_count: number;
+            /** Predicted Crowding Ratio */
+            predicted_crowding_ratio: number;
+            /** Reasons */
+            reasons: string[];
+            /** Total Sum */
+            total_sum: number;
+        };
+        /** LuckyPresetsResponse */
+        LuckyPresetsResponse: {
+            /** Dreams */
+            dreams: components["schemas"]["DreamPresetSchema"][];
+            /** Moods */
+            moods: components["schemas"]["MoodPresetSchema"][];
+        };
+        /** LuckyRecommendRequest */
+        LuckyRecommendRequest: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Birth Time */
+            birth_time?: string | null;
+            /**
+             * Calendar Type
+             * @default solar
+             */
+            calendar_type: string;
+            /** Dream Keywords */
+            dream_keywords?: string[];
+            /** Dream Text */
+            dream_text?: string | null;
+            /** Mode */
+            mode: string;
+            /** Mood */
+            mood?: string | null;
+            /** Mood Note */
+            mood_note?: string | null;
+            /**
+             * N Games
+             * @default 5
+             */
+            n_games: number;
+            /**
+             * Reroll Nonce
+             * @default 0
+             */
+            reroll_nonce: number;
+            /** Target Round */
+            target_round?: number | null;
+        };
+        /** LuckyRecommendResponse */
+        LuckyRecommendResponse: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Games */
+            games: components["schemas"]["LuckyGameSchema"][];
+            /** Headline */
+            headline: string;
+            /** Mode */
+            mode: string;
+            /** Reroll Nonce */
+            reroll_nonce: number;
+            saju_profile?: components["schemas"]["SajuProfileSchema"] | null;
+            /** Story */
+            story: string;
+            /** Target Round */
+            target_round: number;
+        };
+        /** ManualTicketCheckRequest */
+        ManualTicketCheckRequest: {
+            /** Games */
+            games: number[][];
+            /** Round */
+            round: number;
+        };
+        /** MoodPresetSchema */
+        MoodPresetSchema: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Code */
+            code: string;
+            /** Emoji */
+            emoji: string;
+            /** Label */
+            label: string;
+            /** Story */
+            story: string;
+            /** Tagline */
+            tagline: string;
         };
         /** MultiManualAlertSchema */
         MultiManualAlertSchema: {
@@ -531,6 +742,11 @@ export interface components {
             mean_first_winners: number;
             /** Rounds With Prizes */
             rounds_with_prizes: number;
+        };
+        /** QrScanRequest */
+        QrScanRequest: {
+            /** Qr Payload */
+            qr_payload: string;
         };
         /** RandomnessReportSchema */
         RandomnessReportSchema: {
@@ -753,6 +969,38 @@ export interface components {
             /** Win Count */
             win_count: number;
         };
+        /** SajuProfileSchema */
+        SajuProfileSchema: {
+            /** Balancing Element */
+            balancing_element: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Birth Time */
+            birth_time?: string | null;
+            /** Calendar Type */
+            calendar_type: string;
+            /** Day Pillar */
+            day_pillar: string;
+            /** Dominant Element */
+            dominant_element: string;
+            /** Element Counts */
+            element_counts: {
+                [key: string]: number;
+            };
+            /** Hour Pillar */
+            hour_pillar?: string | null;
+            /** Lucky Digits */
+            lucky_digits: number[];
+            /** Month Pillar */
+            month_pillar: string;
+            /** Summary */
+            summary: string;
+            /** Year Pillar */
+            year_pillar: string;
+        };
         /** ScoredGameSchema */
         ScoredGameSchema: {
             /** Game Label */
@@ -765,6 +1013,31 @@ export interface components {
             rank?: number | null;
             /** Result Label */
             result_label: string;
+        };
+        /** ScoredTicketGameSchema */
+        ScoredTicketGameSchema: {
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /** Game Label */
+            game_label: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Numbers */
+            numbers: number[];
+            /** Prize Is Estimated */
+            prize_is_estimated: boolean;
+            /** Purchase Type */
+            purchase_type: string;
+            /** Rank */
+            rank?: number | null;
+            /** Result Label */
+            result_label: string;
+            /** Tax Krw */
+            tax_krw: number;
         };
         /** SnapshotRefreshResponse */
         SnapshotRefreshResponse: {
@@ -797,6 +1070,116 @@ export interface components {
             significant_diff: boolean;
             /** Total Games */
             total_games: number;
+        };
+        /** TicketCheckResponse */
+        TicketCheckResponse: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Bonus Number */
+            bonus_number?: number | null;
+            /** Claim Deadline */
+            claim_deadline?: string | null;
+            /** Drawn On */
+            drawn_on?: string | null;
+            /** Games */
+            games: components["schemas"]["ScoredTicketGameSchema"][];
+            /** Has Tr Code */
+            has_tr_code: boolean;
+            /** Round */
+            round: number;
+            /**
+             * Scheduled Draw Date
+             * Format: date
+             */
+            scheduled_draw_date: string;
+            /** Status */
+            status: string;
+            /** Ticket Fingerprint */
+            ticket_fingerprint?: string | null;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Win Count */
+            win_count: number;
+            /** Winning Numbers */
+            winning_numbers?: number[] | null;
+        };
+        /** TimeMachineHitSchema */
+        TimeMachineHitSchema: {
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /**
+             * Drawn On
+             * Format: date
+             */
+            drawn_on: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Prize Is Estimated */
+            prize_is_estimated: boolean;
+            /** Rank */
+            rank: number;
+            /** Round */
+            round: number;
+        };
+        /** TimeMachineRequest */
+        TimeMachineRequest: {
+            /** End Round */
+            end_round?: number | null;
+            /** Numbers */
+            numbers: number[];
+            /** Start Round */
+            start_round?: number | null;
+        };
+        /** TimeMachineResponse */
+        TimeMachineResponse: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Crowding Label */
+            crowding_label: string;
+            /** Crowding Reasons */
+            crowding_reasons: string[];
+            /** First Round */
+            first_round: number;
+            /** Last Round */
+            last_round: number;
+            /** Net Profit Krw */
+            net_profit_krw: number;
+            /** Numbers */
+            numbers: number[];
+            /** Predicted Crowding Ratio */
+            predicted_crowding_ratio: number;
+            /** Rank Counts */
+            rank_counts: {
+                [key: string]: number;
+            };
+            /** Roi Pct */
+            roi_pct: number;
+            /** Rounds Simulated */
+            rounds_simulated: number;
+            /** Share Headline */
+            share_headline: string;
+            /** Top Hits */
+            top_hits: components["schemas"]["TimeMachineHitSchema"][];
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Hits */
+            total_hits: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Spent Krw */
+            total_spent_krw: number;
+            /** Used Estimated Prizes */
+            used_estimated_prizes: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -903,6 +1286,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotRefreshResponse"];
+                };
+            };
+        };
+    };
+    simulateTimeMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeMachineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeMachineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1087,6 +1503,59 @@ export interface operations {
             };
         };
     };
+    generateLuckyRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LuckyRecommendRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LuckyRecommendResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLuckyPresets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LuckyPresetsResponse"];
+                };
+            };
+        };
+    };
     getRetailerMap: {
         parameters: {
             query?: {
@@ -1171,6 +1640,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetailerDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkTicketGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualTicketCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scanTicketQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
                 };
             };
             /** @description Validation Error */

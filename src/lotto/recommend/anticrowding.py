@@ -221,6 +221,38 @@ def fit_crowding_model(
     )
 
 
+def crowding_tier_label(ratio: float) -> str:
+    """Convert predicted crowding ratio into a concise Korean label."""
+    if ratio < 0.90:
+        return "독식 유리"
+    if ratio <= 1.15:
+        return "보통"
+    return "인기 집중"
+
+
+def explain_crowding(numbers: tuple[int, ...], ratio: float) -> tuple[str, ...]:
+    """Generate concise Korean explanations of a ticket's crowding profile."""
+    reasons: list[str] = []
+    high_cnt = sum(1 for n in numbers if n > 31)
+    low_month = sum(1 for n in numbers if n <= 12)
+    consec = sum(1 for a, b in itertools.pairwise(numbers) if b - a == 1)
+    max_col = max(Counter((n - 1) % 7 for n in numbers).values())
+
+    if high_cnt >= 3:
+        reasons.append(f"32~45 고번호 {high_cnt}개 포함 (생일 번호 편중 회피)")
+    if low_month >= 3:
+        reasons.append(f"1~12 월 번호 {low_month}개 집중 (당첨자 쏠림 주의)")
+    elif low_month <= 1:
+        reasons.append(f"1~12 월 번호 {low_month}개로 억제")
+    if consec >= 1:
+        reasons.append(f"연속번호 {consec}쌍 포함 (수동 기피 패턴)")
+    if max_col >= 3:
+        reasons.append(f"OMR 세로줄 {max_col}개 몰림 (인기 마킹 주의)")
+    if not reasons:
+        reasons.append(f"예상 혼잡도 {ratio:.2f}x (평균 1.00x 기준)")
+    return tuple(reasons)
+
+
 def _explain_game(numbers: tuple[int, ...], pred_ratio: float) -> tuple[str, ...]:
     reasons: list[str] = []
     high_cnt = sum(1 for n in numbers if n > 31)
