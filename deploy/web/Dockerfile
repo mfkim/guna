@@ -13,7 +13,12 @@ RUN pnpm build
 
 FROM nginx:1.27-alpine AS runtime
 
-COPY deploy/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY deploy/web/nginx.conf.template /etc/nginx/templates/default.conf.template
+
+ENV PORT="8080" \
+    API_UPSTREAM_URL="http://api:8000" \
+    NGINX_ENVSUBST_FILTER="^(PORT|API_UPSTREAM_URL)$"
+
 COPY --from=builder /web/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080

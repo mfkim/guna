@@ -36,13 +36,14 @@ COPY --chown=guna:guna deploy/scripts/*.sh /app/scripts/
 
 RUN chmod +x /app/entrypoint.sh /app/scripts/*.sh
 
-ENV PATH="/app/.venv/bin:${PATH}" \
+ENV PORT="8080" \
+    PATH="/app/.venv/bin:${PATH}" \
     TZ="Asia/Seoul" \
     PYTHONUNBUFFERED="1"
 
 USER guna
 
-EXPOSE 8000
+EXPOSE 8080
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["uvicorn", "lotto.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["sh", "-c", "exec uvicorn lotto.api.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips '*'"]

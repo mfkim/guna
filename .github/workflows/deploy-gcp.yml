@@ -1,0 +1,46 @@
+name: deploy-gcp
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_DEPLOY_SERVICE_ACCOUNT != '' }}
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION || 'asia-northeast3' }}
+      AR_REPO: ${{ vars.AR_REPO || 'guna' }}
+      CLOUDSQL_INSTANCE: ${{ vars.CLOUDSQL_INSTANCE || 'guna-pg' }}
+      DB_SECRET_NAME: ${{ vars.DB_SECRET_NAME || 'guna-database-url' }}
+      RUNTIME_SA_NAME: ${{ vars.RUNTIME_SA_NAME || 'guna-runtime' }}
+      SCHEDULER_SA_NAME: ${{ vars.SCHEDULER_SA_NAME || 'guna-scheduler' }}
+      API_SERVICE: ${{ vars.API_SERVICE || 'guna-api' }}
+      WEB_SERVICE: ${{ vars.WEB_SERVICE || 'guna-web' }}
+      MIGRATE_JOB: ${{ vars.MIGRATE_JOB || 'guna-migrate' }}
+      SYNC_JOB: ${{ vars.SYNC_JOB || 'guna-weekly-sync' }}
+      SCHEDULER_JOB: ${{ vars.SCHEDULER_JOB || 'guna-weekly-sync-trigger' }}
+      LOTTO_API_TITLE: ${{ vars.LOTTO_API_TITLE || '구나 (guna) API' }}
+      LOTTO_API_CORS_ORIGINS: ${{ vars.LOTTO_API_CORS_ORIGINS || '["http://localhost:5173"]' }}
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build, migrate, and deploy to Cloud Run
+        run: ./deploy/gcp/deploy.sh

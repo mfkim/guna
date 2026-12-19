@@ -10,6 +10,8 @@ dist/
 data/raw/snapshots/
 .env
 .env.prod
+.env.gcp
+.env.gcp.local
 .env.*.local
 backups/
 .pnpm-store/
