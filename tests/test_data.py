@@ -1,14 +1,15 @@
 """Checks against the real committed data (baseline snapshot, CSV and prediction logs)."""
 
 import json
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from lotto.ingest.pipeline import DRAWS_CSV
-from lotto.ingest.store import read_csv
-from lotto.models import MAX_NUMBER, MIN_NUMBER, NUMBERS_PER_DRAW, Draw
-from lotto.validate import check_history
+from guna.ingest.pipeline import DRAWS_CSV
+from guna.ingest.store import read_csv
+from guna.models import MAX_NUMBER, MIN_NUMBER, NUMBERS_PER_DRAW, Draw
+from guna.validate import check_history
 from tests.conftest import ROOT, TODAY
 
 PREDICTIONS = sorted((ROOT / "predictions").glob("*.json"))
@@ -31,7 +32,7 @@ def test_round_1253_matches_known_result(baseline_draws: list[Draw]) -> None:
 def test_committed_csv_is_consistent_with_baseline(baseline_draws: list[Draw]) -> None:
     stored = read_csv(ROOT / "data" / DRAWS_CSV)
     assert stored[: len(baseline_draws)] == baseline_draws
-    assert check_history(stored, today=TODAY) == []
+    assert check_history(stored, today=datetime.now(ZoneInfo("Asia/Seoul")).date()) == []
 
 
 @pytest.mark.parametrize("path", PREDICTIONS, ids=lambda p: p.name)

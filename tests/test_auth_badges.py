@@ -9,8 +9,8 @@ import httpx
 import jwt
 import pytest
 
-from lotto.api.config import ApiSettings
-from lotto.auth import (
+from guna.api.config import ApiSettings
+from guna.auth import (
     OAuthConfigError,
     OAuthExchangeError,
     TokenError,
@@ -26,7 +26,7 @@ from lotto.auth import (
     verify_oauth_state,
     verify_password,
 )
-from lotto.badges import compute_badge_profile
+from guna.badges import compute_badge_profile
 
 
 def test_password_hashing_and_verification() -> None:

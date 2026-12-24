@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from lotto.cli import main
-from lotto.ingest.store import read_csv
-from lotto.models import Draw
-from lotto.stats import holm_bonferroni, run_randomness_tests
+from guna.cli import main
+from guna.ingest.store import read_csv
+from guna.models import Draw
+from guna.stats import holm_bonferroni, run_randomness_tests
 
 
 def _draw(round_no: int, numbers: tuple[int, ...], bonus: int = 45) -> Draw:

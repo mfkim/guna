@@ -30,7 +30,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:-guna_dev}@db:5432/${POSTGRES_DB:-guna}
     volumes:
       - guna_local_data:/data
-    command: ["sh", "-c", "alembic upgrade head && lotto db load --data-dir /data && lotto db verify"]
+    command: ["sh", "-c", "alembic upgrade head && guna db load --data-dir /data && guna db verify"]
 
   api:
     image: guna-api:local
@@ -46,8 +46,8 @@ services:
     environment:
       PORT: "8080"
       DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:-guna_dev}@db:5432/${POSTGRES_DB:-guna}
-      LOTTO_API_TITLE: 구나 (guna) API (local)
-      LOTTO_API_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+      GUNA_API_TITLE: 구나 (guna) API (local)
+      GUNA_API_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
     volumes:
       - guna_local_data:/data
     healthcheck:

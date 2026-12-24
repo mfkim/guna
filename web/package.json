@@ -1,5 +1,5 @@
 {
-  "name": "lotto-web",
+  "name": "guna-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -22,7 +22,7 @@
     "openapi-fetch": "^0.13.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "recharts": "^2.15.3"
+    "recharts": "^3.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

@@ -27,8 +27,8 @@ jobs:
       MIGRATE_JOB: ${{ vars.MIGRATE_JOB || 'guna-migrate' }}
       SYNC_JOB: ${{ vars.SYNC_JOB || 'guna-weekly-sync' }}
       SCHEDULER_JOB: ${{ vars.SCHEDULER_JOB || 'guna-weekly-sync-trigger' }}
-      LOTTO_API_TITLE: ${{ vars.LOTTO_API_TITLE || '구나 (guna) API' }}
-      LOTTO_API_CORS_ORIGINS: ${{ vars.LOTTO_API_CORS_ORIGINS || '["http://localhost:5173"]' }}
+      GUNA_API_TITLE: ${{ vars.GUNA_API_TITLE || '구나 (guna) API' }}
+      GUNA_API_CORS_ORIGINS: ${{ vars.GUNA_API_CORS_ORIGINS || '["http://localhost:5173"]' }}
       IMAGE_TAG: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4

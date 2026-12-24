@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from lotto.recommend.lucky import (
+from guna.recommend.lucky import (
     compute_saju_profile,
     generate_lucky_recommendations,
 )

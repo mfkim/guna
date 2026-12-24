@@ -6,10 +6,10 @@ from pathlib import Path
 import httpx
 import pytest
 
-from lotto import cli
-from lotto.cli import main
-from lotto.ingest.pipeline import DRAWS_CSV
-from lotto.ingest.store import write_csv
+from guna import cli
+from guna.cli import main
+from guna.ingest.pipeline import DRAWS_CSV
+from guna.ingest.store import write_csv
 from tests.conftest import ROOT, json_response, make_history, mirror_json, routed_client
 
 REAL_DATA = ROOT / "data"
@@ -85,7 +85,7 @@ def test_score_command_requires_ingested_round(
 
 
 def test_module_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(sys, "argv", ["lotto", "verify", "--data-dir", str(REAL_DATA)])
+    monkeypatch.setattr(sys, "argv", ["guna", "verify", "--data-dir", str(REAL_DATA)])
     with pytest.raises(SystemExit) as info:
-        runpy.run_module("lotto", run_name="__main__")
+        runpy.run_module("guna", run_name="__main__")
     assert info.value.code == 0

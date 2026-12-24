@@ -16,9 +16,11 @@
 
 ## 2. 현재 진행 상태 (Living Status)
 
-- **원격 저장소**: `https://github.com/mfkim/guna.git` (내부 Python 패키지명은 안정성을 위해 `src/lotto` 유지)
+- **원격 저장소**: `https://github.com/mfkim/guna.git` (Python 패키지명: `src/guna`, CLI: `guna`, 환경변수: `GUNA_API_*`, DB: `guna`)
 - **작업 브랜치**: `feat/v2-overhaul` (`main`은 v1 기준 `107e0af`)
+- **목표 오픈일**: **2027-01-01** (신년 런칭 → 1/2 토요일 첫 추첨 피크 연동)
 - **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — *로컬 `gcloud` 연결 및 첫 배포는 아직 미실행*)
+- **사업성/수익화 문서**: `docs/business-plan.md`
 - **단계별 현황**:
   - ✅ **v1**: 데이터 파이프라인(`ingest`/`validate`), 통계/무작위성 검정(`stats`), 백테스트(`backtest`), 안티크라우딩 추천(`recommend`), 명당 분석(`retailers`), PostgreSQL 19 + Alembic (`0003`), FastAPI v1, React v1
   - ✅ **Phase 1**: v2.1 기획 · 모바일 IA · 당첨 인증 배지/테두리 설계 확정
@@ -26,13 +28,14 @@
   - ✅ **Phase 3A**: 무로그인 백엔드 코어 엔진 (동행복권 QR 파서·세후 실수령액·지급기한, 타임머신 시뮬레이터, 럭키 스튜디오 사주/꿈/기분 + 독식 지수 크로스 진단) — `pytest` 160 passed, 99.81% branch coverage
   - ✅ **Phase 3B**: 회원·소셜 로그인·서버 가계부·배지·커뮤니티 백엔드 (Alembic `0004`, Argon2id + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh Token Rotation, 로컬→서버 가계부 동기화, 자동 채점·ROI·KST D-day, QR 인증 배지/테두리/칭호, 커뮤니티 CRUD/댓글/좋아요) — `pytest` 170 passed, 97.87% branch coverage
   - ✅ **Phase 4**: 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP (라이트 기본 + 다크/시스템 테마 전환, 하단 5탭 PWA 셸, 카메라 `BarcodeDetector`+`jsQR` / 사진 업로드 / 샘플 체험 QR 스캐너, 수동 1~45 번호판 채점, 무로그인 로컬 가계부 + 원클릭 클라우드 동기화, 배지/테두리 프로필 & 커뮤니티 피드, GitHub Pro 자동화 `.github/dependabot.yml`·`codeql.yml`·`CODEOWNERS`·PR 템플릿·`.gitattributes`) — `biome`/`tsc`/`vitest` 8 passed/`vite build` 통과
-  - 🔜 **Phase 5 (다음 작업)**: 추천 2-트랙 고도화(럭키 스튜디오·독식 지수 UI 다듬기), 실전 OMR 1:1 마킹 뷰, 타임머신 이미지 공유 카드, GPS 내 주변 1등 명당 레이더
-  - ⏳ **Phase 6**: 당첨 인증 피드, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & GCP 라이브 오픈
+  - ✅ **Phase 4.5**: `lotto` → `guna` 전면 리브랜딩(`src/guna`, `guna` CLI, `GUNA_API_*`, `urn:guna:error:*`, `guna` DB), 불필요 캐시(`.pnpm-store`, `.coverage`) 정리, Recharts v3 업그레이드, `guna` DB·공식 데이터 초기화, 사업성 전략서(`docs/business-plan.md`) 및 2027-01-01 런칭 일정 수립
+  - 🔜 **Phase 5 (다음 작업)**: 추천 2-트랙 고도화(럭키 스튜디오·독식 지수 UI 다듬기), 실전 OMR 1:1 마킹 뷰, 타임머신 이미지 공유 카드(`guna.kr` 워터마크), GPS 내 주변 1등 명당 레이더, 비침해 광고 슬롯/신년 배너 훅
+  - ⏳ **Phase 6**: 당첨 인증 피드 고도화, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & 2027-01-01 GCP 라이브 오픈
 
 ## 3. 저장소 구조
 
 ```text
-src/lotto/
+src/guna/
   models.py, validate.py, scoring.py, cli.py
   ingest/        # 공식 API -> 미러 폴백 수집, CSV/스냅샷, 명당/당첨금
   db/            # SQLAlchemy 2 (sync/async), Alembic 대상 모델, idempotent 로더
@@ -45,9 +48,9 @@ src/lotto/
   auth/          # Argon2id·JWT·Refresh Rotation·카카오/구글 OAuth2
   badges/        # QR 인증 배지·아바타 테두리·누적 칭호 집계(profile.py)
   api/           # FastAPI v1 (health, draws, analytics, recommendations, retailers, tickets, auth, users, ledger, community)
-web/             # React 19 + Vite + Tailwind v4 + TanStack Query + openapi-fetch
+web/             # React 19 + Vite + Tailwind v4 + TanStack Query + Recharts v3 + openapi-fetch
 deploy/          # Cloud Run Dockerfiles, Nginx 템플릿, GCP bootstrap/deploy 스크립트
-docs/            # roadmap.md, deploy-gcp.md
+docs/            # roadmap.md, business-plan.md, deploy-gcp.md
 alembic/         # DB 마이그레이션 (현재 HEAD: 0004_users_ledger_community)
 data/            # baseline_mirror_1-1253.json(수정 금지), processed/draws.csv
 tests/           # pytest (브랜치 커버리지 95% 미만 실패)
@@ -66,7 +69,7 @@ tests/           # pytest (브랜치 커버리지 95% 미만 실패)
 docker compose up -d
 
 # 2) OpenAPI 스키마 내보내기 및 백엔드 CI 전체
-docker compose exec -T app sh -c "uv run lotto api export-openapi && uv run ruff check . && uv run ruff format --check . && uv run ty check src tests && uv run pytest"
+docker compose exec -T app sh -c "uv run guna api export-openapi && uv run ruff check . && uv run ruff format --check . && uv run ty check src tests && uv run pytest"
 
 # 3) 프론트엔드 OpenAPI 타입 동기화 및 검증
 docker run --rm -v "$PWD":/work -w /work/web node:22-alpine sh -c "corepack enable && corepack prepare pnpm@10 --activate && pnpm install --frozen-lockfile && pnpm gen:api && pnpm check && pnpm typecheck && pnpm test"

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from lotto.ingest.sources import FetchResult
-from lotto.ingest.store import CSV_HEADER, read_csv, snapshot_raw, write_csv
+from guna.ingest.sources import FetchResult
+from guna.ingest.store import CSV_HEADER, read_csv, snapshot_raw, write_csv
 from tests.conftest import make_history
 
 

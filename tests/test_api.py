@@ -18,12 +18,12 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
-from lotto.api import ApiSettings, create_app
-from lotto.api.deps import get_session
-from lotto.api.errors import PROBLEM_MEDIA_TYPE
-from lotto.cli import main
-from lotto.db import build_engine, get_database_url, load_draws, load_prizes, load_retailers
-from lotto.models import ONLINE_RETAILER_ID, Draw, DrawPrize, Retailer, WinningRetailerEvent
+from guna.api import ApiSettings, create_app
+from guna.api.deps import get_session
+from guna.api.errors import PROBLEM_MEDIA_TYPE
+from guna.cli import main
+from guna.db import build_engine, get_database_url, load_draws, load_prizes, load_retailers
+from guna.models import ONLINE_RETAILER_ID, Draw, DrawPrize, Retailer, WinningRetailerEvent
 
 
 def _make_draws(count: int, *, start_round: int = 1) -> list[Draw]:
@@ -48,16 +48,16 @@ def _make_draws(count: int, *, start_round: int = 1) -> list[Draw]:
 def api_db_url() -> str:
     base_url = get_database_url()
     parsed = make_url(base_url)
-    test_url = parsed.set(database="lotto_test").render_as_string(hide_password=False)
+    test_url = parsed.set(database="guna_test").render_as_string(hide_password=False)
 
     admin_engine = build_engine(base_url)
     try:
         with admin_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             exists = conn.execute(
-                text("SELECT 1 FROM pg_database WHERE datname = 'lotto_test'")
+                text("SELECT 1 FROM pg_database WHERE datname = 'guna_test'")
             ).scalar()
             if not exists:
-                conn.execute(text("CREATE DATABASE lotto_test"))
+                conn.execute(text("CREATE DATABASE guna_test"))
     finally:
         admin_engine.dispose()
 

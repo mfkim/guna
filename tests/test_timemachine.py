@@ -4,8 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from lotto.db.models import DrawRow
-from lotto.stats.timemachine import crowding_tier_label, explain_crowding, simulate_time_machine
+from guna.db.models import DrawRow
+from guna.stats.timemachine import crowding_tier_label, explain_crowding, simulate_time_machine
 
 
 def _make_row(

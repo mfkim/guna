@@ -92,22 +92,43 @@
 - [x] GitHub Pro 저장소 자동화(`.gitattributes`, `CODEOWNERS`, `dependabot.yml`, `codeql.yml`, PR 템플릿)
 - [x] `pnpm install --frozen-lockfile`, `biome check`, `tsc --noEmit`, `vitest`(8 passed), `vite build` 및 백엔드 CI(`pytest` 170 passed, 97.87%) 통과
 
-### 🔜 Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당 (다음 작업)
-- [ ] 안티크라우딩 독식 지수 + 통계 필터 UI & 럭키 스튜디오(사주/꿈/기분) UI
-- [ ] 실전 OMR 1:1 마킹 뷰
-- [ ] 타임머신 결과 이미지 공유 카드
-- [ ] GPS 내 주변 1등 명당 레이더 + 지도 앱 길찾기 연동
+### ✅ Phase 4.5 — `guna` 전면 리브랜딩 · 공식 데이터/DB 리셋 · 사업성 전략 · 스택 최신화
+- [x] `src/lotto` → `src/guna`, CLI `guna`, 환경변수 `GUNA_API_*`, 에러 URN `urn:guna:error:*`, Docker/DB `guna`, `web` 패키지명 `guna-web` 전면 통일
+- [x] 불필요 캐시(`.pnpm-store`, `.coverage`) 정리 및 `recharts` v2 → **v3** 업그레이드
+- [x] 로컬 PostgreSQL 19 `guna` DB 깨끗하게 재구축 및 공식 데이터(`dhlottery.co.kr`) 동기화 확인
+- [x] 사업성·수익화·규제 준수 전략서 [`docs/business-plan.md`](./business-plan.md) 작성 및 `README.md`/`AGENTS.md`/`docs/deploy-gcp.md` 최신화
 
-### ⏳ Phase 6 — 커뮤니티 · 주간 예측 배틀 · GCP 라이브 오픈
-- [ ] 당첨 인증 피드 (등수별 테두리·배지·미니 프로필 바텀시트)
+### 🔜 Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당 (다음 작업)
+- [ ] 안티크라우딩 독식 지수 + 통계 필터 UI & 럭키 스튜디오(사주/꿈/기분) UI 고도화
+- [ ] 실전 OMR 1:1 마킹 뷰 (실제 용지 1:1 배치)
+- [ ] 타임머신 결과 이미지 공유 카드 (`guna.kr` 워터마크 + 카카오톡/인스타 스토리 공유 최적화)
+- [ ] GPS 내 주변 1등 명당 레이더 + 지도 앱 길찾기 연동
+- [ ] 수익화/전환 훅: 비침해 광고 슬롯 예약 컴포넌트(`AdSlot`), PWA 홈 화면 추가 배너, 2027 신년 운세 진입 카드
+
+### ⏳ Phase 6 — 커뮤니티 · 주간 예측 배틀 · 2027-01-01 GCP 라이브 오픈
+- [ ] 당첨 인증 피드 고도화 (등수별 테두리·배지·댓글/좋아요·미니 프로필 바텀시트)
 - [ ] 주간 사전등록 예측 배틀 & 명예의 전당
 - [ ] 친구/직장 단톡방 로또 팟 링크
-- [ ] `feat/v2-overhaul` → `main` PR 머지 & GCP(`guna-518216`) 라이브 오픈 + 커스텀 도메인 연결
+- [ ] `feat/v2-overhaul` → `main` PR 머지 & GCP(`guna-518216`) 라이브 오픈 + 커스텀 도메인·OAuth 키 연결
 
 ---
 
-## 5. 브랜치 & 머지 전략
+## 5. 2027-01-01 신년 런칭 카운트다운 일정 (D-8)
+
+| 날짜 | 목표 | 핵심 작업 |
+|---|---|---|
+| **12/24 (오늘)** | Phase 4.5 완료 | `guna` 리브랜딩, DB/공식 데이터 정리, Recharts v3, 사업성 문서 |
+| **12/25~12/26** | **Phase 5 구현** | 럭키 스튜디오/독식 UI 고도화, OMR 1:1 뷰, 타임머신 공유 카드, GPS 명당 레이더 |
+| **12/27~12/28** | **Phase 6 MVP** | 당첨 인증 피드 댓글/작성 플로우 완성, 신년 배너, `AdSlot`, PWA 설치 배너 |
+| **12/29** | **GCP 첫 배포** | `bootstrap.sh` → `deploy.sh` (`guna-518216`), 공식 당첨금/명당 초기 적재, OAuth 키 연결 |
+| **12/30** | **실기기 QA** | iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, 속도 점검 |
+| **12/31** | **프리즈 & PR** | `feat/v2-overhaul` → `main` 머지, 커스텀 도메인/HTTPS 최종 확인 |
+| **2027-01-01 (목)** | 🚀 **공식 오픈** | *"2027 첫 로또, 사주·띠로 뽑고 올해 가계부 시작하자!"* → **1/2(토) 첫 추첨 피크** |
+
+---
+
+## 6. 브랜치 & 머지 전략
 
 - **작업 브랜치**: `feat/v2-overhaul`에 Phase별 원자적 커밋을 쌓아 이력을 깔끔하게 유지합니다.
-- **머지 타이밍**: Phase 3B + Phase 4(QR 가계부 MVP)가 화면에서 종단간 동작 검증을 통과할 때 `main`으로 PR 머지하고, GCP 첫 라이브 배포를 진행합니다.
+- **머지 타이밍**: Phase 5 + Phase 6 핵심 & 실기기 QA 완료 시 `main`으로 PR 머지합니다.
 - **동기화 원칙**: 다른 PC에서 이어서 작업하기 전에 `feat/v2-overhaul`을 `origin`에 푸시해 두세요.

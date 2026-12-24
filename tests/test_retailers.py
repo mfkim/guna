@@ -12,9 +12,9 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.engine import Engine, make_url
 
-from lotto import cli
-from lotto.cli import main
-from lotto.db import (
+from guna import cli
+from guna.cli import main
+from guna.db import (
     DatabaseConflictError,
     build_engine,
     get_database_url,
@@ -23,23 +23,23 @@ from lotto.db import (
     load_retailers,
     read_loaded_retailer_rounds,
 )
-from lotto.db.models import RetailerRow, WinningRetailerRow
-from lotto.ingest.retailers import (
+from guna.db.models import RetailerRow, WinningRetailerRow
+from guna.ingest.retailers import (
     fetch_official_prizes,
     fetch_retailers_range,
     fetch_round_retailers,
     parse_official_prizes,
     parse_round_retailers,
 )
-from lotto.ingest.sources import FetchError, ParseError
-from lotto.models import (
+from guna.ingest.sources import FetchError, ParseError
+from guna.models import (
     ONLINE_RETAILER_ID,
     Draw,
     DrawPrize,
     Retailer,
     WinningRetailerEvent,
 )
-from lotto.retailers import analyze_retailers
+from guna.retailers import analyze_retailers
 
 
 def _make_draw(round_no: int, numbers: tuple[int, ...], bonus: int = 45) -> Draw:
@@ -102,16 +102,16 @@ def _sample_shop_row(
 def retailer_db_url() -> str:
     base_url = get_database_url()
     parsed = make_url(base_url)
-    test_url = parsed.set(database="lotto_test").render_as_string(hide_password=False)
+    test_url = parsed.set(database="guna_test").render_as_string(hide_password=False)
 
     admin_engine = build_engine(base_url)
     try:
         with admin_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             exists = conn.execute(
-                text("SELECT 1 FROM pg_database WHERE datname = 'lotto_test'")
+                text("SELECT 1 FROM pg_database WHERE datname = 'guna_test'")
             ).scalar()
             if not exists:
-                conn.execute(text("CREATE DATABASE lotto_test"))
+                conn.execute(text("CREATE DATABASE guna_test"))
     finally:
         admin_engine.dispose()
 

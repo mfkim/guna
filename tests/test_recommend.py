@@ -6,9 +6,9 @@ from datetime import date, timedelta
 import numpy as np
 import pytest
 
-from lotto.db.models import DrawRow
-from lotto.recommend import anticrowding
-from lotto.recommend.anticrowding import (
+from guna.db.models import DrawRow
+from guna.recommend import anticrowding
+from guna.recommend.anticrowding import (
     _explain_game,
     combination_features,
     crowding_ratio,

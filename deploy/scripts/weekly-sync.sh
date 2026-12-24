@@ -6,15 +6,15 @@ API_BASE_URL="${API_BASE_URL:-}"
 
 echo "[weekly-sync] $(date -Iseconds) starting sync..."
 
-lotto ingest --data-dir "$DATA_DIR"
-lotto db load --data-dir "$DATA_DIR"
-lotto db verify
+guna ingest --source official --data-dir "$DATA_DIR"
+guna db load --data-dir "$DATA_DIR"
+guna db verify
 
-if ! lotto prizes sync; then
+if ! guna prizes sync; then
   echo "[weekly-sync] warning: prizes sync failed; continuing" >&2
 fi
 
-if ! lotto retailers sync --recent 2; then
+if ! guna retailers sync --recent 2; then
   echo "[weekly-sync] warning: retailers sync failed; continuing" >&2
 fi
 

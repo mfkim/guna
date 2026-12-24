@@ -24,8 +24,8 @@ WEB_SERVICE="${WEB_SERVICE:-guna-web}"
 MIGRATE_JOB="${MIGRATE_JOB:-guna-migrate}"
 SYNC_JOB="${SYNC_JOB:-guna-weekly-sync}"
 SCHEDULER_JOB="${SCHEDULER_JOB:-guna-weekly-sync-trigger}"
-LOTTO_API_TITLE="${LOTTO_API_TITLE:-구나 (guna) API}"
-LOTTO_API_CORS_ORIGINS="${LOTTO_API_CORS_ORIGINS:-[\"http://localhost:5173\"]}"
+GUNA_API_TITLE="${GUNA_API_TITLE:-구나 (guna) API}"
+GUNA_API_CORS_ORIGINS="${GUNA_API_CORS_ORIGINS:-[\"http://localhost:5173\"]}"
 
 TAG="${IMAGE_TAG:-$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d-%H%M%S)}"
 REGISTRY_HOST="${GCP_REGION}-docker.pkg.dev"
@@ -63,7 +63,7 @@ gcloud run jobs deploy "$MIGRATE_JOB" \
   --task-timeout=300s \
   --max-retries=0 \
   --command=sh \
-  --args="^~^-c~alembic upgrade head && lotto db load --data-dir /data && lotto db verify"
+  --args="^~^-c~alembic upgrade head && guna db load --data-dir /data && guna db verify"
 
 gcloud run jobs execute "$MIGRATE_JOB" --region="$GCP_REGION" --wait
 
@@ -75,7 +75,7 @@ gcloud run deploy "$API_SERVICE" \
   --service-account="$RUNTIME_SA_EMAIL" \
   --set-cloudsql-instances="$CONNECTION_NAME" \
   --set-secrets="DATABASE_URL=${DB_SECRET_NAME}:latest" \
-  --set-env-vars="^@^LOTTO_API_TITLE=${LOTTO_API_TITLE}@LOTTO_API_CORS_ORIGINS=${LOTTO_API_CORS_ORIGINS}" \
+  --set-env-vars="^@^GUNA_API_TITLE=${GUNA_API_TITLE}@GUNA_API_CORS_ORIGINS=${GUNA_API_CORS_ORIGINS}" \
   --port=8080 \
   --min-instances=0 \
   --max-instances=5 \

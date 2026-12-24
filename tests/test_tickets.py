@@ -4,8 +4,8 @@ from datetime import date
 
 import pytest
 
-from lotto.db.models import DrawRow
-from lotto.tickets import (
+from guna.db.models import DrawRow
+from guna.tickets import (
     ParsedTicketGame,
     QrParseError,
     calculate_prize_tax,

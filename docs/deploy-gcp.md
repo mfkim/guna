@@ -81,7 +81,7 @@ API 활성화, Artifact Registry, Cloud SQL 인스턴스/DB, Secret Manager DB �
 
 1. `guna-api` 이미지 원격 빌드 & 푸시 (Cloud Build)
 2. `guna-web` 이미지 원격 빌드 & 푸시 (Cloud Build)
-3. `guna-migrate` Cloud Run Job 실행 및 완료 대기 (`alembic upgrade head && lotto db load && lotto db verify`)
+3. `guna-migrate` Cloud Run Job 실행 및 완료 대기 (`alembic upgrade head && guna db load && guna db verify`)
 4. `guna-api` Cloud Run 서비스 배포
 5. `guna-web` Cloud Run 서비스 배포 (`API_UPSTREAM_URL` 자동 연결)
 6. `guna-weekly-sync` Cloud Run Job + `guna-weekly-sync-trigger` Cloud Scheduler 설정
@@ -96,13 +96,13 @@ API 활성화, Artifact Registry, Cloud SQL 인스턴스/DB, Secret Manager DB �
 # 1) 당첨금/매출액 동기화 (`guna-migrate`는 command=sh로 설정되어 있어 args override로 즉시 실행 가능)
 gcloud run jobs execute guna-migrate \
   --region=asia-northeast3 \
-  --args="-c,lotto prizes sync" \
+  --args="-c,guna prizes sync" \
   --wait
 
 # 2) 전국 명당 판매점 동기화 (전체 회차는 수 분 소요될 수 있음)
 gcloud run jobs execute guna-migrate \
   --region=asia-northeast3 \
-  --args="-c,lotto retailers sync" \
+  --args="-c,guna retailers sync" \
   --wait
 
 # 3) 스냅샷 캐시 갱신 (WEB_URL은 배포 완료 시 출력된 주소)
@@ -116,7 +116,7 @@ curl -X POST "<WEB_URL>/api/v1/analytics/snapshots/refresh"
 ### 커스텀 도메인 연결 (도메인 구매 후)
 1. **Cloud Run → `guna-web` → 도메인 관리 → 매핑 추가**에서 도메인(예: `guna.kr`) 연결
 2. 안내되는 DNS 레코드(A/AAAA/CNAME)를 도메인 등록기관(또는 Cloudflare)에 추가하면 Google 관리형 HTTPS 인증서가 자동 발급됩니다.
-3. `.env.gcp`의 `LOTTO_API_CORS_ORIGINS`에 실제 도메인(`["https://guna.kr"]`)을 추가한 뒤 `./deploy/gcp/deploy.sh`를 다시 실행합니다.
+3. `.env.gcp`의 `GUNA_API_CORS_ORIGINS`에 실제 도메인(`["https://guna.kr"]`)을 추가한 뒤 `./deploy/gcp/deploy.sh`를 다시 실행합니다.
 
 ### GitHub Actions 자동 배포 (WIF)
 [`.github/workflows/deploy-gcp.yml`](../.github/workflows/deploy-gcp.yml) 워크플로가 준비되어 있습니다.

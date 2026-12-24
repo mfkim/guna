@@ -3,8 +3,8 @@ from datetime import date
 
 import pytest
 
-from lotto.models import Draw, scheduled_date
-from lotto.validate import ValidationFailed, check_draw, check_history, ensure_valid, reconcile
+from guna.models import Draw, scheduled_date
+from guna.validate import ValidationFailed, check_draw, check_history, ensure_valid, reconcile
 from tests.conftest import make_history
 
 GOOD = Draw(1, date(2002, 12, 7), (10, 23, 29, 33, 37, 40), 16)

@@ -3,8 +3,8 @@ from datetime import date
 
 import pytest
 
-from lotto.ingest.sources import ParseError, parse_mirror, parse_official
-from lotto.models import Draw
+from guna.ingest.sources import ParseError, parse_mirror, parse_official
+from guna.models import Draw
 from tests.conftest import make_history, mirror_json, official_json
 
 
