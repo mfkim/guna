@@ -1,14 +1,35 @@
 <!doctype html>
-<html lang="ko" class="dark">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta
       name="description"
-      content="로또 6/45 회차 통계와 무작위성 검정, 안티크라우딩 분석 및 전국 판매점 데이터를 한눈에 확인하세요."
+      content="찍으면 기록되고, 당첨되면 배지가 되는 내 손안의 로또 가계부 구나(guna). QR 당첨 확인, 세후 실수령액, ROI, 독식 지수, 타임머신을 한곳에서."
     />
-    <meta name="theme-color" content="#09090d" />
-    <title>Lotto Quant Lab · 데이터로 읽는 로또 분석</title>
+    <meta name="theme-color" content="#F4F6F9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="구나" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>구나 (guna) · 찍으면 기록되는 내 손안의 로또 가계부</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("guna_theme") || "light";
+          const prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = saved === "dark" || (saved === "system" && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#0F1115" : "#F4F6F9");
+        } catch (_e) {}
+      })();
+    </script>
     <link
       rel="stylesheet"
       as="style"

@@ -1,4 +1,4 @@
-import createClient from "openapi-fetch";
+import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
 
 export interface ProblemDetail {
@@ -27,9 +27,38 @@ export class ApiProblemError extends Error {
   }
 }
 
+// Access tokens stay strictly in memory (HttpOnly cookie handles session persistence).
+let memoryAccessToken: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  memoryAccessToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return memoryAccessToken;
+}
+
+const authMiddleware: Middleware = {
+  onRequest({ request }) {
+    if (memoryAccessToken && !request.headers.has("Authorization")) {
+      request.headers.set("Authorization", `Bearer ${memoryAccessToken}`);
+    }
+    return request;
+  },
+};
+
+const resolvedBaseUrl =
+  typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "http://localhost";
+
 export const api = createClient<paths>({
-  baseUrl: "",
+  baseUrl: resolvedBaseUrl,
+  credentials: "include",
+  fetch: (request) => globalThis.fetch(request),
 });
+
+api.use(authMiddleware);
 
 export function unwrap<T>(result: {
   data?: T;

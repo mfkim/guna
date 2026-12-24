@@ -25,8 +25,8 @@
   - ✅ **Phase 2**: GCP 서버리스 운영 스택 (`Cloud Run` + `Cloud SQL` + `Cloud Run Jobs` + `Cloud Scheduler` + `Secret Manager` + `Artifact Registry` + GitHub Actions WIF CD)
   - ✅ **Phase 3A**: 무로그인 백엔드 코어 엔진 (동행복권 QR 파서·세후 실수령액·지급기한, 타임머신 시뮬레이터, 럭키 스튜디오 사주/꿈/기분 + 독식 지수 크로스 진단) — `pytest` 160 passed, 99.81% branch coverage
   - ✅ **Phase 3B**: 회원·소셜 로그인·서버 가계부·배지·커뮤니티 백엔드 (Alembic `0004`, Argon2id + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh Token Rotation, 로컬→서버 가계부 동기화, 자동 채점·ROI·KST D-day, QR 인증 배지/테두리/칭호, 커뮤니티 CRUD/댓글/좋아요) — `pytest` 170 passed, 97.87% branch coverage
-  - 🔜 **Phase 4 (다음 작업)**: 모바일 퍼스트 UI 리부트 + 카메라 QR 스캐너 + 자동 로또 가계부(ROI, 미수령 D-day)
-  - ⏳ **Phase 5**: 추천 2-트랙 UI(독식 지수 + 럭키 스튜디오), OMR 1:1 마킹 뷰, 타임머신 공유 카드, GPS 명당 레이더
+  - ✅ **Phase 4**: 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP (라이트 기본 + 다크/시스템 테마 전환, 하단 5탭 PWA 셸, 카메라 `BarcodeDetector`+`jsQR` / 사진 업로드 / 샘플 체험 QR 스캐너, 수동 1~45 번호판 채점, 무로그인 로컬 가계부 + 원클릭 클라우드 동기화, 배지/테두리 프로필 & 커뮤니티 피드, GitHub Pro 자동화 `.github/dependabot.yml`·`codeql.yml`·`CODEOWNERS`·PR 템플릿·`.gitattributes`) — `biome`/`tsc`/`vitest` 8 passed/`vite build` 통과
+  - 🔜 **Phase 5 (다음 작업)**: 추천 2-트랙 고도화(럭키 스튜디오·독식 지수 UI 다듬기), 실전 OMR 1:1 마킹 뷰, 타임머신 이미지 공유 카드, GPS 내 주변 1등 명당 레이더
   - ⏳ **Phase 6**: 당첨 인증 피드, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & GCP 라이브 오픈
 
 ## 3. 저장소 구조

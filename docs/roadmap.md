@@ -84,12 +84,15 @@
 - [x] 커뮤니티(당첨 인증·번호 공유·자유글·댓글/좋아요) CRUD API & 미니 프로필 조회 API
 - [x] `openapi.json` 및 `web/src/api/schema.d.ts` 동기화, `alembic check`/`ruff`/`ty`/`pytest`(170 passed, 97.87% branch coverage)/`tsc`/`vitest`/`vite build` 통과
 
-### 🔜 Phase 4 — 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP (다음 작업)
-- [ ] 라이트 기본 + 다크 모드 디자인 시스템, 하단 5탭 셸, PWA 설정
-- [ ] 모바일 카메라 QR 스캐너 + 결과 카드(세후 실수령액·지급 기한 D-day)
-- [ ] 무로그인 로컬 가계부 + 로그인 시 자동 클라우드 백업/배지 수령 플로우
+### ✅ Phase 4 — 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP
+- [x] 라이트 기본 + 다크/시스템 모드 디자인 시스템, 하단 5탭 모바일 셸 & 데스크톱 상단 내비, PWA 매니페스트·서비스 워커(`manifest.webmanifest`, `sw.js`, `icon.svg`)
+- [x] 모바일 카메라 QR 스캐너(`BarcodeDetector` + `jsQR` 폴백) + 사진 업로드 + 직접 입력 + 빠른 샘플 체험 + 세후 실수령액·지급 기한 D-day 결과 카드
+- [x] 수동 1~45 번호판 채점기(최대 5게임) + 무로그인 로컬 가계부(`localStorage`) + 로그인 시 원클릭 클라우드 동기화(`/api/v1/ledger/sync`)
+- [x] 럭키 스튜디오(사주/꿈/기분) · 내 번호 타임머신 · 배지/아바타 테두리 프로필 · 당첨 인증 피드 기본 연동
+- [x] GitHub Pro 저장소 자동화(`.gitattributes`, `CODEOWNERS`, `dependabot.yml`, `codeql.yml`, PR 템플릿)
+- [x] `pnpm install --frozen-lockfile`, `biome check`, `tsc --noEmit`, `vitest`(8 passed), `vite build` 및 백엔드 CI(`pytest` 170 passed, 97.87%) 통과
 
-### ⏳ Phase 5 — 추천 2-트랙 · OMR · 타임머신 공유 카드 · GPS 명당
+### 🔜 Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당 (다음 작업)
 - [ ] 안티크라우딩 독식 지수 + 통계 필터 UI & 럭키 스튜디오(사주/꿈/기분) UI
 - [ ] 실전 OMR 1:1 마킹 뷰
 - [ ] 타임머신 결과 이미지 공유 카드
