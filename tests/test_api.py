@@ -79,8 +79,9 @@ def api_db_url() -> str:
 def api_engine(api_db_url: str) -> Iterator[Engine]:
     engine = build_engine(api_db_url)
     trunc = text(
-        "TRUNCATE TABLE winning_retailers, retailers, draws, predictions, analysis_snapshots "
-        "RESTART IDENTITY CASCADE"
+        "TRUNCATE TABLE post_likes, comments, posts, ticket_ledger, refresh_tokens, "
+        "oauth_accounts, users, winning_retailers, retailers, draws, predictions, "
+        "analysis_snapshots RESTART IDENTITY CASCADE"
     )
     with engine.begin() as conn:
         conn.execute(trunc)

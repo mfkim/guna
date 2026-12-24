@@ -8,7 +8,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from lotto.api.config import ApiSettings
 from lotto.api.errors import register_exception_handlers
-from lotto.api.routers import analytics, draws, health, recommendations, retailers, tickets
+from lotto.api.routers import (
+    analytics,
+    auth,
+    community,
+    draws,
+    health,
+    ledger,
+    recommendations,
+    retailers,
+    tickets,
+    users,
+)
 from lotto.db.async_engine import build_async_engine, build_session_factory
 
 
@@ -31,6 +42,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         version=cfg.version,
         lifespan=lifespan,
     )
+    app.state.settings = cfg
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origins,
@@ -46,4 +58,8 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
     app.include_router(retailers.router)
     app.include_router(recommendations.router)
     app.include_router(tickets.router)
+    app.include_router(auth.router)
+    app.include_router(users.router)
+    app.include_router(ledger.router)
+    app.include_router(community.router)
     return app

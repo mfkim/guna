@@ -76,14 +76,15 @@
 - [x] 엔드포인트: `/api/v1/tickets/scan-qr`, `/api/v1/tickets/check`, `/api/v1/analytics/timemachine`, `/api/v1/recommendations/lucky`, `/api/v1/recommendations/lucky/presets`
 - [x] `openapi.json` 및 `web/src/api/schema.d.ts` 동기화, `ruff`/`ty`/`pytest`(160 passed, 99.81%)/`biome`/`tsc`/`vitest` 통과
 
-### 🔜 Phase 3B — 회원 · 소셜 로그인 · 서버 가계부 · 배지 백엔드 (다음 작업)
-- [ ] Alembic `0004` 마이그레이션: `users`, `oauth_accounts`, `refresh_tokens`, `ticket_ledger`, `posts`, `comments`, `post_likes`
-- [ ] 이메일+비밀번호(Argon2id) + 카카오/구글 OAuth2 + JWT Access / HttpOnly Refresh Token Rotation
-- [ ] 로컬 가계부 → 서버 계정 원클릭 동기화 API
-- [ ] QR 당첨 기록 시 자동 배지·최고 등수 테두리·누적 칭호 집계 API
-- [ ] 커뮤니티(당첨 인증·조합 공유·댓글/좋아요) CRUD API & 테스트
+### ✅ Phase 3B — 회원 · 소셜 로그인 · 서버 가계부 · 배지 백엔드
+- [x] Alembic `0004` 마이그레이션 (`0004_users_ledger_community`): `users`, `oauth_accounts`, `refresh_tokens`, `ticket_ledger`, `posts`, `comments`, `post_likes`
+- [x] 이메일+비밀번호(Argon2id) + 카카오/구글 OAuth2 + JWT Access / HttpOnly Refresh Token Rotation(재사용 탐지 시 패밀리 전체 폐기)
+- [x] 로컬 가계부 → 서버 계정 원클릭 배치 동기화 API (`/api/v1/ledger/sync`)
+- [x] QR 당첨 기록 시 자동 채점·ROI·KST 미수령 D-day·인증 배지/최고 등수 테두리/누적 칭호 집계 API
+- [x] 커뮤니티(당첨 인증·번호 공유·자유글·댓글/좋아요) CRUD API & 미니 프로필 조회 API
+- [x] `openapi.json` 및 `web/src/api/schema.d.ts` 동기화, `alembic check`/`ruff`/`ty`/`pytest`(170 passed, 97.87% branch coverage)/`tsc`/`vitest`/`vite build` 통과
 
-### ⏳ Phase 4 — 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP
+### 🔜 Phase 4 — 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP (다음 작업)
 - [ ] 라이트 기본 + 다크 모드 디자인 시스템, 하단 5탭 셸, PWA 설정
 - [ ] 모바일 카메라 QR 스캐너 + 결과 카드(세후 실수령액·지급 기한 D-day)
 - [ ] 무로그인 로컬 가계부 + 로그인 시 자동 클라우드 백업/배지 수령 플로우

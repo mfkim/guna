@@ -24,8 +24,8 @@
   - ✅ **Phase 1**: v2.1 기획 · 모바일 IA · 당첨 인증 배지/테두리 설계 확정
   - ✅ **Phase 2**: GCP 서버리스 운영 스택 (`Cloud Run` + `Cloud SQL` + `Cloud Run Jobs` + `Cloud Scheduler` + `Secret Manager` + `Artifact Registry` + GitHub Actions WIF CD)
   - ✅ **Phase 3A**: 무로그인 백엔드 코어 엔진 (동행복권 QR 파서·세후 실수령액·지급기한, 타임머신 시뮬레이터, 럭키 스튜디오 사주/꿈/기분 + 독식 지수 크로스 진단) — `pytest` 160 passed, 99.81% branch coverage
-  - 🔜 **Phase 3B (다음 작업)**: Alembic `0004` 확장 스키마 (`users`, `oauth_accounts`, `refresh_tokens`, `ticket_ledger`, `posts`, `comments`, `post_likes`), 이메일(Argon2) + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh, 로컬→서버 가계부 동기화, QR 당첨 자동 인증 배지/테두리/칭호 집계 API
-  - ⏳ **Phase 4**: 모바일 퍼스트 UI 리부트 + 카메라 QR 스캐너 + 자동 로또 가계부(ROI, 미수령 D-day)
+  - ✅ **Phase 3B**: 회원·소셜 로그인·서버 가계부·배지·커뮤니티 백엔드 (Alembic `0004`, Argon2id + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh Token Rotation, 로컬→서버 가계부 동기화, 자동 채점·ROI·KST D-day, QR 인증 배지/테두리/칭호, 커뮤니티 CRUD/댓글/좋아요) — `pytest` 170 passed, 97.87% branch coverage
+  - 🔜 **Phase 4 (다음 작업)**: 모바일 퍼스트 UI 리부트 + 카메라 QR 스캐너 + 자동 로또 가계부(ROI, 미수령 D-day)
   - ⏳ **Phase 5**: 추천 2-트랙 UI(독식 지수 + 럭키 스튜디오), OMR 1:1 마킹 뷰, 타임머신 공유 카드, GPS 명당 레이더
   - ⏳ **Phase 6**: 당첨 인증 피드, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & GCP 라이브 오픈
 
@@ -42,11 +42,13 @@ src/lotto/
   recommend/     # 안티크라우딩 Ridge(anticrowding.py), 럭키 스튜디오(lucky.py)
   retailers/     # 전국 1·2등 명당 집계·분석
   tickets/       # 동행복권 QR 파서·세후 실수령액·지급기한(qr.py)
-  api/           # FastAPI v1 (health, draws, analytics, recommendations, retailers, tickets)
+  auth/          # Argon2id·JWT·Refresh Rotation·카카오/구글 OAuth2
+  badges/        # QR 인증 배지·아바타 테두리·누적 칭호 집계(profile.py)
+  api/           # FastAPI v1 (health, draws, analytics, recommendations, retailers, tickets, auth, users, ledger, community)
 web/             # React 19 + Vite + Tailwind v4 + TanStack Query + openapi-fetch
 deploy/          # Cloud Run Dockerfiles, Nginx 템플릿, GCP bootstrap/deploy 스크립트
 docs/            # roadmap.md, deploy-gcp.md
-alembic/         # DB 마이그레이션 (현재 HEAD: 0003_predictions_and_snapshots)
+alembic/         # DB 마이그레이션 (현재 HEAD: 0004_users_ledger_community)
 data/            # baseline_mirror_1-1253.json(수정 금지), processed/draws.csv
 tests/           # pytest (브랜치 커버리지 95% 미만 실패)
 ```

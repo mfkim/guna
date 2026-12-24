@@ -15,8 +15,10 @@ from sqlalchemy import (
     MetaData,
     SmallInteger,
     String,
+    Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -309,6 +311,300 @@ class AnalysisSnapshotRow(Base):
     as_of_round: Mapped[int] = mapped_column(Integer, nullable=False)
     payload: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
     computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class UserRow(Base):
+    """Registered user account supporting email/password and OAuth2 logins."""
+
+    __tablename__ = "users"
+    __table_args__ = (CheckConstraint("char_length(nickname) >= 2", name="nickname_min_len"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    nickname: Mapped[str] = mapped_column(String(40), nullable=False, unique=True)
+    avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class OAuthAccountRow(Base):
+    """Linked social OAuth2 provider identity for a user."""
+
+    __tablename__ = "oauth_accounts"
+    __table_args__ = (
+        CheckConstraint("provider IN ('kakao', 'google')", name="provider_valid"),
+        UniqueConstraint("provider", "provider_user_id", name="uq_oauth_accounts_provider_uid"),
+        UniqueConstraint("user_id", "provider", name="uq_oauth_accounts_user_provider"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    provider: Mapped[str] = mapped_column(String(20), nullable=False)
+    provider_user_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    provider_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class RefreshTokenRow(Base):
+    """Rotating refresh token session record with reuse-detection family ID."""
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    family_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    replaced_by_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("refresh_tokens.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class TicketLedgerRow(Base):
+    """User's saved lottery ticket ledger row (QR-verified or manual)."""
+
+    __tablename__ = "ticket_ledger"
+    __table_args__ = (
+        CheckConstraint("round >= 1", name="round_positive"),
+        CheckConstraint("source IN ('qr', 'manual')", name="source_valid"),
+        CheckConstraint("status IN ('pending', 'won', 'lost')", name="status_valid"),
+        CheckConstraint("game_count >= 1 AND game_count <= 5", name="game_count_range"),
+        CheckConstraint("total_cost_krw >= 0", name="total_cost_non_negative"),
+        CheckConstraint(
+            "best_rank IS NULL OR (best_rank >= 1 AND best_rank <= 5)",
+            name="best_rank_range",
+        ),
+        CheckConstraint("win_count >= 0", name="win_count_non_negative"),
+        UniqueConstraint("user_id", "client_entry_id", name="uq_ticket_ledger_user_client_entry"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    round: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    ticket_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
+    client_entry_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    has_tr_code: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
+    is_qr_verified: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
+    games: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    game_count: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    total_cost_krw: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    best_rank: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    win_count: Mapped[int] = mapped_column(
+        SmallInteger,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    rank_counts: Mapped[dict[str, int]] = mapped_column(JSONB, nullable=False)
+    total_gross_prize_krw: Mapped[int] = mapped_column(
+        BigInteger,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    total_tax_krw: Mapped[int] = mapped_column(
+        BigInteger,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    total_net_prize_krw: Mapped[int] = mapped_column(
+        BigInteger,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    claim_deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
+    is_claimed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    memo: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    purchased_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class PostRow(Base):
+    """Community post for verified win certifications, number shares, or free talk."""
+
+    __tablename__ = "posts"
+    __table_args__ = (
+        CheckConstraint(
+            "category IN ('win_cert', 'number_share', 'free')",
+            name="category_valid",
+        ),
+        CheckConstraint("round IS NULL OR round >= 1", name="round_positive"),
+        CheckConstraint(
+            "verified_rank IS NULL OR (verified_rank >= 1 AND verified_rank <= 5)",
+            name="verified_rank_range",
+        ),
+        CheckConstraint("like_count >= 0", name="like_count_non_negative"),
+        CheckConstraint("comment_count >= 0", name="comment_count_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    category: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    round: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    shared_numbers: Mapped[list[list[int]] | None] = mapped_column(JSONB, nullable=True)
+    ticket_ledger_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("ticket_ledger.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    verified_rank: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    verified_net_prize_krw: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    like_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    comment_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class CommentRow(Base):
+    """Comment on a community post."""
+
+    __tablename__ = "comments"
+    __table_args__ = (CheckConstraint("char_length(content) >= 1", name="content_non_empty"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    post_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("posts.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class PostLikeRow(Base):
+    """Per-user like marker on a community post."""
+
+    __tablename__ = "post_likes"
+
+    post_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("posts.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
