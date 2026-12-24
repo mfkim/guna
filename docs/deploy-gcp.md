@@ -40,17 +40,20 @@ Cloud Scheduler ────────┴──► Cloud Run Job: guna-weekly-
 
 ## 2. 사전 준비
 
-1. GCP 콘솔에서 프로젝트 생성 및 **결제 계정/크레딧 연결**
+1. GCP 콘솔에서 프로젝트 생성(현재 프로젝트: `guna-518216`) 및 **결제 계정/크레딧 연결**
 2. 로컬에 Google Cloud CLI 설치 및 로그인:
    ```bash
+   # macOS (Homebrew)
+   brew install --cask gcloud-cli
+
    gcloud auth login
-   gcloud config set project <내-프로젝트-ID>
+   gcloud config set project guna-518216
    ```
 3. 환경 설정 파일 복사 및 수정:
    ```bash
    cp deploy/gcp/env.example .env.gcp
    ```
-   `.env.gcp` 안의 `GCP_PROJECT_ID=your-gcp-project-id`를 실제 프로젝트 ID로 변경합니다.
+   `.env.gcp` 안의 `GCP_PROJECT_ID=your-gcp-project-id`를 `guna-518216`으로 변경합니다.
 
 > **주의**: `.env.gcp`는 `.gitignore`에 포함되어 있어 Git에 커밋되지 않습니다.
 

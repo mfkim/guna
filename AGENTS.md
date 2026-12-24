@@ -1,0 +1,78 @@
+# 구나 (guna) — Project Briefing & Agent Rules
+
+이 파일은 다른 PC나 새 세션에서 Antigravity를 열었을 때 자동으로 로드되는 프로젝트 온보딩·규칙 문서입니다.
+
+## 1. 브랜드 및 서비스 정체성
+
+- **서비스명**: **구나 (`guna`)** by `kmgu`
+  - 슬로건: *"찍으면 기록되고, 당첨되면 배지가 되는 내 손안의 로또 가계부"*
+  - 카피 톤: *"이번 주 번호는 이거구나."* / *"또 5등 됐구나."* / *"올해 이만큼 썼구나."*
+- **핵심 전략 (v2.1)**:
+  - **모바일 퍼스트** (토스/핀테크 스타일 밝은 라이트 모드 기본 + 다크 모드 전환)
+  - **무로그인 유틸리티 우선**: 방문 즉시 QR 당첨확인·로컬 가계부·타임머신·독식 지수·주변 명당·럭키 스튜디오(사주/꿈/기분) 사용 가능
+  - **가치가 생기는 순간 소셜 로그인 유도**: 기기 간 백업, 당첨 인증 배지/테두리 적립, 주간 배틀/커뮤니티 참여 시 카카오·구글 1초 로그인
+- **상세 기획 및 로드맵**: `docs/roadmap.md`
+- **GCP 배포 가이드**: `docs/deploy-gcp.md`
+
+## 2. 현재 진행 상태 (Living Status)
+
+- **원격 저장소**: `https://github.com/mfkim/guna.git` (내부 Python 패키지명은 안정성을 위해 `src/lotto` 유지)
+- **작업 브랜치**: `feat/v2-overhaul` (`main`은 v1 기준 `107e0af`)
+- **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — *로컬 `gcloud` 연결 및 첫 배포는 아직 미실행*)
+- **단계별 현황**:
+  - ✅ **v1**: 데이터 파이프라인(`ingest`/`validate`), 통계/무작위성 검정(`stats`), 백테스트(`backtest`), 안티크라우딩 추천(`recommend`), 명당 분석(`retailers`), PostgreSQL 19 + Alembic (`0003`), FastAPI v1, React v1
+  - ✅ **Phase 1**: v2.1 기획 · 모바일 IA · 당첨 인증 배지/테두리 설계 확정
+  - ✅ **Phase 2**: GCP 서버리스 운영 스택 (`Cloud Run` + `Cloud SQL` + `Cloud Run Jobs` + `Cloud Scheduler` + `Secret Manager` + `Artifact Registry` + GitHub Actions WIF CD)
+  - ✅ **Phase 3A**: 무로그인 백엔드 코어 엔진 (동행복권 QR 파서·세후 실수령액·지급기한, 타임머신 시뮬레이터, 럭키 스튜디오 사주/꿈/기분 + 독식 지수 크로스 진단) — `pytest` 160 passed, 99.81% branch coverage
+  - 🔜 **Phase 3B (다음 작업)**: Alembic `0004` 확장 스키마 (`users`, `oauth_accounts`, `refresh_tokens`, `ticket_ledger`, `posts`, `comments`, `post_likes`), 이메일(Argon2) + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh, 로컬→서버 가계부 동기화, QR 당첨 자동 인증 배지/테두리/칭호 집계 API
+  - ⏳ **Phase 4**: 모바일 퍼스트 UI 리부트 + 카메라 QR 스캐너 + 자동 로또 가계부(ROI, 미수령 D-day)
+  - ⏳ **Phase 5**: 추천 2-트랙 UI(독식 지수 + 럭키 스튜디오), OMR 1:1 마킹 뷰, 타임머신 공유 카드, GPS 명당 레이더
+  - ⏳ **Phase 6**: 당첨 인증 피드, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & GCP 라이브 오픈
+
+## 3. 저장소 구조
+
+```text
+src/lotto/
+  models.py, validate.py, scoring.py, cli.py
+  ingest/        # 공식 API -> 미러 폴백 수집, CSV/스냅샷, 명당/당첨금
+  db/            # SQLAlchemy 2 (sync/async), Alembic 대상 모델, idempotent 로더
+  features/      # 합계·홀짝·번호대·연속번호 피처 추출
+  stats/         # 무작위성 검정(randomness.py), 타임머신(timemachine.py)
+  backtest/      # 워크포워드 백테스트 & 순열검정
+  recommend/     # 안티크라우딩 Ridge(anticrowding.py), 럭키 스튜디오(lucky.py)
+  retailers/     # 전국 1·2등 명당 집계·분석
+  tickets/       # 동행복권 QR 파서·세후 실수령액·지급기한(qr.py)
+  api/           # FastAPI v1 (health, draws, analytics, recommendations, retailers, tickets)
+web/             # React 19 + Vite + Tailwind v4 + TanStack Query + openapi-fetch
+deploy/          # Cloud Run Dockerfiles, Nginx 템플릿, GCP bootstrap/deploy 스크립트
+docs/            # roadmap.md, deploy-gcp.md
+alembic/         # DB 마이그레이션 (현재 HEAD: 0003_predictions_and_snapshots)
+data/            # baseline_mirror_1-1253.json(수정 금지), processed/draws.csv
+tests/           # pytest (브랜치 커버리지 95% 미만 실패)
+```
+
+## 4. 필수 개발 규칙 & 품질 게이트
+
+### 데이터 무결성
+- 회차는 1부터 빠짐·중복 없이 이어져야 하며, 이미 저장된 과거 회차는 변경하지 않습니다.
+- `data/raw/baseline_mirror_1-1253.json`은 기준 스냅샷이므로 절대 수정하지 않습니다.
+- `src/` 코드에서 표준 라이브러리 `random` 사용을 금지합니다(`ruff` `S311` 규칙). `numpy.random.default_rng` 또는 `hashlib.sha256` 기반 시드를 사용하세요.
+
+### 백엔드 / 프론트엔드 검증 (Docker 기반)
+```bash
+# 1) 개발 컨테이너 기동 (Python 3.15 + uv + PostgreSQL 19)
+docker compose up -d
+
+# 2) OpenAPI 스키마 내보내기 및 백엔드 CI 전체
+docker compose exec -T app sh -c "uv run lotto api export-openapi && uv run ruff check . && uv run ruff format --check . && uv run ty check src tests && uv run pytest"
+
+# 3) 프론트엔드 OpenAPI 타입 동기화 및 검증
+docker run --rm -v "$PWD":/work -w /work/web node:22-alpine sh -c "corepack enable && corepack prepare pnpm@10 --activate && pnpm install --frozen-lockfile && pnpm gen:api && pnpm check && pnpm typecheck && pnpm test"
+```
+
+### API 계약 · 마이그레이션 · 보안 규칙
+- API 스키마/라우터 변경 시 **반드시** `openapi.json`과 `web/src/api/schema.d.ts`를 함께 갱신합니다(`tests/test_api.py::test_committed_openapi_matches_app` 및 CI에서 검증).
+- DB 스키마 변경 시 Alembic 마이그레이션 추가 후 `alembic upgrade head` 및 `alembic check`를 통과시킵니다.
+- `.env`, `.env.prod`, `.env.gcp`, `.env.gcp.local`, `backups/` 등 시크릿/백업 파일은 절대 커밋하지 않습니다.
+- 각 Phase 완료 시 `feat/v2-overhaul`에 원자적 커밋을 남기고, **`AGENTS.md`의 "현재 진행 상태"와 `docs/roadmap.md`를 함께 업데이트**하세요.
+- `main` 브랜치 머지는 Phase 4 모바일 MVP 종단간 동작 검증 완료 시점에 PR로 진행합니다.
