@@ -92,10 +92,13 @@
 - [x] GitHub Pro 저장소 자동화(`.gitattributes`, `CODEOWNERS`, `dependabot.yml`, `codeql.yml`, PR 템플릿)
 - [x] `pnpm install --frozen-lockfile`, `biome check`, `tsc --noEmit`, `vitest`(8 passed), `vite build` 및 백엔드 CI(`pytest` 170 passed, 97.87%) 통과
 
-### ✅ Phase 4.5 — `guna` 전면 리브랜딩 · 공식 데이터/DB 리셋 · 사업성 전략 · 스택 최신화
+### ✅ Phase 4.5 — `guna` 전면 리브랜딩 · 공식 데이터/DB 리셋 · 브랜딩/GCP 준비
 - [x] `src/lotto` → `src/guna`, CLI `guna`, 환경변수 `GUNA_API_*`, 에러 URN `urn:guna:error:*`, Docker/DB `guna`, `web` 패키지명 `guna-web` 전면 통일
 - [x] 불필요 캐시(`.pnpm-store`, `.coverage`) 정리 및 `recharts` v2 → **v3** 업그레이드
-- [x] 로컬 PostgreSQL 19 `guna` DB 깨끗하게 재구축 및 공식 데이터(`dhlottery.co.kr`) 동기화 확인
+- [x] 로컬 PostgreSQL 19 `guna` DB 깨끗하게 재구축 및 공식 데이터(`dhlottery.co.kr` 1~1255회) 동기화 확인
+- [x] 브랜드 아이콘(`icon.svg`) 트렌디 리뉴얼 & **Pretendard Variable** 단일 폰트 통일(JetBrains Mono 제거)
+- [x] GCP `bootstrap.sh`/`deploy.sh` JWT 시크릿(`guna-jwt-secret`)·보안 쿠키·OAuth 환경변수 자동 연동 및 `compose.local.yaml` 포트(`18080`) 분리
+- [x] Dependabot `target-branch: feat/v2-overhaul` 지정(구 `main` 대상 노이즈 PR 방지)
 - [x] 사업성·수익화·규제 준수 전략서 [`docs/business-plan.md`](./business-plan.md) 작성 및 `README.md`/`AGENTS.md`/`docs/deploy-gcp.md` 최신화
 
 ### 🔜 Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당 (다음 작업)

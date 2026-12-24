@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: uv
     directory: /
+    target-branch: "feat/v2-overhaul"
     schedule:
       interval: weekly
       day: monday
@@ -14,6 +15,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /web
+    target-branch: "feat/v2-overhaul"
     schedule:
       interval: weekly
       day: monday
@@ -25,6 +27,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /deploy/api
+    target-branch: "feat/v2-overhaul"
     schedule:
       interval: weekly
       day: monday
@@ -36,6 +39,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /deploy/web
+    target-branch: "feat/v2-overhaul"
     schedule:
       interval: weekly
       day: monday
@@ -47,6 +51,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: "feat/v2-overhaul"
     schedule:
       interval: weekly
       day: monday

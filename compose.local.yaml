@@ -47,7 +47,7 @@ services:
       PORT: "8080"
       DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:-guna_dev}@db:5432/${POSTGRES_DB:-guna}
       GUNA_API_TITLE: 구나 (guna) API (local)
-      GUNA_API_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+      GUNA_API_CORS_ORIGINS: '["http://localhost:18080","http://127.0.0.1:18080"]'
     volumes:
       - guna_local_data:/data
     healthcheck:
@@ -70,7 +70,7 @@ services:
       PORT: "8080"
       API_UPSTREAM_URL: http://api:8080
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${GUNA_LOCAL_PORT:-18080}:8080"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health >/dev/null || exit 1"]
       interval: 15s

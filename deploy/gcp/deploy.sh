@@ -17,6 +17,7 @@ GCP_REGION="${GCP_REGION:-asia-northeast3}"
 AR_REPO="${AR_REPO:-guna}"
 CLOUDSQL_INSTANCE="${CLOUDSQL_INSTANCE:-guna-pg}"
 DB_SECRET_NAME="${DB_SECRET_NAME:-guna-database-url}"
+JWT_SECRET_NAME="${JWT_SECRET_NAME:-guna-jwt-secret}"
 RUNTIME_SA_NAME="${RUNTIME_SA_NAME:-guna-runtime}"
 SCHEDULER_SA_NAME="${SCHEDULER_SA_NAME:-guna-scheduler}"
 API_SERVICE="${API_SERVICE:-guna-api}"
@@ -26,6 +27,8 @@ SYNC_JOB="${SYNC_JOB:-guna-weekly-sync}"
 SCHEDULER_JOB="${SCHEDULER_JOB:-guna-weekly-sync-trigger}"
 GUNA_API_TITLE="${GUNA_API_TITLE:-구나 (guna) API}"
 GUNA_API_CORS_ORIGINS="${GUNA_API_CORS_ORIGINS:-[\"http://localhost:5173\"]}"
+GUNA_API_REFRESH_COOKIE_SECURE="${GUNA_API_REFRESH_COOKIE_SECURE:-true}"
+GUNA_API_REFRESH_COOKIE_SAMESITE="${GUNA_API_REFRESH_COOKIE_SAMESITE:-lax}"
 
 TAG="${IMAGE_TAG:-$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d-%H%M%S)}"
 REGISTRY_HOST="${GCP_REGION}-docker.pkg.dev"
@@ -67,6 +70,20 @@ gcloud run jobs deploy "$MIGRATE_JOB" \
 
 gcloud run jobs execute "$MIGRATE_JOB" --region="$GCP_REGION" --wait
 
+API_ENV_VARS="GUNA_API_TITLE=${GUNA_API_TITLE}@GUNA_API_CORS_ORIGINS=${GUNA_API_CORS_ORIGINS}@GUNA_API_REFRESH_COOKIE_SECURE=${GUNA_API_REFRESH_COOKIE_SECURE}@GUNA_API_REFRESH_COOKIE_SAMESITE=${GUNA_API_REFRESH_COOKIE_SAMESITE}"
+for VAR_NAME in \
+  GUNA_API_KAKAO_CLIENT_ID \
+  GUNA_API_KAKAO_CLIENT_SECRET \
+  GUNA_API_KAKAO_REDIRECT_URI \
+  GUNA_API_GOOGLE_CLIENT_ID \
+  GUNA_API_GOOGLE_CLIENT_SECRET \
+  GUNA_API_GOOGLE_REDIRECT_URI; do
+  VAR_VAL="${!VAR_NAME:-}"
+  if [ -n "$VAR_VAL" ]; then
+    API_ENV_VARS="${API_ENV_VARS}@${VAR_NAME}=${VAR_VAL}"
+  fi
+done
+
 echo "[deploy] 4/6 deploying API service (${API_SERVICE})..."
 gcloud run deploy "$API_SERVICE" \
   --region="$GCP_REGION" \
@@ -74,8 +91,8 @@ gcloud run deploy "$API_SERVICE" \
   --allow-unauthenticated \
   --service-account="$RUNTIME_SA_EMAIL" \
   --set-cloudsql-instances="$CONNECTION_NAME" \
-  --set-secrets="DATABASE_URL=${DB_SECRET_NAME}:latest" \
-  --set-env-vars="^@^GUNA_API_TITLE=${GUNA_API_TITLE}@GUNA_API_CORS_ORIGINS=${GUNA_API_CORS_ORIGINS}" \
+  --set-secrets="DATABASE_URL=${DB_SECRET_NAME}:latest,GUNA_API_JWT_SECRET=${JWT_SECRET_NAME}:latest" \
+  --set-env-vars="^@^${API_ENV_VARS}" \
   --port=8080 \
   --min-instances=0 \
   --max-instances=5 \

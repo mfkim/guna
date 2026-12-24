@@ -34,7 +34,7 @@
 |---|---|
 | **Backend** | Python 3.15 (`uv`), FastAPI, SQLAlchemy 2 (async/sync), `psycopg` v3, Alembic, Argon2id, PyJWT, NumPy, SciPy, Pydantic v2 |
 | **Database** | PostgreSQL 19 (로컬 개발) / Cloud SQL PostgreSQL 17 (GCP 운영) |
-| **Frontend (`web/`)** | React 19, Vite 6, Tailwind CSS v4, TanStack Query v5, `openapi-fetch`, **Recharts v3**, Leaflet, `jsQR`, `lucide-react`, PWA |
+| **Frontend (`web/`)** | React 19, Vite 6, Tailwind CSS v4, Pretendard Variable, TanStack Query v5, `openapi-fetch`, **Recharts v3**, Leaflet, `jsQR`, `lucide-react`, PWA |
 | **Quality** | `ruff`, `ty`, `pytest` (브랜치 커버리지 >=95%), Biome, TypeScript strict, Vitest, GitHub Pro (`CodeQL` + `Dependabot`) |
 | **Infra (GCP)** | Cloud Run (`guna-web`, `guna-api`), Cloud Run Jobs, Cloud Scheduler, Secret Manager, Artifact Registry, Cloud Build, GitHub Actions WIF |
 
@@ -61,13 +61,13 @@
 
 ## 내 화면에서 직접 확인하기
 
-### 방법 1 · 가장 빠르고 확실한 통합 미리보기 (`http://127.0.0.1:8080`)
-Cloud Run 운영 환경과 **똑같은 Docker 이미지**로 DB + API + Web을 한 번에 띄웁니다.
+### 방법 1 · 가장 빠르고 확실한 통합 미리보기 (`http://127.0.0.1:18080`)
+Cloud Run 운영 환경과 **똑같은 Docker 이미지**로 DB + API + Web을 한 번에 띄웁니다. (다른 프로젝트의 `8080` 포트와 충돌하지 않도록 기본 포트는 `18080`이며, `GUNA_LOCAL_PORT`로 변경 가능)
 
 ```bash
 docker compose -f compose.local.yaml up -d --build
 ```
-- PC 브라우저: `http://127.0.0.1:8080`
+- PC 브라우저: `http://127.0.0.1:18080`
 - 개발자 도구(`F12` → `Ctrl+Shift+M`)에서 **iPhone / Galaxy 모바일 크기**로 보시면 하단 5탭 PWA 화면을 바로 확인할 수 있습니다.
 
 ### 방법 2 · 개발 서버 핫리로드 (`API :18000` + `Web :5173`)

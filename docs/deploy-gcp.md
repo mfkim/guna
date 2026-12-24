@@ -26,7 +26,7 @@ Cloud Scheduler ────────┴──► Cloud Run Job: guna-weekly-
 |---|---|---|
 | Artifact Registry | `guna` | Docker 이미지 저장소 (`guna-api`, `guna-web`) |
 | Cloud SQL | `guna-pg` (`db-f1-micro`, Postgres 17) | 관리형 DB + 매일 자동 백업 (`19:00 UTC` = `04:00 KST`) |
-| Secret Manager | `guna-database-url` | DB 접속 URL(`DATABASE_URL`) 암호화 저장 |
+| Secret Manager | `guna-database-url`, `guna-jwt-secret` | DB 접속 URL(`DATABASE_URL`) 및 JWT 서명 키 자동 생성·암호화 저장 |
 | Cloud Run Service | `guna-api` | FastAPI 백엔드 (`min=0, max=5`, `1Gi`, `1 vCPU`) |
 | Cloud Run Service | `guna-web` | Nginx 프론트 + `/api` 프록시 (`min=0, max=5`, `256Mi`, `1 vCPU`) |
 | Cloud Run Job | `guna-migrate` | 배포 시 `alembic upgrade head` + `draws.csv` 적재/검증 |
@@ -145,6 +145,6 @@ gcloud run services logs tail guna-web --region=asia-northeast3
 # 주간 수집 배치 수동 실행
 gcloud run jobs execute guna-weekly-sync --region=asia-northeast3 --wait
 
-# 로컬에서 Cloud Run 동일 이미지로 전체 스택 미리보기 (Docker Desktop 필요)
+# 로컬에서 Cloud Run 동일 이미지로 전체 스택 미리보기 (기본 포트 18080, GUNA_LOCAL_PORT로 변경 가능)
 docker compose -f compose.local.yaml up -d --build
 ```

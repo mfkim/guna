@@ -42,7 +42,7 @@ export function LottoBall({
     <span
       aria-label={isBonus ? `보너스 번호 ${number}` : `번호 ${number}`}
       className={clsx(
-        "lotto-ball inline-flex shrink-0 items-center justify-center rounded-full font-mono font-bold tabular-nums shadow-sm ring-1 transition-transform duration-150",
+        "lotto-ball inline-flex shrink-0 items-center justify-center rounded-full font-sans font-extrabold tabular-nums shadow-sm ring-1 transition-transform duration-150",
         SIZE_STYLES[size],
         getBallTone(number),
         isBonus && "ring-2 ring-offset-2 ring-offset-[var(--ball-offset)]",

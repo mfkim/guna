@@ -5,8 +5,9 @@
 
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-ball-yellow: #f59e0b;
   --color-ball-blue: #0ea5e9;
@@ -79,6 +80,7 @@
     --ball-offset: #171a21;
   }
 
+  html,
   body {
     min-width: 320px;
     margin: 0;
@@ -107,6 +109,7 @@
 }
 
 .tabular-nums {
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 

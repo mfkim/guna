@@ -26,6 +26,7 @@ CLOUDSQL_TIER="${CLOUDSQL_TIER:-db-f1-micro}"
 DB_NAME="${DB_NAME:-guna}"
 DB_USER="${DB_USER:-guna}"
 DB_SECRET_NAME="${DB_SECRET_NAME:-guna-database-url}"
+JWT_SECRET_NAME="${JWT_SECRET_NAME:-guna-jwt-secret}"
 RUNTIME_SA_NAME="${RUNTIME_SA_NAME:-guna-runtime}"
 SCHEDULER_SA_NAME="${SCHEDULER_SA_NAME:-guna-scheduler}"
 
@@ -77,7 +78,7 @@ fi
 
 CONNECTION_NAME="$(gcloud sql instances describe "$CLOUDSQL_INSTANCE" --format="value(connectionName)")"
 
-echo "[bootstrap] 4/5 ensuring DB user & Secret Manager secret (${DB_SECRET_NAME})..."
+echo "[bootstrap] 4/5 ensuring DB user & Secret Manager secrets (${DB_SECRET_NAME}, ${JWT_SECRET_NAME})..."
 if ! gcloud secrets describe "$DB_SECRET_NAME" >/dev/null 2>&1; then
   DB_PASS="$(openssl rand -hex 24)"
   if gcloud sql users list --instance="$CLOUDSQL_INSTANCE" --format="value(name)" | grep -Fxq "$DB_USER"; then
@@ -99,6 +100,16 @@ else
   echo "  -> secret '${DB_SECRET_NAME}' already exists (skipping password rotation)"
 fi
 
+if ! gcloud secrets describe "$JWT_SECRET_NAME" >/dev/null 2>&1; then
+  JWT_SECRET_VALUE="$(openssl rand -hex 48)"
+  printf '%s' "$JWT_SECRET_VALUE" | gcloud secrets create "$JWT_SECRET_NAME" \
+    --replication-policy="automatic" \
+    --data-file=-
+  echo "  -> created JWT signing secret '${JWT_SECRET_NAME}'"
+else
+  echo "  -> secret '${JWT_SECRET_NAME}' already exists (skipping rotation)"
+fi
+
 echo "[bootstrap] 5/5 ensuring service accounts & IAM bindings..."
 if ! gcloud iam service-accounts describe "$RUNTIME_SA_EMAIL" >/dev/null 2>&1; then
   gcloud iam service-accounts create "$RUNTIME_SA_NAME" \
@@ -116,6 +127,10 @@ gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
   --condition=None >/dev/null
 
 gcloud secrets add-iam-policy-binding "$DB_SECRET_NAME" \
+  --member="serviceAccount:${RUNTIME_SA_EMAIL}" \
+  --role="roles/secretmanager.secretAccessor" >/dev/null
+
+gcloud secrets add-iam-policy-binding "$JWT_SECRET_NAME" \
   --member="serviceAccount:${RUNTIME_SA_EMAIL}" \
   --role="roles/secretmanager.secretAccessor" >/dev/null
 
