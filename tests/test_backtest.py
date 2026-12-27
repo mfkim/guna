@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from lotto.backtest import (
+from guna.backtest import (
     cold_strategy,
     hot_strategy,
     paired_permutation_test,
@@ -18,9 +18,9 @@ from lotto.backtest import (
     run_backtest,
     structural_strategy,
 )
-from lotto.cli import main
-from lotto.ingest.store import read_csv
-from lotto.models import Draw
+from guna.cli import main
+from guna.ingest.store import read_csv
+from guna.models import Draw
 
 
 def _draw(round_no: int, numbers: tuple[int, ...], bonus: int = 45) -> Draw:

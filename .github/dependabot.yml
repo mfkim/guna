@@ -1,0 +1,62 @@
+version: 2
+
+updates:
+  - package-ecosystem: uv
+    directory: /
+    target-branch: "feat/v2-overhaul"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies
+      - backend
+
+  - package-ecosystem: npm
+    directory: /web
+    target-branch: "feat/v2-overhaul"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies
+      - frontend
+
+  - package-ecosystem: docker
+    directory: /deploy/api
+    target-branch: "feat/v2-overhaul"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies
+      - infra
+
+  - package-ecosystem: docker
+    directory: /deploy/web
+    target-branch: "feat/v2-overhaul"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies
+      - infra
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: "feat/v2-overhaul"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies
+      - ci

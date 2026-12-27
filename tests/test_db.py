@@ -11,8 +11,8 @@ from sqlalchemy import inspect, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 
-from lotto.cli import main
-from lotto.db import (
+from guna.cli import main
+from guna.db import (
     DatabaseConflictError,
     DrawRow,
     LoadReport,
@@ -22,9 +22,9 @@ from lotto.db import (
     normalize_database_url,
     read_draws,
 )
-from lotto.db.engine import DEFAULT_DATABASE_URL
-from lotto.ingest.store import read_csv
-from lotto.models import Draw
+from guna.db.engine import DEFAULT_DATABASE_URL
+from guna.ingest.store import read_csv
+from guna.models import Draw
 
 SAMPLE_DRAWS = [
     Draw(round=1, drawn_on=date(2002, 12, 7), numbers=(10, 23, 29, 33, 37, 40), bonus=16),
@@ -46,7 +46,7 @@ def test_db_url() -> str:
         target_url = normalize_database_url(explicit)
     else:
         parsed = make_url(get_database_url())
-        base_db = parsed.database or "lotto"
+        base_db = parsed.database or "guna"
         test_db = f"{base_db}_test"
         admin_engine = build_engine(parsed.render_as_string(hide_password=False))
         try:
@@ -89,8 +89,8 @@ def test_normalize_and_get_database_url(monkeypatch: pytest.MonkeyPatch) -> None
         == "postgresql+psycopg://u:p@h:5432/db"
     )
 
-    monkeypatch.setenv("DATABASE_URL", "postgresql://env:pw@db:5432/lotto")
-    assert get_database_url() == "postgresql+psycopg://env:pw@db:5432/lotto"
+    monkeypatch.setenv("DATABASE_URL", "postgresql://env:pw@db:5432/guna")
+    assert get_database_url() == "postgresql+psycopg://env:pw@db:5432/guna"
     assert get_database_url("postgres://x:y@db:5432/z") == "postgresql+psycopg://x:y@db:5432/z"
 
     monkeypatch.delenv("DATABASE_URL", raising=False)

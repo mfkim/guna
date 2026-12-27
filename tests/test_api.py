@@ -18,12 +18,12 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
-from lotto.api import ApiSettings, create_app
-from lotto.api.deps import get_session
-from lotto.api.errors import PROBLEM_MEDIA_TYPE
-from lotto.cli import main
-from lotto.db import build_engine, get_database_url, load_draws, load_prizes, load_retailers
-from lotto.models import ONLINE_RETAILER_ID, Draw, DrawPrize, Retailer, WinningRetailerEvent
+from guna.api import ApiSettings, create_app
+from guna.api.deps import get_session
+from guna.api.errors import PROBLEM_MEDIA_TYPE
+from guna.cli import main
+from guna.db import build_engine, get_database_url, load_draws, load_prizes, load_retailers
+from guna.models import ONLINE_RETAILER_ID, Draw, DrawPrize, Retailer, WinningRetailerEvent
 
 
 def _make_draws(count: int, *, start_round: int = 1) -> list[Draw]:
@@ -48,16 +48,16 @@ def _make_draws(count: int, *, start_round: int = 1) -> list[Draw]:
 def api_db_url() -> str:
     base_url = get_database_url()
     parsed = make_url(base_url)
-    test_url = parsed.set(database="lotto_test").render_as_string(hide_password=False)
+    test_url = parsed.set(database="guna_test").render_as_string(hide_password=False)
 
     admin_engine = build_engine(base_url)
     try:
         with admin_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             exists = conn.execute(
-                text("SELECT 1 FROM pg_database WHERE datname = 'lotto_test'")
+                text("SELECT 1 FROM pg_database WHERE datname = 'guna_test'")
             ).scalar()
             if not exists:
-                conn.execute(text("CREATE DATABASE lotto_test"))
+                conn.execute(text("CREATE DATABASE guna_test"))
     finally:
         admin_engine.dispose()
 
@@ -79,8 +79,9 @@ def api_db_url() -> str:
 def api_engine(api_db_url: str) -> Iterator[Engine]:
     engine = build_engine(api_db_url)
     trunc = text(
-        "TRUNCATE TABLE winning_retailers, retailers, draws, predictions, analysis_snapshots "
-        "RESTART IDENTITY CASCADE"
+        "TRUNCATE TABLE post_likes, comments, posts, ticket_ledger, refresh_tokens, "
+        "oauth_accounts, users, winning_retailers, retailers, draws, predictions, "
+        "analysis_snapshots RESTART IDENTITY CASCADE"
     )
     with engine.begin() as conn:
         conn.execute(trunc)
@@ -533,3 +534,135 @@ def test_cli_recommend_and_api_commands(
     )
     assert captured["host"] == "0.0.0.0"
     assert captured["port"] == 18001
+
+
+def test_tickets_timemachine_and_lucky_endpoints(api_engine: Engine, client: TestClient) -> None:
+    # Empty DB: timemachine returns 404
+    tm_empty = client.post("/api/v1/analytics/timemachine", json={"numbers": [1, 2, 3, 4, 5, 6]})
+    assert tm_empty.status_code == 404
+
+    draws = _make_draws(35, start_round=100)
+    load_draws(api_engine, draws)
+    load_prizes(
+        api_engine,
+        [
+            DrawPrize(
+                d.round,
+                100_000_000_000,
+                10 + (d.round % 4),
+                2_000_000_000,
+                None,
+                None,
+                None,
+                50,
+                50_000_000,
+                2000,
+                1_500_000,
+                100_000,
+                1_000_000,
+            )
+            for d in draws
+        ],
+    )
+
+    sample = draws[0]
+    nums_str = "".join(f"{n:02d}" for n in sample.numbers)
+    qr_url = f"https://m.dhlottery.co.kr/?v={sample.round:04d}q{nums_str}00112233"
+
+    # QR scan (won 1st)
+    scan_ok = client.post("/api/v1/tickets/scan-qr", json={"qr_payload": qr_url})
+    assert scan_ok.status_code == 200
+    scan_data = scan_ok.json()
+    assert scan_data["status"] == "won"
+    assert scan_data["best_rank"] == 1
+    assert scan_data["has_tr_code"] is True
+    assert scan_data["total_tax_krw"] > 0
+
+    # QR scan (pending round)
+    scan_pending = client.post(
+        "/api/v1/tickets/scan-qr",
+        json={"qr_payload": "9999m010203040506"},
+    )
+    assert scan_pending.status_code == 200
+    assert scan_pending.json()["status"] == "pending"
+
+    # QR scan (invalid host -> RFC 9457 422)
+    scan_bad = client.post(
+        "/api/v1/tickets/scan-qr",
+        json={"qr_payload": "https://evil.example/?v=1254q010203040506"},
+    )
+    assert scan_bad.status_code == 422
+    assert scan_bad.headers["content-type"].startswith(PROBLEM_MEDIA_TYPE)
+
+    # Manual check endpoint
+    manual = client.post(
+        "/api/v1/tickets/check",
+        json={"round": sample.round, "games": [list(sample.numbers)]},
+    )
+    assert manual.status_code == 200
+    assert manual.json()["win_count"] == 1
+
+    # Time-Machine success & range validation errors
+    tm_ok = client.post(
+        "/api/v1/analytics/timemachine",
+        json={"numbers": list(sample.numbers)},
+    )
+    assert tm_ok.status_code == 200
+    tm_data = tm_ok.json()
+    assert tm_data["rounds_simulated"] == 35
+    assert tm_data["best_rank"] == 1
+
+    assert (
+        client.post(
+            "/api/v1/analytics/timemachine",
+            json={"numbers": [1, 2, 3, 4, 5, 6], "start_round": 200, "end_round": 150},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/analytics/timemachine",
+            json={"numbers": [1, 2, 3, 4, 5, 6], "start_round": 500, "end_round": 600},
+        ).status_code
+        == 404
+    )
+    # Schema validation errors (duplicate/out-of-range/length)
+    assert (
+        client.post(
+            "/api/v1/analytics/timemachine",
+            json={"numbers": [1, 1, 3, 4, 5, 6]},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/tickets/check",
+            json={"round": sample.round, "games": [[1, 2, 3, 4, 5]]},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/tickets/check",
+            json={"round": sample.round, "games": [[1, 2, 3, 4, 5, 46]]},
+        ).status_code
+        == 422
+    )
+
+    # Lucky Studio presets & generate endpoints
+    presets = client.get("/api/v1/recommendations/lucky/presets")
+    assert presets.status_code == 200
+    assert len(presets.json()["dreams"]) == 12
+    assert len(presets.json()["moods"]) == 8
+
+    lucky_saju = client.post(
+        "/api/v1/recommendations/lucky",
+        json={"mode": "saju", "birth_date": "1995-07-14", "birth_time": "14:35", "n_games": 3},
+    )
+    assert lucky_saju.status_code == 200
+    assert len(lucky_saju.json()["games"]) == 3
+    assert lucky_saju.json()["saju_profile"]["hour_pillar"] is not None
+
+    lucky_bad = client.post("/api/v1/recommendations/lucky", json={"mode": "saju"})
+    assert lucky_bad.status_code == 422
+    assert lucky_bad.headers["content-type"].startswith(PROBLEM_MEDIA_TYPE)

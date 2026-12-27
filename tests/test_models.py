@@ -1,6 +1,6 @@
 from datetime import date
 
-from lotto.models import scheduled_date
+from guna.models import scheduled_date
 
 
 def test_first_round_is_2002_12_07() -> None:

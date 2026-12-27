@@ -14,18 +14,18 @@ jobs:
       postgres:
         image: postgres:19
         env:
-          POSTGRES_USER: lotto
-          POSTGRES_PASSWORD: lotto_ci
-          POSTGRES_DB: lotto
+          POSTGRES_USER: guna
+          POSTGRES_PASSWORD: guna_ci
+          POSTGRES_DB: guna
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U lotto -d lotto"
+          --health-cmd "pg_isready -U guna -d guna"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://lotto:lotto_ci@localhost:5432/lotto
+      DATABASE_URL: postgresql://guna:guna_ci@localhost:5432/guna
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -38,10 +38,10 @@ jobs:
       - run: uv run ty check src tests
       - run: uv run alembic upgrade head
       - run: uv run alembic check
-      - run: uv run lotto db load
-      - run: uv run lotto db verify
-      - run: uv run lotto analyze --source db
-      - run: uv run lotto backtest --source db --permutations 500
+      - run: uv run guna db load
+      - run: uv run guna db verify
+      - run: uv run guna analyze --source db
+      - run: uv run guna backtest --source db --permutations 500
       - run: uv run pytest
 
   frontend:

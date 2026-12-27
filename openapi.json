@@ -1,6 +1,121 @@
 {
   "components": {
     "schemas": {
+      "AuthTokenResponse": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfileResponse"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "AuthTokenResponse",
+        "type": "object"
+      },
+      "AuthorBadgeSummarySchema": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "best_rank_wins": {
+            "title": "Best Rank Wins",
+            "type": "integer"
+          },
+          "compact_rank_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compact Rank Tag"
+          },
+          "compact_total_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compact Total Tag"
+          },
+          "current_title_label": {
+            "title": "Current Title Label",
+            "type": "string"
+          },
+          "frame_code": {
+            "title": "Frame Code",
+            "type": "string"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "representative_badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Badge"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "nickname",
+          "best_rank_wins",
+          "frame_code",
+          "current_title_label"
+        ],
+        "title": "AuthorBadgeSummarySchema",
+        "type": "object"
+      },
       "BacktestAnalyticsResponse": {
         "properties": {
           "as_of_round": {
@@ -92,6 +207,192 @@
           "conclusion"
         ],
         "title": "BacktestReportSchema",
+        "type": "object"
+      },
+      "BadgeProfileSchema": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "best_rank_wins": {
+            "title": "Best Rank Wins",
+            "type": "integer"
+          },
+          "compact_rank_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compact Rank Tag"
+          },
+          "compact_total_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compact Total Tag"
+          },
+          "current_title_code": {
+            "title": "Current Title Code",
+            "type": "string"
+          },
+          "current_title_label": {
+            "title": "Current Title Label",
+            "type": "string"
+          },
+          "current_title_threshold": {
+            "title": "Current Title Threshold",
+            "type": "integer"
+          },
+          "frame_code": {
+            "title": "Frame Code",
+            "type": "string"
+          },
+          "frame_label": {
+            "title": "Frame Label",
+            "type": "string"
+          },
+          "next_title_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Title Label"
+          },
+          "next_title_threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Title Threshold"
+          },
+          "progress_pct": {
+            "title": "Progress Pct",
+            "type": "number"
+          },
+          "rank_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rank Counts",
+            "type": "object"
+          },
+          "representative_badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Badge"
+          },
+          "total_verified_net_prize_krw": {
+            "title": "Total Verified Net Prize Krw",
+            "type": "integer"
+          },
+          "total_verified_wins": {
+            "title": "Total Verified Wins",
+            "type": "integer"
+          },
+          "wins_to_next_title": {
+            "title": "Wins To Next Title",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "best_rank_wins",
+          "frame_code",
+          "frame_label",
+          "total_verified_wins",
+          "total_verified_net_prize_krw",
+          "rank_counts",
+          "current_title_code",
+          "current_title_label",
+          "current_title_threshold",
+          "wins_to_next_title",
+          "progress_pct"
+        ],
+        "title": "BadgeProfileSchema",
+        "type": "object"
+      },
+      "CommentCreateRequest": {
+        "properties": {
+          "content": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "CommentCreateRequest",
+        "type": "object"
+      },
+      "CommentResponse": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorBadgeSummarySchema"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "post_id": {
+            "title": "Post Id",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "post_id",
+          "author",
+          "content",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CommentResponse",
         "type": "object"
       },
       "DrawDetail": {
@@ -289,6 +590,37 @@
         "title": "DrawListResponse",
         "type": "object"
       },
+      "DreamPresetSchema": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "meaning",
+          "anchor_numbers"
+        ],
+        "title": "DreamPresetSchema",
+        "type": "object"
+      },
       "FeatureSummarySchema": {
         "properties": {
           "above_31_ge_2_pct": {
@@ -483,6 +815,1048 @@
         "title": "HypothesisTestSchema",
         "type": "object"
       },
+      "LedgerGameSchema": {
+        "properties": {
+          "game_label": {
+            "title": "Game Label",
+            "type": "string"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "purchase_type": {
+            "title": "Purchase Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "game_label",
+          "purchase_type",
+          "numbers"
+        ],
+        "title": "LedgerGameSchema",
+        "type": "object"
+      },
+      "LedgerManualCreateRequest": {
+        "properties": {
+          "client_entry_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Entry Id"
+          },
+          "games": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Games",
+            "type": "array"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "games"
+        ],
+        "title": "LedgerManualCreateRequest",
+        "type": "object"
+      },
+      "LedgerQrCreateRequest": {
+        "properties": {
+          "client_entry_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Entry Id"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "qr_payload": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Qr Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qr_payload"
+        ],
+        "title": "LedgerQrCreateRequest",
+        "type": "object"
+      },
+      "LedgerSummaryResponse": {
+        "properties": {
+          "badge": {
+            "$ref": "#/components/schemas/BadgeProfileSchema"
+          },
+          "lost_tickets": {
+            "title": "Lost Tickets",
+            "type": "integer"
+          },
+          "nearest_claim_d_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearest Claim D Day"
+          },
+          "nearest_claim_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearest Claim Deadline"
+          },
+          "net_profit_krw": {
+            "title": "Net Profit Krw",
+            "type": "integer"
+          },
+          "pending_tickets": {
+            "title": "Pending Tickets",
+            "type": "integer"
+          },
+          "roi_pct": {
+            "title": "Roi Pct",
+            "type": "number"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_spent_krw": {
+            "title": "Total Spent Krw",
+            "type": "integer"
+          },
+          "total_tax_krw": {
+            "title": "Total Tax Krw",
+            "type": "integer"
+          },
+          "total_tickets": {
+            "title": "Total Tickets",
+            "type": "integer"
+          },
+          "unclaimed_net_prize_krw": {
+            "title": "Unclaimed Net Prize Krw",
+            "type": "integer"
+          },
+          "unclaimed_won_count": {
+            "title": "Unclaimed Won Count",
+            "type": "integer"
+          },
+          "won_tickets": {
+            "title": "Won Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_tickets",
+          "pending_tickets",
+          "won_tickets",
+          "lost_tickets",
+          "total_spent_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "net_profit_krw",
+          "roi_pct",
+          "unclaimed_won_count",
+          "unclaimed_net_prize_krw",
+          "badge"
+        ],
+        "title": "LedgerSummaryResponse",
+        "type": "object"
+      },
+      "LedgerSyncEntry": {
+        "properties": {
+          "client_entry_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Client Entry Id",
+            "type": "string"
+          },
+          "games": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Games"
+          },
+          "is_claimed": {
+            "default": false,
+            "title": "Is Claimed",
+            "type": "boolean"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "qr_payload": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Payload"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "source": {
+            "enum": [
+              "qr",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_entry_id",
+          "source"
+        ],
+        "title": "LedgerSyncEntry",
+        "type": "object"
+      },
+      "LedgerSyncItemResult": {
+        "properties": {
+          "client_entry_id": {
+            "title": "Client Entry Id",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "status": {
+            "enum": [
+              "imported",
+              "skipped_duplicate",
+              "conflict_other_user",
+              "invalid"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          }
+        },
+        "required": [
+          "client_entry_id",
+          "status"
+        ],
+        "title": "LedgerSyncItemResult",
+        "type": "object"
+      },
+      "LedgerSyncRequest": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerSyncEntry"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "LedgerSyncRequest",
+        "type": "object"
+      },
+      "LedgerSyncResponse": {
+        "properties": {
+          "conflict_count": {
+            "title": "Conflict Count",
+            "type": "integer"
+          },
+          "imported_count": {
+            "title": "Imported Count",
+            "type": "integer"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerSyncItemResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "skipped_duplicate_count": {
+            "title": "Skipped Duplicate Count",
+            "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LedgerSummaryResponse"
+          }
+        },
+        "required": [
+          "imported_count",
+          "skipped_duplicate_count",
+          "conflict_count",
+          "invalid_count",
+          "results",
+          "summary"
+        ],
+        "title": "LedgerSyncResponse",
+        "type": "object"
+      },
+      "LedgerTicketListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerTicketResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "LedgerTicketListResponse",
+        "type": "object"
+      },
+      "LedgerTicketResponse": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "claim_d_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim D Day"
+          },
+          "claim_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Deadline"
+          },
+          "claimed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed At"
+          },
+          "client_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Entry Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "game_count": {
+            "title": "Game Count",
+            "type": "integer"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "has_tr_code": {
+            "title": "Has Tr Code",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_claimed": {
+            "title": "Is Claimed",
+            "type": "boolean"
+          },
+          "is_qr_verified": {
+            "title": "Is Qr Verified",
+            "type": "boolean"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "purchased_at": {
+            "format": "date-time",
+            "title": "Purchased At",
+            "type": "string"
+          },
+          "rank_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rank Counts",
+            "type": "object"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Fingerprint"
+          },
+          "total_cost_krw": {
+            "title": "Total Cost Krw",
+            "type": "integer"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_tax_krw": {
+            "title": "Total Tax Krw",
+            "type": "integer"
+          },
+          "win_count": {
+            "title": "Win Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "source",
+          "has_tr_code",
+          "is_qr_verified",
+          "games",
+          "game_count",
+          "total_cost_krw",
+          "status",
+          "win_count",
+          "rank_counts",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "is_claimed",
+          "purchased_at",
+          "created_at"
+        ],
+        "title": "LedgerTicketResponse",
+        "type": "object"
+      },
+      "LedgerTicketSaveResponse": {
+        "properties": {
+          "badge": {
+            "$ref": "#/components/schemas/BadgeProfileSchema"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/LedgerTicketResponse"
+          }
+        },
+        "required": [
+          "ticket",
+          "badge"
+        ],
+        "title": "LedgerTicketSaveResponse",
+        "type": "object"
+      },
+      "LedgerTicketUpdateRequest": {
+        "properties": {
+          "is_claimed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Claimed"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          }
+        },
+        "title": "LedgerTicketUpdateRequest",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "LogoutResponse": {
+        "properties": {
+          "status": {
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "LogoutResponse",
+        "type": "object"
+      },
+      "LuckyGameSchema": {
+        "properties": {
+          "crowding_label": {
+            "title": "Crowding Label",
+            "type": "string"
+          },
+          "high_number_count": {
+            "title": "High Number Count",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "odd_count": {
+            "title": "Odd Count",
+            "type": "integer"
+          },
+          "predicted_crowding_ratio": {
+            "title": "Predicted Crowding Ratio",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_sum": {
+            "title": "Total Sum",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numbers",
+          "predicted_crowding_ratio",
+          "crowding_label",
+          "total_sum",
+          "odd_count",
+          "high_number_count",
+          "reasons"
+        ],
+        "title": "LuckyGameSchema",
+        "type": "object"
+      },
+      "LuckyPresetsResponse": {
+        "properties": {
+          "dreams": {
+            "items": {
+              "$ref": "#/components/schemas/DreamPresetSchema"
+            },
+            "title": "Dreams",
+            "type": "array"
+          },
+          "moods": {
+            "items": {
+              "$ref": "#/components/schemas/MoodPresetSchema"
+            },
+            "title": "Moods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dreams",
+          "moods"
+        ],
+        "title": "LuckyPresetsResponse",
+        "type": "object"
+      },
+      "LuckyRecommendRequest": {
+        "properties": {
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "birth_time": {
+            "anyOf": [
+              {
+                "maxLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Time"
+          },
+          "calendar_type": {
+            "default": "solar",
+            "pattern": "^(solar|lunar)$",
+            "title": "Calendar Type",
+            "type": "string"
+          },
+          "dream_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Dream Keywords",
+            "type": "array"
+          },
+          "dream_text": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dream Text"
+          },
+          "mode": {
+            "pattern": "^(saju|dream|mood)$",
+            "title": "Mode",
+            "type": "string"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "mood_note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Note"
+          },
+          "n_games": {
+            "default": 5,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "N Games",
+            "type": "integer"
+          },
+          "reroll_nonce": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Reroll Nonce",
+            "type": "integer"
+          },
+          "target_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Round"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "LuckyRecommendRequest",
+        "type": "object"
+      },
+      "LuckyRecommendResponse": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/LuckyGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "reroll_nonce": {
+            "title": "Reroll Nonce",
+            "type": "integer"
+          },
+          "saju_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SajuProfileSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "story": {
+            "title": "Story",
+            "type": "string"
+          },
+          "target_round": {
+            "title": "Target Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "target_round",
+          "reroll_nonce",
+          "headline",
+          "story",
+          "anchor_numbers",
+          "games",
+          "disclaimer"
+        ],
+        "title": "LuckyRecommendResponse",
+        "type": "object"
+      },
+      "ManualTicketCheckRequest": {
+        "properties": {
+          "games": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Games",
+            "type": "array"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "games"
+        ],
+        "title": "ManualTicketCheckRequest",
+        "type": "object"
+      },
+      "MoodPresetSchema": {
+        "properties": {
+          "anchor_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Anchor Numbers",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "emoji": {
+            "title": "Emoji",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "story": {
+            "title": "Story",
+            "type": "string"
+          },
+          "tagline": {
+            "title": "Tagline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "emoji",
+          "tagline",
+          "story",
+          "anchor_numbers"
+        ],
+        "title": "MoodPresetSchema",
+        "type": "object"
+      },
       "MultiManualAlertSchema": {
         "properties": {
           "name": {
@@ -516,6 +1890,51 @@
         "title": "MultiManualAlertSchema",
         "type": "object"
       },
+      "OAuthAuthorizeResponse": {
+        "properties": {
+          "authorize_url": {
+            "title": "Authorize Url",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "authorize_url",
+          "state"
+        ],
+        "title": "OAuthAuthorizeResponse",
+        "type": "object"
+      },
+      "OAuthCallbackRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "OAuthCallbackRequest",
+        "type": "object"
+      },
       "OverviewAnalyticsResponse": {
         "properties": {
           "as_of_round": {
@@ -540,6 +1959,414 @@
           "randomness"
         ],
         "title": "OverviewAnalyticsResponse",
+        "type": "object"
+      },
+      "PostCreateRequest": {
+        "properties": {
+          "category": {
+            "enum": [
+              "win_cert",
+              "number_share",
+              "free"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "shared_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Numbers"
+          },
+          "ticket_ledger_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Ledger Id"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "title",
+          "content"
+        ],
+        "title": "PostCreateRequest",
+        "type": "object"
+      },
+      "PostDetailResponse": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorBadgeSummarySchema"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "comment_count": {
+            "title": "Comment Count",
+            "type": "integer"
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/CommentResponse"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "like_count": {
+            "title": "Like Count",
+            "type": "integer"
+          },
+          "liked_by_me": {
+            "title": "Liked By Me",
+            "type": "boolean"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "shared_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Numbers"
+          },
+          "ticket_ledger_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Ledger Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verified_net_prize_krw": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Net Prize Krw"
+          },
+          "verified_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Rank"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "title",
+          "content",
+          "like_count",
+          "comment_count",
+          "liked_by_me",
+          "author",
+          "created_at",
+          "updated_at",
+          "comments"
+        ],
+        "title": "PostDetailResponse",
+        "type": "object"
+      },
+      "PostLikeToggleResponse": {
+        "properties": {
+          "like_count": {
+            "title": "Like Count",
+            "type": "integer"
+          },
+          "liked": {
+            "title": "Liked",
+            "type": "boolean"
+          },
+          "post_id": {
+            "title": "Post Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "post_id",
+          "liked",
+          "like_count"
+        ],
+        "title": "PostLikeToggleResponse",
+        "type": "object"
+      },
+      "PostListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PostSummaryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "PostListResponse",
+        "type": "object"
+      },
+      "PostSummaryResponse": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorBadgeSummarySchema"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "comment_count": {
+            "title": "Comment Count",
+            "type": "integer"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "like_count": {
+            "title": "Like Count",
+            "type": "integer"
+          },
+          "liked_by_me": {
+            "title": "Liked By Me",
+            "type": "boolean"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "shared_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Numbers"
+          },
+          "ticket_ledger_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Ledger Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verified_net_prize_krw": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Net Prize Krw"
+          },
+          "verified_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Rank"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "title",
+          "content",
+          "like_count",
+          "comment_count",
+          "liked_by_me",
+          "author",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PostSummaryResponse",
+        "type": "object"
+      },
+      "PostUpdateRequest": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "maxLength": 3000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "PostUpdateRequest",
         "type": "object"
       },
       "PredictionCreateRequest": {
@@ -750,6 +2577,60 @@
         "title": "PrizeCrowdingSchema",
         "type": "object"
       },
+      "PublicUserProfileResponse": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "badge": {
+            "$ref": "#/components/schemas/BadgeProfileSchema"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "created_at",
+          "badge"
+        ],
+        "title": "PublicUserProfileResponse",
+        "type": "object"
+      },
+      "QrScanRequest": {
+        "properties": {
+          "qr_payload": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Qr Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qr_payload"
+        ],
+        "title": "QrScanRequest",
+        "type": "object"
+      },
       "RandomnessReportSchema": {
         "properties": {
           "alpha": {
@@ -954,6 +2835,35 @@
           "auto_rank1_share_pct"
         ],
         "title": "RegionStatSchema",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "nickname": {
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Nickname",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "nickname"
+        ],
+        "title": "RegisterRequest",
         "type": "object"
       },
       "RetailerDetailResponse": {
@@ -1396,6 +3306,93 @@
         "title": "RetailerWinEventSchema",
         "type": "object"
       },
+      "SajuProfileSchema": {
+        "properties": {
+          "balancing_element": {
+            "title": "Balancing Element",
+            "type": "string"
+          },
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "birth_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Time"
+          },
+          "calendar_type": {
+            "title": "Calendar Type",
+            "type": "string"
+          },
+          "day_pillar": {
+            "title": "Day Pillar",
+            "type": "string"
+          },
+          "dominant_element": {
+            "title": "Dominant Element",
+            "type": "string"
+          },
+          "element_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Element Counts",
+            "type": "object"
+          },
+          "hour_pillar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Pillar"
+          },
+          "lucky_digits": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lucky Digits",
+            "type": "array"
+          },
+          "month_pillar": {
+            "title": "Month Pillar",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "year_pillar": {
+            "title": "Year Pillar",
+            "type": "string"
+          }
+        },
+        "required": [
+          "birth_date",
+          "calendar_type",
+          "year_pillar",
+          "month_pillar",
+          "day_pillar",
+          "element_counts",
+          "dominant_element",
+          "balancing_element",
+          "lucky_digits",
+          "summary"
+        ],
+        "title": "SajuProfileSchema",
+        "type": "object"
+      },
       "ScoredGameSchema": {
         "properties": {
           "game_label": {
@@ -1442,6 +3439,81 @@
           "result_label"
         ],
         "title": "ScoredGameSchema",
+        "type": "object"
+      },
+      "ScoredTicketGameSchema": {
+        "properties": {
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "game_label": {
+            "title": "Game Label",
+            "type": "string"
+          },
+          "gross_prize_krw": {
+            "title": "Gross Prize Krw",
+            "type": "integer"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Matched Numbers",
+            "type": "array"
+          },
+          "net_prize_krw": {
+            "title": "Net Prize Krw",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "prize_is_estimated": {
+            "title": "Prize Is Estimated",
+            "type": "boolean"
+          },
+          "purchase_type": {
+            "title": "Purchase Type",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "result_label": {
+            "title": "Result Label",
+            "type": "string"
+          },
+          "tax_krw": {
+            "title": "Tax Krw",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "game_label",
+          "purchase_type",
+          "numbers",
+          "matched_numbers",
+          "bonus_matched",
+          "result_label",
+          "gross_prize_krw",
+          "tax_krw",
+          "net_prize_krw",
+          "prize_is_estimated"
+        ],
+        "title": "ScoredTicketGameSchema",
         "type": "object"
       },
       "SnapshotRefreshResponse": {
@@ -1526,6 +3598,443 @@
         "title": "StrategyResultSchema",
         "type": "object"
       },
+      "TicketCheckResponse": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "claim_deadline": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Deadline"
+          },
+          "drawn_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn On"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredTicketGameSchema"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "has_tr_code": {
+            "title": "Has Tr Code",
+            "type": "boolean"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "scheduled_draw_date": {
+            "format": "date",
+            "title": "Scheduled Draw Date",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Fingerprint"
+          },
+          "total_cost_krw": {
+            "title": "Total Cost Krw",
+            "type": "integer"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_tax_krw": {
+            "title": "Total Tax Krw",
+            "type": "integer"
+          },
+          "win_count": {
+            "title": "Win Count",
+            "type": "integer"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          }
+        },
+        "required": [
+          "round",
+          "status",
+          "scheduled_draw_date",
+          "has_tr_code",
+          "total_cost_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "win_count",
+          "games"
+        ],
+        "title": "TicketCheckResponse",
+        "type": "object"
+      },
+      "TimeMachineHitSchema": {
+        "properties": {
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "drawn_on": {
+            "format": "date",
+            "title": "Drawn On",
+            "type": "string"
+          },
+          "gross_prize_krw": {
+            "title": "Gross Prize Krw",
+            "type": "integer"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Matched Numbers",
+            "type": "array"
+          },
+          "net_prize_krw": {
+            "title": "Net Prize Krw",
+            "type": "integer"
+          },
+          "prize_is_estimated": {
+            "title": "Prize Is Estimated",
+            "type": "boolean"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "drawn_on",
+          "rank",
+          "matched_numbers",
+          "bonus_matched",
+          "gross_prize_krw",
+          "net_prize_krw",
+          "prize_is_estimated"
+        ],
+        "title": "TimeMachineHitSchema",
+        "type": "object"
+      },
+      "TimeMachineRequest": {
+        "properties": {
+          "end_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Round"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Numbers",
+            "type": "array"
+          },
+          "start_round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Round"
+          }
+        },
+        "required": [
+          "numbers"
+        ],
+        "title": "TimeMachineRequest",
+        "type": "object"
+      },
+      "TimeMachineResponse": {
+        "properties": {
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "crowding_label": {
+            "title": "Crowding Label",
+            "type": "string"
+          },
+          "crowding_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Crowding Reasons",
+            "type": "array"
+          },
+          "first_round": {
+            "title": "First Round",
+            "type": "integer"
+          },
+          "last_round": {
+            "title": "Last Round",
+            "type": "integer"
+          },
+          "net_profit_krw": {
+            "title": "Net Profit Krw",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "predicted_crowding_ratio": {
+            "title": "Predicted Crowding Ratio",
+            "type": "number"
+          },
+          "rank_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rank Counts",
+            "type": "object"
+          },
+          "roi_pct": {
+            "title": "Roi Pct",
+            "type": "number"
+          },
+          "rounds_simulated": {
+            "title": "Rounds Simulated",
+            "type": "integer"
+          },
+          "share_headline": {
+            "title": "Share Headline",
+            "type": "string"
+          },
+          "top_hits": {
+            "items": {
+              "$ref": "#/components/schemas/TimeMachineHitSchema"
+            },
+            "title": "Top Hits",
+            "type": "array"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_hits": {
+            "title": "Total Hits",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_spent_krw": {
+            "title": "Total Spent Krw",
+            "type": "integer"
+          },
+          "used_estimated_prizes": {
+            "title": "Used Estimated Prizes",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "numbers",
+          "first_round",
+          "last_round",
+          "rounds_simulated",
+          "total_spent_krw",
+          "total_gross_prize_krw",
+          "total_net_prize_krw",
+          "net_profit_krw",
+          "roi_pct",
+          "total_hits",
+          "used_estimated_prizes",
+          "rank_counts",
+          "top_hits",
+          "predicted_crowding_ratio",
+          "crowding_label",
+          "crowding_reasons",
+          "share_headline"
+        ],
+        "title": "TimeMachineResponse",
+        "type": "object"
+      },
+      "UserProfileResponse": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "badge": {
+            "$ref": "#/components/schemas/BadgeProfileSchema"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "has_password": {
+            "title": "Has Password",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "linked_providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linked Providers",
+            "type": "array"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "linked_providers",
+          "has_password",
+          "created_at",
+          "badge"
+        ],
+        "title": "UserProfileResponse",
+        "type": "object"
+      },
+      "UserProfileUpdateRequest": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          }
+        },
+        "title": "UserProfileUpdateRequest",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1566,10 +4075,16 @@
         "title": "ValidationError",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
-    "title": "Korean Lotto 6/45 Analytics API",
+    "title": "구나 (guna) API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -1742,6 +4257,736 @@
         ]
       }
     },
+    "/api/v1/analytics/timemachine": {
+      "post": {
+        "description": "Replay a 6-number ticket across historical draws with crowding diagnostics.",
+        "operationId": "simulateTimeMachine",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeMachineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeMachineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Timemachine",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "Authenticate with email/password and set the HttpOnly refresh cookie.",
+        "operationId": "loginWithEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "description": "Revoke the current refresh token and clear the HttpOnly cookie.",
+        "operationId": "logoutSession",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oauth/{provider}/authorize": {
+      "get": {
+        "description": "Generate a Kakao or Google OAuth2 authorization URL with CSRF state.",
+        "operationId": "getOAuthAuthorizeUrl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "kakao",
+                "google"
+              ],
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAuthorizeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Oauth Authorize",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oauth/{provider}/callback": {
+      "post": {
+        "description": "Exchange a Kakao/Google authorization code and issue a guna session.",
+        "operationId": "completeOAuthCallback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "kakao",
+                "google"
+              ],
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Oauth Callback",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Rotate the HttpOnly refresh token cookie and issue a new JWT access token.",
+        "operationId": "refreshAccessToken",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refresh",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "description": "Register a new email/password account and set the HttpOnly refresh cookie.",
+        "operationId": "registerWithEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/community/posts": {
+      "get": {
+        "description": "List community posts with compact author badge tags and frame codes.",
+        "operationId": "listCommunityPosts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "win_cert",
+                    "number_share",
+                    "free"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "round",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Posts",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "description": "Create a community post (win_cert posts require a QR-verified winning ticket).",
+        "operationId": "createCommunityPost",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Create",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/community/posts/{post_id}": {
+      "delete": {
+        "description": "Delete a post authored by the current user.",
+        "operationId": "deleteCommunityPost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Post",
+        "tags": [
+          "community"
+        ]
+      },
+      "get": {
+        "description": "Fetch a community post with comments and author badge summaries.",
+        "operationId": "getCommunityPost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Post",
+        "tags": [
+          "community"
+        ]
+      },
+      "patch": {
+        "description": "Edit title or content of a post authored by the current user.",
+        "operationId": "updateCommunityPost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Post",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/community/posts/{post_id}/comments": {
+      "post": {
+        "description": "Add a comment to a community post.",
+        "operationId": "createPostComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Comment Create",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/community/posts/{post_id}/comments/{comment_id}": {
+      "delete": {
+        "description": "Delete a comment authored by the current user.",
+        "operationId": "deletePostComment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Comment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Comment",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/community/posts/{post_id}/like": {
+      "post": {
+        "description": "Like or unlike a community post.",
+        "operationId": "togglePostLike",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Post Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostLikeToggleResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Like Toggle",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/api/v1/draws": {
       "get": {
         "description": "List draws ordered from latest to oldest with pagination.",
@@ -1861,6 +5106,393 @@
         "summary": "Get Draw By Round",
         "tags": [
           "draws"
+        ]
+      }
+    },
+    "/api/v1/ledger/summary": {
+      "get": {
+        "description": "Return cumulative spend, payouts, ROI, unclaimed D-day, and verified badges.",
+        "operationId": "getLedgerSummary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ledger Summary",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/sync": {
+      "post": {
+        "description": "Batch-sync local guest ledger entries into the authenticated account.",
+        "operationId": "syncLocalLedger",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSyncResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync Tickets",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/tickets": {
+      "get": {
+        "description": "List saved ledger tickets (auto-scoring any pending rounds that are now drawn).",
+        "operationId": "listLedgerTickets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "won",
+                    "lost"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "round",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "qr",
+                    "manual"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTicketListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tickets",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/tickets/manual": {
+      "post": {
+        "description": "Save a manual ticket entry into the user's ledger (unverified for badges).",
+        "operationId": "saveManualTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerManualCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTicketSaveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Manual Ticket",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/tickets/qr": {
+      "post": {
+        "description": "Save a QR-verified ticket into the user's ledger and recalculate badges.",
+        "operationId": "saveQrTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerQrCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTicketSaveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Qr Ticket",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/tickets/{ticket_id}": {
+      "delete": {
+        "description": "Delete a saved ledger ticket belonging to the authenticated user.",
+        "operationId": "deleteLedgerTicket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Ticket Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Ticket",
+        "tags": [
+          "ledger"
+        ]
+      },
+      "patch": {
+        "description": "Update claim status or memo on a saved ledger ticket.",
+        "operationId": "updateLedgerTicket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Ticket Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerTicketUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTicketSaveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Ticket",
+        "tags": [
+          "ledger"
         ]
       }
     },
@@ -1992,6 +5624,70 @@
           }
         },
         "summary": "Generate Recommendations",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/recommendations/lucky": {
+      "post": {
+        "description": "Generate Saju, dream, or mood-based picks with anti-crowding diagnostics.",
+        "operationId": "generateLuckyRecommendations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LuckyRecommendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LuckyRecommendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Lucky",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/recommendations/lucky/presets": {
+      "get": {
+        "description": "Return available dream symbols and mood presets for Lucky Studio.",
+        "operationId": "getLuckyPresets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LuckyPresetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Lucky Presets",
         "tags": [
           "recommendations"
         ]
@@ -2184,6 +5880,206 @@
         "summary": "Retailer Detail",
         "tags": [
           "retailers"
+        ]
+      }
+    },
+    "/api/v1/tickets/check": {
+      "post": {
+        "description": "Manually score 1..5 games against a round draw with tax calculation.",
+        "operationId": "checkTicketGames",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualTicketCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Ticket Games",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/api/v1/tickets/scan-qr": {
+      "post": {
+        "description": "Parse a Donghaeng Lottery QR URL/payload and compute after-tax payouts.",
+        "operationId": "scanTicketQr",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scan Ticket Qr",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "description": "Return the authenticated user's profile, linked providers, and badges.",
+        "operationId": "getMyProfile",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Me",
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "description": "Update the authenticated user's nickname or avatar URL.",
+        "operationId": "updateMyProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Me",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{user_id}/profile": {
+      "get": {
+        "description": "Return public badge frame, rank counts, and title progress for a user.",
+        "operationId": "getPublicUserProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "User Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Profile",
+        "tags": [
+          "users"
         ]
       }
     },

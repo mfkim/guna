@@ -14,4 +14,4 @@ ENV UV_PROJECT_ENVIRONMENT=/home/vscode/.venv \
     PATH="/home/vscode/.venv/bin:${PATH}"
 
 USER vscode
-WORKDIR /workspaces/lotto
+WORKDIR /workspaces/guna

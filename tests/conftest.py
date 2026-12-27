@@ -7,8 +7,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from lotto.ingest.sources import parse_mirror
-from lotto.models import Draw, scheduled_date
+from guna.ingest.sources import parse_mirror
+from guna.models import Draw, scheduled_date
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "data" / "raw" / "baseline_mirror_1-1253.json"

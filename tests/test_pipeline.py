@@ -6,15 +6,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from lotto.ingest.pipeline import DRAWS_CSV, SNAPSHOT_DIR, run_ingest
-from lotto.ingest.sources import (
+from guna.ingest.pipeline import DRAWS_CSV, SNAPSHOT_DIR, run_ingest
+from guna.ingest.sources import (
     FetchError,
     IngestError,
     build_client,
     fetch_history,
     fetch_source,
 )
-from lotto.ingest.store import read_csv, write_csv
+from guna.ingest.store import read_csv, write_csv
 from tests.conftest import (
     NOW,
     TODAY,

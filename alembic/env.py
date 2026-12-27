@@ -5,8 +5,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from lotto.db.engine import get_database_url
-from lotto.db.models import Base
+from guna.db.engine import get_database_url
+from guna.db.models import Base
 
 config = context.config
 

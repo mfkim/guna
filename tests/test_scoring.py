@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from lotto.models import Draw
-from lotto.scoring import rank
+from guna.models import Draw
+from guna.scoring import rank
 
 DRAW = Draw(1253, date(2026, 12, 5), (6, 12, 16, 20, 32, 41), 18)
 

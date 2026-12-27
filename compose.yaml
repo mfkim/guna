@@ -1,13 +1,13 @@
-name: lotto
+name: guna
 
 services:
   app:
     build:
       context: .devcontainer
     volumes:
-      - .:/workspaces/lotto
+      - .:/workspaces/guna
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-lotto}:${POSTGRES_PASSWORD:-lotto_dev}@db:5432/${POSTGRES_DB:-lotto}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-guna}:${POSTGRES_PASSWORD:-guna_dev}@db:5432/${POSTGRES_DB:-guna}
     depends_on:
       db:
         condition: service_healthy
@@ -17,9 +17,9 @@ services:
     image: postgres:19
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-lotto}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lotto_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-lotto}
+      POSTGRES_USER: ${POSTGRES_USER:-guna}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guna_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-guna}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
     volumes:

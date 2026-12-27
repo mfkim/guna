@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from lotto.features import extract_features, summarize_features
-from lotto.ingest.store import read_csv
-from lotto.models import Draw
+from guna.features import extract_features, summarize_features
+from guna.ingest.store import read_csv
+from guna.models import Draw
 
 
 def _draw(round_no: int, numbers: tuple[int, ...], bonus: int = 45) -> Draw:

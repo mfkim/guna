@@ -64,6 +64,258 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/timemachine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate Timemachine
+         * @description Replay a 6-number ticket across historical draws with crowding diagnostics.
+         */
+        post: operations["simulateTimeMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login
+         * @description Authenticate with email/password and set the HttpOnly refresh cookie.
+         */
+        post: operations["loginWithEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Revoke the current refresh token and clear the HttpOnly cookie.
+         */
+        post: operations["logoutSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oauth/{provider}/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Oauth Authorize
+         * @description Generate a Kakao or Google OAuth2 authorization URL with CSRF state.
+         */
+        get: operations["getOAuthAuthorizeUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oauth/{provider}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Oauth Callback
+         * @description Exchange a Kakao/Google authorization code and issue a guna session.
+         */
+        post: operations["completeOAuthCallback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Rotate the HttpOnly refresh token cookie and issue a new JWT access token.
+         */
+        post: operations["refreshAccessToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register
+         * @description Register a new email/password account and set the HttpOnly refresh cookie.
+         */
+        post: operations["registerWithEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Posts
+         * @description List community posts with compact author badge tags and frame codes.
+         */
+        get: operations["listCommunityPosts"];
+        put?: never;
+        /**
+         * Post Create
+         * @description Create a community post (win_cert posts require a QR-verified winning ticket).
+         */
+        post: operations["createCommunityPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/posts/{post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Post
+         * @description Fetch a community post with comments and author badge summaries.
+         */
+        get: operations["getCommunityPost"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Post
+         * @description Delete a post authored by the current user.
+         */
+        delete: operations["deleteCommunityPost"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Post
+         * @description Edit title or content of a post authored by the current user.
+         */
+        patch: operations["updateCommunityPost"];
+        trace?: never;
+    };
+    "/api/v1/community/posts/{post_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Comment Create
+         * @description Add a comment to a community post.
+         */
+        post: operations["createPostComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/posts/{post_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Comment
+         * @description Delete a comment authored by the current user.
+         */
+        delete: operations["deletePostComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/posts/{post_id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Like Toggle
+         * @description Like or unlike a community post.
+         */
+        post: operations["togglePostLike"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/draws": {
         parameters: {
             query?: never;
@@ -124,6 +376,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ledger/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger Summary
+         * @description Return cumulative spend, payouts, ROI, unclaimed D-day, and verified badges.
+         */
+        get: operations["getLedgerSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Tickets
+         * @description Batch-sync local guest ledger entries into the authenticated account.
+         */
+        post: operations["syncLocalLedger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tickets
+         * @description List saved ledger tickets (auto-scoring any pending rounds that are now drawn).
+         */
+        get: operations["listLedgerTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/tickets/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Manual Ticket
+         * @description Save a manual ticket entry into the user's ledger (unverified for badges).
+         */
+        post: operations["saveManualTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/tickets/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Qr Ticket
+         * @description Save a QR-verified ticket into the user's ledger and recalculate badges.
+         */
+        post: operations["saveQrTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/tickets/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Ticket
+         * @description Delete a saved ledger ticket belonging to the authenticated user.
+         */
+        delete: operations["deleteLedgerTicket"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Ticket
+         * @description Update claim status or memo on a saved ledger ticket.
+         */
+        patch: operations["updateLedgerTicket"];
+        trace?: never;
+    };
     "/api/v1/predictions": {
         parameters: {
             query?: never;
@@ -162,6 +538,46 @@ export interface paths {
          * @description Generate a diverse set of anti-crowding 6-number tickets.
          */
         post: operations["generateRecommendations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/lucky": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Lucky
+         * @description Generate Saju, dream, or mood-based picks with anti-crowding diagnostics.
+         */
+        post: operations["generateLuckyRecommendations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/lucky/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lucky Presets
+         * @description Return available dream symbols and mood presets for Lucky Studio.
+         */
+        get: operations["getLuckyPresets"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -228,6 +644,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Ticket Games
+         * @description Manually score 1..5 games against a round draw with tax calculation.
+         */
+        post: operations["checkTicketGames"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/scan-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan Ticket Qr
+         * @description Parse a Donghaeng Lottery QR URL/payload and compute after-tax payouts.
+         */
+        post: operations["scanTicketQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Me
+         * @description Return the authenticated user's profile, linked providers, and badges.
+         */
+        get: operations["getMyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Me
+         * @description Update the authenticated user's nickname or avatar URL.
+         */
+        patch: operations["updateMyProfile"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Public Profile
+         * @description Return public badge frame, rank counts, and title progress for a user.
+         */
+        get: operations["getPublicUserProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -272,6 +772,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AuthTokenResponse */
+        AuthTokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /** Expires In */
+            expires_in: number;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+            user: components["schemas"]["UserProfileResponse"];
+        };
+        /** AuthorBadgeSummarySchema */
+        AuthorBadgeSummarySchema: {
+            /** Avatar Url */
+            avatar_url?: string | null;
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Best Rank Wins */
+            best_rank_wins: number;
+            /** Compact Rank Tag */
+            compact_rank_tag?: string | null;
+            /** Compact Total Tag */
+            compact_total_tag?: string | null;
+            /** Current Title Label */
+            current_title_label: string;
+            /** Frame Code */
+            frame_code: string;
+            /** Nickname */
+            nickname: string;
+            /** Representative Badge */
+            representative_badge?: string | null;
+            /** User Id */
+            user_id: number;
+        };
         /** BacktestAnalyticsResponse */
         BacktestAnalyticsResponse: {
             /** As Of Round */
@@ -306,6 +842,70 @@ export interface components {
             total_games_per_strategy: number;
             /** Warmup */
             warmup: number;
+        };
+        /** BadgeProfileSchema */
+        BadgeProfileSchema: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Best Rank Wins */
+            best_rank_wins: number;
+            /** Compact Rank Tag */
+            compact_rank_tag?: string | null;
+            /** Compact Total Tag */
+            compact_total_tag?: string | null;
+            /** Current Title Code */
+            current_title_code: string;
+            /** Current Title Label */
+            current_title_label: string;
+            /** Current Title Threshold */
+            current_title_threshold: number;
+            /** Frame Code */
+            frame_code: string;
+            /** Frame Label */
+            frame_label: string;
+            /** Next Title Label */
+            next_title_label?: string | null;
+            /** Next Title Threshold */
+            next_title_threshold?: number | null;
+            /** Progress Pct */
+            progress_pct: number;
+            /** Rank Counts */
+            rank_counts: {
+                [key: string]: number;
+            };
+            /** Representative Badge */
+            representative_badge?: string | null;
+            /** Total Verified Net Prize Krw */
+            total_verified_net_prize_krw: number;
+            /** Total Verified Wins */
+            total_verified_wins: number;
+            /** Wins To Next Title */
+            wins_to_next_title: number;
+        };
+        /** CommentCreateRequest */
+        CommentCreateRequest: {
+            /** Content */
+            content: string;
+        };
+        /** CommentResponse */
+        CommentResponse: {
+            author: components["schemas"]["AuthorBadgeSummarySchema"];
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Post Id */
+            post_id: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** DrawDetail */
         DrawDetail: {
@@ -355,6 +955,17 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** DreamPresetSchema */
+        DreamPresetSchema: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Meaning */
+            meaning: string;
         };
         /** FeatureSummarySchema */
         FeatureSummarySchema: {
@@ -432,6 +1043,326 @@ export interface components {
             /** Statistic Name */
             statistic_name: string;
         };
+        /** LedgerGameSchema */
+        LedgerGameSchema: {
+            /** Game Label */
+            game_label: string;
+            /** Numbers */
+            numbers: number[];
+            /** Purchase Type */
+            purchase_type: string;
+        };
+        /** LedgerManualCreateRequest */
+        LedgerManualCreateRequest: {
+            /** Client Entry Id */
+            client_entry_id?: string | null;
+            /** Games */
+            games: number[][];
+            /** Memo */
+            memo?: string | null;
+            /** Purchased At */
+            purchased_at?: string | null;
+            /** Round */
+            round: number;
+        };
+        /** LedgerQrCreateRequest */
+        LedgerQrCreateRequest: {
+            /** Client Entry Id */
+            client_entry_id?: string | null;
+            /** Memo */
+            memo?: string | null;
+            /** Purchased At */
+            purchased_at?: string | null;
+            /** Qr Payload */
+            qr_payload: string;
+        };
+        /** LedgerSummaryResponse */
+        LedgerSummaryResponse: {
+            badge: components["schemas"]["BadgeProfileSchema"];
+            /** Lost Tickets */
+            lost_tickets: number;
+            /** Nearest Claim D Day */
+            nearest_claim_d_day?: number | null;
+            /** Nearest Claim Deadline */
+            nearest_claim_deadline?: string | null;
+            /** Net Profit Krw */
+            net_profit_krw: number;
+            /** Pending Tickets */
+            pending_tickets: number;
+            /** Roi Pct */
+            roi_pct: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Spent Krw */
+            total_spent_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Total Tickets */
+            total_tickets: number;
+            /** Unclaimed Net Prize Krw */
+            unclaimed_net_prize_krw: number;
+            /** Unclaimed Won Count */
+            unclaimed_won_count: number;
+            /** Won Tickets */
+            won_tickets: number;
+        };
+        /** LedgerSyncEntry */
+        LedgerSyncEntry: {
+            /** Client Entry Id */
+            client_entry_id: string;
+            /** Games */
+            games?: number[][] | null;
+            /**
+             * Is Claimed
+             * @default false
+             */
+            is_claimed: boolean;
+            /** Memo */
+            memo?: string | null;
+            /** Purchased At */
+            purchased_at?: string | null;
+            /** Qr Payload */
+            qr_payload?: string | null;
+            /** Round */
+            round?: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "qr" | "manual";
+        };
+        /** LedgerSyncItemResult */
+        LedgerSyncItemResult: {
+            /** Client Entry Id */
+            client_entry_id: string;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "imported" | "skipped_duplicate" | "conflict_other_user" | "invalid";
+            /** Ticket Id */
+            ticket_id?: number | null;
+        };
+        /** LedgerSyncRequest */
+        LedgerSyncRequest: {
+            /** Entries */
+            entries: components["schemas"]["LedgerSyncEntry"][];
+        };
+        /** LedgerSyncResponse */
+        LedgerSyncResponse: {
+            /** Conflict Count */
+            conflict_count: number;
+            /** Imported Count */
+            imported_count: number;
+            /** Invalid Count */
+            invalid_count: number;
+            /** Results */
+            results: components["schemas"]["LedgerSyncItemResult"][];
+            /** Skipped Duplicate Count */
+            skipped_duplicate_count: number;
+            summary: components["schemas"]["LedgerSummaryResponse"];
+        };
+        /** LedgerTicketListResponse */
+        LedgerTicketListResponse: {
+            /** Items */
+            items: components["schemas"]["LedgerTicketResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** LedgerTicketResponse */
+        LedgerTicketResponse: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Claim D Day */
+            claim_d_day?: number | null;
+            /** Claim Deadline */
+            claim_deadline?: string | null;
+            /** Claimed At */
+            claimed_at?: string | null;
+            /** Client Entry Id */
+            client_entry_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Game Count */
+            game_count: number;
+            /** Games */
+            games: components["schemas"]["LedgerGameSchema"][];
+            /** Has Tr Code */
+            has_tr_code: boolean;
+            /** Id */
+            id: number;
+            /** Is Claimed */
+            is_claimed: boolean;
+            /** Is Qr Verified */
+            is_qr_verified: boolean;
+            /** Memo */
+            memo?: string | null;
+            /**
+             * Purchased At
+             * Format: date-time
+             */
+            purchased_at: string;
+            /** Rank Counts */
+            rank_counts: {
+                [key: string]: number;
+            };
+            /** Round */
+            round: number;
+            /** Source */
+            source: string;
+            /** Status */
+            status: string;
+            /** Ticket Fingerprint */
+            ticket_fingerprint?: string | null;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Win Count */
+            win_count: number;
+        };
+        /** LedgerTicketSaveResponse */
+        LedgerTicketSaveResponse: {
+            badge: components["schemas"]["BadgeProfileSchema"];
+            ticket: components["schemas"]["LedgerTicketResponse"];
+        };
+        /** LedgerTicketUpdateRequest */
+        LedgerTicketUpdateRequest: {
+            /** Is Claimed */
+            is_claimed?: boolean | null;
+            /** Memo */
+            memo?: string | null;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** LogoutResponse */
+        LogoutResponse: {
+            /**
+             * Status
+             * @default ok
+             */
+            status: string;
+        };
+        /** LuckyGameSchema */
+        LuckyGameSchema: {
+            /** Crowding Label */
+            crowding_label: string;
+            /** High Number Count */
+            high_number_count: number;
+            /** Numbers */
+            numbers: number[];
+            /** Odd Count */
+            odd_count: number;
+            /** Predicted Crowding Ratio */
+            predicted_crowding_ratio: number;
+            /** Reasons */
+            reasons: string[];
+            /** Total Sum */
+            total_sum: number;
+        };
+        /** LuckyPresetsResponse */
+        LuckyPresetsResponse: {
+            /** Dreams */
+            dreams: components["schemas"]["DreamPresetSchema"][];
+            /** Moods */
+            moods: components["schemas"]["MoodPresetSchema"][];
+        };
+        /** LuckyRecommendRequest */
+        LuckyRecommendRequest: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Birth Time */
+            birth_time?: string | null;
+            /**
+             * Calendar Type
+             * @default solar
+             */
+            calendar_type: string;
+            /** Dream Keywords */
+            dream_keywords?: string[];
+            /** Dream Text */
+            dream_text?: string | null;
+            /** Mode */
+            mode: string;
+            /** Mood */
+            mood?: string | null;
+            /** Mood Note */
+            mood_note?: string | null;
+            /**
+             * N Games
+             * @default 5
+             */
+            n_games: number;
+            /**
+             * Reroll Nonce
+             * @default 0
+             */
+            reroll_nonce: number;
+            /** Target Round */
+            target_round?: number | null;
+        };
+        /** LuckyRecommendResponse */
+        LuckyRecommendResponse: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Games */
+            games: components["schemas"]["LuckyGameSchema"][];
+            /** Headline */
+            headline: string;
+            /** Mode */
+            mode: string;
+            /** Reroll Nonce */
+            reroll_nonce: number;
+            saju_profile?: components["schemas"]["SajuProfileSchema"] | null;
+            /** Story */
+            story: string;
+            /** Target Round */
+            target_round: number;
+        };
+        /** ManualTicketCheckRequest */
+        ManualTicketCheckRequest: {
+            /** Games */
+            games: number[][];
+            /** Round */
+            round: number;
+        };
+        /** MoodPresetSchema */
+        MoodPresetSchema: {
+            /** Anchor Numbers */
+            anchor_numbers: number[];
+            /** Code */
+            code: string;
+            /** Emoji */
+            emoji: string;
+            /** Label */
+            label: string;
+            /** Story */
+            story: string;
+            /** Tagline */
+            tagline: string;
+        };
         /** MultiManualAlertSchema */
         MultiManualAlertSchema: {
             /** Name */
@@ -445,6 +1376,22 @@ export interface components {
             /** Win Count */
             win_count: number;
         };
+        /** OAuthAuthorizeResponse */
+        OAuthAuthorizeResponse: {
+            /** Authorize Url */
+            authorize_url: string;
+            /** Provider */
+            provider: string;
+            /** State */
+            state: string;
+        };
+        /** OAuthCallbackRequest */
+        OAuthCallbackRequest: {
+            /** Code */
+            code: string;
+            /** State */
+            state: string;
+        };
         /** OverviewAnalyticsResponse */
         OverviewAnalyticsResponse: {
             /** As Of Round */
@@ -453,6 +1400,129 @@ export interface components {
             cached: boolean;
             randomness: components["schemas"]["RandomnessReportSchema"];
             summary: components["schemas"]["FeatureSummarySchema"];
+        };
+        /** PostCreateRequest */
+        PostCreateRequest: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "win_cert" | "number_share" | "free";
+            /** Content */
+            content: string;
+            /** Round */
+            round?: number | null;
+            /** Shared Numbers */
+            shared_numbers?: number[][] | null;
+            /** Ticket Ledger Id */
+            ticket_ledger_id?: number | null;
+            /** Title */
+            title: string;
+        };
+        /** PostDetailResponse */
+        PostDetailResponse: {
+            author: components["schemas"]["AuthorBadgeSummarySchema"];
+            /** Category */
+            category: string;
+            /** Comment Count */
+            comment_count: number;
+            /** Comments */
+            comments: components["schemas"]["CommentResponse"][];
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Like Count */
+            like_count: number;
+            /** Liked By Me */
+            liked_by_me: boolean;
+            /** Round */
+            round?: number | null;
+            /** Shared Numbers */
+            shared_numbers?: number[][] | null;
+            /** Ticket Ledger Id */
+            ticket_ledger_id?: number | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Verified Net Prize Krw */
+            verified_net_prize_krw?: number | null;
+            /** Verified Rank */
+            verified_rank?: number | null;
+        };
+        /** PostLikeToggleResponse */
+        PostLikeToggleResponse: {
+            /** Like Count */
+            like_count: number;
+            /** Liked */
+            liked: boolean;
+            /** Post Id */
+            post_id: number;
+        };
+        /** PostListResponse */
+        PostListResponse: {
+            /** Items */
+            items: components["schemas"]["PostSummaryResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** PostSummaryResponse */
+        PostSummaryResponse: {
+            author: components["schemas"]["AuthorBadgeSummarySchema"];
+            /** Category */
+            category: string;
+            /** Comment Count */
+            comment_count: number;
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Like Count */
+            like_count: number;
+            /** Liked By Me */
+            liked_by_me: boolean;
+            /** Round */
+            round?: number | null;
+            /** Shared Numbers */
+            shared_numbers?: number[][] | null;
+            /** Ticket Ledger Id */
+            ticket_ledger_id?: number | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Verified Net Prize Krw */
+            verified_net_prize_krw?: number | null;
+            /** Verified Rank */
+            verified_rank?: number | null;
+        };
+        /** PostUpdateRequest */
+        PostUpdateRequest: {
+            /** Content */
+            content?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** PredictionCreateRequest */
         PredictionCreateRequest: {
@@ -531,6 +1601,26 @@ export interface components {
             mean_first_winners: number;
             /** Rounds With Prizes */
             rounds_with_prizes: number;
+        };
+        /** PublicUserProfileResponse */
+        PublicUserProfileResponse: {
+            /** Avatar Url */
+            avatar_url?: string | null;
+            badge: components["schemas"]["BadgeProfileSchema"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Nickname */
+            nickname: string;
+        };
+        /** QrScanRequest */
+        QrScanRequest: {
+            /** Qr Payload */
+            qr_payload: string;
         };
         /** RandomnessReportSchema */
         RandomnessReportSchema: {
@@ -613,6 +1703,15 @@ export interface components {
             region: string;
             /** Unique Shops */
             unique_shops: number;
+        };
+        /** RegisterRequest */
+        RegisterRequest: {
+            /** Email */
+            email: string;
+            /** Nickname */
+            nickname: string;
+            /** Password */
+            password: string;
         };
         /** RetailerDetailResponse */
         RetailerDetailResponse: {
@@ -753,6 +1852,38 @@ export interface components {
             /** Win Count */
             win_count: number;
         };
+        /** SajuProfileSchema */
+        SajuProfileSchema: {
+            /** Balancing Element */
+            balancing_element: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Birth Time */
+            birth_time?: string | null;
+            /** Calendar Type */
+            calendar_type: string;
+            /** Day Pillar */
+            day_pillar: string;
+            /** Dominant Element */
+            dominant_element: string;
+            /** Element Counts */
+            element_counts: {
+                [key: string]: number;
+            };
+            /** Hour Pillar */
+            hour_pillar?: string | null;
+            /** Lucky Digits */
+            lucky_digits: number[];
+            /** Month Pillar */
+            month_pillar: string;
+            /** Summary */
+            summary: string;
+            /** Year Pillar */
+            year_pillar: string;
+        };
         /** ScoredGameSchema */
         ScoredGameSchema: {
             /** Game Label */
@@ -765,6 +1896,31 @@ export interface components {
             rank?: number | null;
             /** Result Label */
             result_label: string;
+        };
+        /** ScoredTicketGameSchema */
+        ScoredTicketGameSchema: {
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /** Game Label */
+            game_label: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Numbers */
+            numbers: number[];
+            /** Prize Is Estimated */
+            prize_is_estimated: boolean;
+            /** Purchase Type */
+            purchase_type: string;
+            /** Rank */
+            rank?: number | null;
+            /** Result Label */
+            result_label: string;
+            /** Tax Krw */
+            tax_krw: number;
         };
         /** SnapshotRefreshResponse */
         SnapshotRefreshResponse: {
@@ -797,6 +1953,144 @@ export interface components {
             significant_diff: boolean;
             /** Total Games */
             total_games: number;
+        };
+        /** TicketCheckResponse */
+        TicketCheckResponse: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Bonus Number */
+            bonus_number?: number | null;
+            /** Claim Deadline */
+            claim_deadline?: string | null;
+            /** Drawn On */
+            drawn_on?: string | null;
+            /** Games */
+            games: components["schemas"]["ScoredTicketGameSchema"][];
+            /** Has Tr Code */
+            has_tr_code: boolean;
+            /** Round */
+            round: number;
+            /**
+             * Scheduled Draw Date
+             * Format: date
+             */
+            scheduled_draw_date: string;
+            /** Status */
+            status: string;
+            /** Ticket Fingerprint */
+            ticket_fingerprint?: string | null;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Win Count */
+            win_count: number;
+            /** Winning Numbers */
+            winning_numbers?: number[] | null;
+        };
+        /** TimeMachineHitSchema */
+        TimeMachineHitSchema: {
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /**
+             * Drawn On
+             * Format: date
+             */
+            drawn_on: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Prize Is Estimated */
+            prize_is_estimated: boolean;
+            /** Rank */
+            rank: number;
+            /** Round */
+            round: number;
+        };
+        /** TimeMachineRequest */
+        TimeMachineRequest: {
+            /** End Round */
+            end_round?: number | null;
+            /** Numbers */
+            numbers: number[];
+            /** Start Round */
+            start_round?: number | null;
+        };
+        /** TimeMachineResponse */
+        TimeMachineResponse: {
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Crowding Label */
+            crowding_label: string;
+            /** Crowding Reasons */
+            crowding_reasons: string[];
+            /** First Round */
+            first_round: number;
+            /** Last Round */
+            last_round: number;
+            /** Net Profit Krw */
+            net_profit_krw: number;
+            /** Numbers */
+            numbers: number[];
+            /** Predicted Crowding Ratio */
+            predicted_crowding_ratio: number;
+            /** Rank Counts */
+            rank_counts: {
+                [key: string]: number;
+            };
+            /** Roi Pct */
+            roi_pct: number;
+            /** Rounds Simulated */
+            rounds_simulated: number;
+            /** Share Headline */
+            share_headline: string;
+            /** Top Hits */
+            top_hits: components["schemas"]["TimeMachineHitSchema"][];
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Hits */
+            total_hits: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Spent Krw */
+            total_spent_krw: number;
+            /** Used Estimated Prizes */
+            used_estimated_prizes: boolean;
+        };
+        /** UserProfileResponse */
+        UserProfileResponse: {
+            /** Avatar Url */
+            avatar_url?: string | null;
+            badge: components["schemas"]["BadgeProfileSchema"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email?: string | null;
+            /** Has Password */
+            has_password: boolean;
+            /** Id */
+            id: number;
+            /** Linked Providers */
+            linked_providers: string[];
+            /** Nickname */
+            nickname: string;
+        };
+        /** UserProfileUpdateRequest */
+        UserProfileUpdateRequest: {
+            /** Avatar Url */
+            avatar_url?: string | null;
+            /** Nickname */
+            nickname?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -907,6 +2201,469 @@ export interface operations {
             };
         };
     };
+    simulateTimeMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeMachineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeMachineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    loginWithEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logoutSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoutResponse"];
+                };
+            };
+        };
+    };
+    getOAuthAuthorizeUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "kakao" | "google";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthAuthorizeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completeOAuthCallback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "kakao" | "google";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OAuthCallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refreshAccessToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokenResponse"];
+                };
+            };
+        };
+    };
+    registerWithEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCommunityPosts: {
+        parameters: {
+            query?: {
+                category?: ("win_cert" | "number_share" | "free") | null;
+                round?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createCommunityPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCommunityPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteCommunityPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateCommunityPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createPostComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deletePostComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    togglePostLike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostLikeToggleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listDraws: {
         parameters: {
             query?: {
@@ -977,6 +2734,224 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrawDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLedgerSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSummaryResponse"];
+                };
+            };
+        };
+    };
+    syncLocalLedger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSyncResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLedgerTickets: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "won" | "lost") | null;
+                round?: number | null;
+                source?: ("qr" | "manual") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTicketListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveManualTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerManualCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTicketSaveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveQrTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerQrCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTicketSaveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteLedgerTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateLedgerTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerTicketUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTicketSaveResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1087,6 +3062,59 @@ export interface operations {
             };
         };
     };
+    generateLuckyRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LuckyRecommendRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LuckyRecommendResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLuckyPresets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LuckyPresetsResponse"];
+                };
+            };
+        };
+    };
     getRetailerMap: {
         parameters: {
             query?: {
@@ -1171,6 +3199,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetailerDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkTicketGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualTicketCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scanTicketQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+        };
+    };
+    updateMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPublicUserProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicUserProfileResponse"];
                 };
             };
             /** @description Validation Error */

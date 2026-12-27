@@ -1,8 +1,8 @@
 {
-  "name": "lotto",
+  "name": "guna",
   "dockerComposeFile": "../compose.yaml",
   "service": "app",
-  "workspaceFolder": "/workspaces/lotto",
+  "workspaceFolder": "/workspaces/guna",
   "remoteUser": "vscode",
   "postCreateCommand": "uv sync --locked",
   "customizations": {

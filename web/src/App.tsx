@@ -1,50 +1,57 @@
+import { api, unwrap } from "@/api/client";
+import { AuthModal } from "@/components/AuthModal";
+import { BadgeAvatar } from "@/components/BadgeAvatar";
+import { LoadingBlock } from "@/components/UiPrimitives";
+import { useAuth } from "@/lib/auth";
+import { useLocalLedger } from "@/lib/localLedger";
+import { useTheme } from "@/lib/theme";
 import { useQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import {
-  type Activity,
-  BarChart3,
-  BookCheck,
-  Compass,
-  FlaskConical,
-  MapPin,
-  Sparkles,
-} from "lucide-react";
+import { BarChart3, Home, LogIn, Moon, QrCode, Sparkles, Sun, User } from "lucide-react";
 import { Suspense, lazy, useState } from "react";
-import { api, unwrap } from "./api/client";
-import { LoadingBlock } from "./components/UiPrimitives";
 
-const OverviewTab = lazy(() =>
-  import("./features/OverviewTab").then((m) => ({ default: m.OverviewTab })),
+const HomeTab = lazy(() => import("./features/HomeTab").then((m) => ({ default: m.HomeTab })));
+const QrLedgerTab = lazy(() =>
+  import("./features/QrLedgerTab").then((m) => ({ default: m.QrLedgerTab })),
 );
-const RecommendTab = lazy(() =>
-  import("./features/RecommendTab").then((m) => ({ default: m.RecommendTab })),
+const RecommendHubTab = lazy(() =>
+  import("./features/RecommendHubTab").then((m) => ({ default: m.RecommendHubTab })),
 );
-const PredictionsTab = lazy(() =>
-  import("./features/PredictionsTab").then((m) => ({ default: m.PredictionsTab })),
+const ExploreHubTab = lazy(() =>
+  import("./features/ExploreHubTab").then((m) => ({ default: m.ExploreHubTab })),
 );
-const BacktestTab = lazy(() =>
-  import("./features/BacktestTab").then((m) => ({ default: m.BacktestTab })),
-);
-const RetailersTab = lazy(() =>
-  import("./features/RetailersTab").then((m) => ({ default: m.RetailersTab })),
+const MyCommunityTab = lazy(() =>
+  import("./features/MyCommunityTab").then((m) => ({ default: m.MyCommunityTab })),
 );
 
-type TabId = "overview" | "recommend" | "predictions" | "backtest" | "retailers";
+type TabId = "home" | "qr" | "recommend" | "explore" | "my";
 
 const TABS: ReadonlyArray<{
   id: TabId;
   label: string;
-  icon: typeof Activity;
+  icon: typeof Home;
 }> = [
-  { id: "overview", label: "회차 · 무작위성 개요", icon: Compass },
-  { id: "recommend", label: "안티크라우딩 랩", icon: Sparkles },
-  { id: "predictions", label: "예측 원장 · 채점", icon: BookCheck },
-  { id: "backtest", label: "워크포워드 백테스트", icon: FlaskConical },
-  { id: "retailers", label: "전국 명당 지도", icon: MapPin },
+  { id: "home", label: "홈", icon: Home },
+  { id: "qr", label: "QR·가계부", icon: QrCode },
+  { id: "recommend", label: "추천", icon: Sparkles },
+  { id: "explore", label: "통계·명당", icon: BarChart3 },
+  { id: "my", label: "MY·피드", icon: User },
 ];
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const { user, openAuthModal } = useAuth();
+  const { resolved, toggle } = useTheme();
+  const localLedger = useLocalLedger();
+
+  const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [qrInitialMode, setQrInitialMode] = useState<"scan" | "manual" | "ledger">("scan");
+  const [recInitialSub, setRecInitialSub] = useState<"lucky" | "anticrowding" | "predictions">(
+    "lucky",
+  );
+  const [exploreInitialSub, setExploreInitialSub] = useState<
+    "timemachine" | "overview" | "backtest" | "retailers"
+  >("timemachine");
+  const [navSeq, setNavSeq] = useState(0);
 
   const healthQuery = useQuery({
     queryKey: ["health", "ready"],
@@ -55,65 +62,50 @@ export function App() {
 
   const latestRound = healthQuery.data?.latest_round ?? null;
 
+  function handleNavigate(
+    tab: "qr" | "recommend" | "explore" | "my",
+    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine",
+  ) {
+    if (tab === "qr" && (sub === "scan" || sub === "manual" || sub === "ledger")) {
+      setQrInitialMode(sub);
+    } else if (tab === "recommend" && sub === "lucky") {
+      setRecInitialSub("lucky");
+    } else if (tab === "explore" && sub === "timemachine") {
+      setExploreInitialSub("timemachine");
+    }
+    setNavSeq((s) => s + 1);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
-    <div className="app-shell min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <a className="skip-link" href="#main-content">
         본문으로 바로가기
       </a>
 
-      <header className="app-header sticky top-0 z-30">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
-          <div className="flex min-h-[76px] items-center justify-between gap-4">
-            <button
-              type="button"
-              className="brand-lockup group flex min-w-0 items-center gap-3"
-              aria-label="Lotto Quant Lab 홈"
-              onClick={() => setActiveTab("overview")}
-            >
-              <span className="brand-mark">
-                <BarChart3 aria-hidden="true" className="h-[21px] w-[21px]" strokeWidth={2.2} />
+      {/* Top Header */}
+      <header className="guna-header sticky top-0 z-30">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab("home")}
+            className="flex items-center gap-2.5 text-left"
+            aria-label="구나 홈"
+          >
+            <img src="/icon.svg" alt="" className="h-8 w-8 rounded-xl shadow-xs" />
+            <span className="leading-none">
+              <span className="block text-[17px] font-black tracking-tight text-[var(--text-primary)]">
+                구나
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-2">
-                  <span className="brand-name">Lotto Quant Lab</span>
-                  <span className="brand-edition">6 / 45</span>
-                </span>
-                <span className="brand-caption">데이터로 읽는 로또 분석</span>
+              <span className="hidden text-[10px] font-medium text-[var(--text-muted)] sm:block">
+                내 손안의 로또 가계부
               </span>
-            </button>
+            </span>
+          </button>
 
-            <output
-              className={clsx(
-                "service-status",
-                healthQuery.isSuccess
-                  ? "is-connected"
-                  : healthQuery.isLoading
-                    ? "is-checking"
-                    : "is-offline",
-              )}
-              aria-live="polite"
-            >
-              <span className="status-indicator" aria-hidden="true" />
-              <span className="status-copy">
-                <span className="status-label">
-                  {healthQuery.isSuccess
-                    ? "데이터 연결됨"
-                    : healthQuery.isLoading
-                      ? "연결 확인 중"
-                      : "연결할 수 없음"}
-                </span>
-                <span className="status-detail">
-                  {healthQuery.isSuccess
-                    ? `최신 ${latestRound ?? 0}회 기준`
-                    : healthQuery.isLoading
-                      ? "분석 데이터를 확인하고 있습니다"
-                      : "API 서버 상태를 확인해 주세요"}
-                </span>
-              </span>
-            </output>
-          </div>
-
-          <nav aria-label="대시보드 섹션" className="dashboard-nav">
+          {/* Desktop 5-tab navigation */}
+          <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const selected = tab.id === activeTab;
@@ -123,35 +115,133 @@ export function App() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-current={selected ? "page" : undefined}
-                  className={clsx("nav-item", selected && "is-active")}
+                  className={clsx(
+                    "inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors",
+                    selected
+                      ? "bg-[var(--brand-soft)] text-[var(--brand)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]",
+                  )}
                 >
-                  <Icon aria-hidden="true" className="h-[17px] w-[17px]" strokeWidth={1.8} />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>
               );
             })}
           </nav>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={resolved === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+            >
+              {resolved === "dark" ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={() => setActiveTab("my")}
+                aria-label="내 프로필"
+                className="flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] py-1 pr-2.5 pl-1 text-xs font-bold text-[var(--text-primary)]"
+              >
+                <BadgeAvatar
+                  nickname={user.nickname}
+                  avatarUrl={user.avatar_url}
+                  frameCode={user.badge.frame_code}
+                  size="sm"
+                />
+                <span className="hidden max-w-[80px] truncate sm:inline">{user.nickname}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                className="guna-btn-primary h-9 px-3 text-xs"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>로그인</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
+      {/* Main Content */}
       <main
         id="main-content"
-        className="mx-auto max-w-[1440px] px-4 pb-14 pt-7 sm:px-7 sm:pt-9"
         tabIndex={-1}
+        className="mx-auto max-w-[1160px] px-4 pt-4 pb-24 sm:px-6 sm:pt-6 md:pb-12"
       >
-        <Suspense fallback={<LoadingBlock label="화면 모듈을 불러오는 중..." />}>
-          {activeTab === "overview" && <OverviewTab />}
-          {activeTab === "recommend" && (
-            <RecommendTab
+        <Suspense fallback={<LoadingBlock label="화면을 불러오는 중..." />}>
+          {activeTab === "home" && (
+            <HomeTab localSummary={localLedger.summary} onNavigate={handleNavigate} />
+          )}
+          {activeTab === "qr" && (
+            <QrLedgerTab
+              key={`qr-${qrInitialMode}-${navSeq}`}
+              initialMode={qrInitialMode}
               latestRound={latestRound}
-              onNavigateToLedger={() => setActiveTab("predictions")}
+              localLedger={localLedger}
             />
           )}
-          {activeTab === "predictions" && <PredictionsTab latestRound={latestRound} />}
-          {activeTab === "backtest" && <BacktestTab />}
-          {activeTab === "retailers" && <RetailersTab />}
+          {activeTab === "recommend" && (
+            <RecommendHubTab
+              key={`rec-${recInitialSub}-${navSeq}`}
+              initialSub={recInitialSub}
+              latestRound={latestRound}
+            />
+          )}
+          {activeTab === "explore" && (
+            <ExploreHubTab
+              key={`exp-${exploreInitialSub}-${navSeq}`}
+              initialSub={exploreInitialSub}
+            />
+          )}
+          {activeTab === "my" && (
+            <MyCommunityTab
+              localSummary={localLedger.summary}
+              onGoToLedger={() => handleNavigate("qr", "ledger")}
+            />
+          )}
         </Suspense>
       </main>
+
+      {/* Mobile Bottom 5-Tab Navigation */}
+      <nav
+        aria-label="하단 내비게이션"
+        className="guna-bottom-nav fixed right-0 bottom-0 left-0 z-30 md:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5 px-1 pt-1.5">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const selected = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                aria-current={selected ? "page" : undefined}
+                className={clsx(
+                  "flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-bold transition-colors",
+                  selected ? "text-[var(--brand)]" : "text-[var(--text-muted)]",
+                )}
+              >
+                <Icon className={clsx("h-5 w-5", selected && "stroke-[2.5]")} aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <AuthModal />
     </div>
   );
 }

@@ -1,65 +1,117 @@
-# lotto
+# 구나 (guna)
 
-한국 로또 6/45 데이터 프로젝트. 목표는 번호 예측이 아니라 **"예측이 왜 안 되는지를 데이터로 검증하고, 그 위에 쓸 만한 도구를 만드는 것"** 입니다.
+> **“찍으면 기록되고, 당첨되면 배지가 되는 내 손안의 로또 가계부”**
+> 한국 로또 6/45 데이터·통계·QR 당첨확인·추천·커뮤니티 서비스 (`by kmgu`)
 
-## 빠른 시작
+*“이번 주 번호는 이거구나.” / “또 5등 됐구나.” / “올해 이만큼 썼구나.”*
+
+- **처음 열거나 다른 PC에서 Antigravity를 켰다면?** → [`AGENTS.md`](./AGENTS.md)가 프로젝트 현재 상태·규칙·테스트 명령을 자동으로 안내합니다.
+- **전체 기획 · 2027-01-01 런칭 일정** → [`docs/roadmap.md`](./docs/roadmap.md)
+- **사업성 · 수익화 · 런칭 전략** → [`docs/business-plan.md`](./docs/business-plan.md)
+- **GCP 배포 & `guna-518216` 연결 가이드** → [`docs/deploy-gcp.md`](./docs/deploy-gcp.md)
+
+---
+
+## 현재 개발 현황 (`feat/v2-overhaul`)
+
+| 단계 | 내용 | 상태 |
+|---|---|---|
+| **v1** | 데이터 수집·검증, PostgreSQL 19 + Alembic(`0003`), 통계/무작위성/백테스트, 안티크라우딩, 명당 분석, FastAPI + React v1 | ✅ 완료 |
+| **Phase 1** | **구나(`guna`)** v2.1 기획 · 무로그인 우선 전략 · 모바일 5탭 IA · 당첨 배지/테두리 명세 | ✅ 완료 |
+| **Phase 2** | GCP 서버리스 스택 (`Cloud Run` + `Cloud SQL` + `Jobs` + `Scheduler` + `Secret Manager` + WIF CD) | ✅ **라이브 배포 완료** (`guna-518216`) |
+| **Phase 3A** | QR 파서·세후 실수령액, 타임머신 시뮬레이터, 럭키 스튜디오(사주/꿈/기분) + 독식 지수 크로스 진단 백엔드 | ✅ 완료 |
+| **Phase 3B** | 회원/이메일(Argon2id)/카카오·구글 OAuth2, JWT/Refresh Rotation, 서버 가계부 동기화, 배지/테두리, 커뮤니티 CRUD 백엔드 (`0004`) | ✅ 완료 |
+| **Phase 4** | 모바일 퍼스트 UI 리부트(라이트 기본 + 다크 전환), 하단 5탭 PWA, 카메라/사진 QR 스캐너, 수동 채점, 로컬→클라우드 가계부, GitHub Pro 자동화 | ✅ 완료 |
+| **Phase 4.5** | `lotto` → **`guna`** 전면 리브랜딩, `guna` DB·공식 데이터 초기화, **Recharts v3** 업그레이드, 사업성 전략서·2027-01-01 런칭 문서 정비 | ✅ 완료 |
+| **Phase 5** | 추천 2-트랙 UI 고도화, 실전 OMR 1:1 마킹 뷰, 타임머신 이미지 공유 카드, GPS 내 주변 명당 레이더 | 🔜 다음 작업 |
+| **Phase 6** | 당첨 인증 피드 고도화, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & **2027-01-01 GCP 라이브 오픈** | ⏳ 예정 |
+
+---
+
+## 기술 스택 (최신 구성)
+
+| 영역 | 구성 |
+|---|---|
+| **Backend** | Python 3.15 (`uv`), FastAPI, SQLAlchemy 2 (async/sync), `psycopg` v3, Alembic, Argon2id, PyJWT, NumPy, SciPy, Pydantic v2 |
+| **Database** | PostgreSQL 19 (로컬 개발) / Cloud SQL PostgreSQL 17 (GCP 운영) |
+| **Frontend (`web/`)** | React 19, Vite 6, Tailwind CSS v4, Pretendard Variable, TanStack Query v5, `openapi-fetch`, **Recharts v3**, Leaflet, `jsQR`, `lucide-react`, PWA |
+| **Quality** | `ruff`, `ty`, `pytest` (브랜치 커버리지 >=95%), Biome, TypeScript strict, Vitest, GitHub Pro (`CodeQL` + `Dependabot`) |
+| **Infra (GCP)** | Cloud Run (`guna-web`, `guna-api`), Cloud Run Jobs, Cloud Scheduler, Secret Manager, Artifact Registry, Cloud Build, GitHub Actions WIF |
+
+---
+
+## 구현된 주요 API (OpenAPI 3.1)
+
+| 그룹 | 엔드포인트 | 설명 |
+|---|---|---|
+| **Health** | `GET /health/live`, `GET /health/ready` | 프로세스·DB 준비 상태 확인 |
+| **Draws** | `GET /api/v1/draws`, `/latest`, `/{round_no}` | 역대 회차·당첨금·매출액 조회 |
+| **Tickets** | `POST /api/v1/tickets/scan-qr`, `/check` | 동행복권 QR 파싱·세후 실수령액·지급기한·수동 채점 |
+| **Analytics** | `GET /api/v1/analytics/overview`, `/backtest` | 무작위성 검정 6종, 워크포워드 백테스트 (스냅샷 캐시) |
+| **Analytics** | `POST /api/v1/analytics/timemachine`, `/snapshots/refresh` | 1회~최신회 타임머신 시뮬레이터 & 독식 지수 진단 |
+| **Recommendations** | `POST /api/v1/recommendations/generate`, `/lucky`, `GET .../lucky/presets` | 매출 보정 Ridge 안티크라우딩 & 사주/꿈/기분 추천 |
+| **Predictions** | `GET/POST /api/v1/predictions` | 사전등록 예측 원장 조회·등록 |
+| **Retailers** | `GET /api/v1/retailers/summary`, `/map`, `/{retailer_id}` | 전국 1·2등 명당 집계·지도 좌표·상세 이력 |
+| **Auth** | `POST /api/v1/auth/register`, `/login`, `/refresh`, `/logout`, `/oauth/{provider}/*` | 이메일(Argon2id)·카카오/구글 OAuth2·JWT/Refresh Rotation |
+| **Users** | `GET/PATCH /api/v1/users/me`, `GET /{user_id}/profile` | 내 프로필·연동 계정·공개 배지 미니 프로필 |
+| **Ledger** | `GET /api/v1/ledger/summary`, `/tickets`, `POST /qr`, `/manual`, `/sync`, `PATCH/DELETE /{id}` | 서버 가계부·자동 채점·ROI/D-day·로컬→클라우드 일괄 동기화 |
+| **Community** | `GET/POST /api/v1/community/posts`, `/{id}`, `POST /like`, `/comments` | 당첨 인증(QR 검증 필수)·번호 공유·자유글·댓글·좋아요 |
+
+---
+
+## 내 화면에서 직접 확인하기
+
+### 방법 1 · 가장 빠르고 확실한 통합 미리보기 (`http://127.0.0.1:18080`)
+Cloud Run 운영 환경과 **똑같은 Docker 이미지**로 DB + API + Web을 한 번에 띄웁니다. (다른 프로젝트의 `8080` 포트와 충돌하지 않도록 기본 포트는 `18080`이며, `GUNA_LOCAL_PORT`로 변경 가능)
 
 ```bash
-uv sync                 # Python 3.15 + 의존성 (.python-version 참고)
-uv run pytest           # 테스트 (커버리지 95% 미만이면 실패)
-uv run ruff check . && uv run ruff format --check . && uv run ty check src tests
+docker compose -f compose.local.yaml up -d --build
+```
+- PC 브라우저: `http://127.0.0.1:18080`
+- 개발자 도구(`F12` → `Ctrl+Shift+M`)에서 **iPhone / Galaxy 모바일 크기**로 보시면 하단 5탭 PWA 화면을 바로 확인할 수 있습니다.
 
-uv run lotto verify                    # 저장된 CSV 검증
-uv run lotto ingest                    # 공식 API -> 실패 시 미러 폴백, 검증 후 저장
-uv run lotto score predictions/1254.json   # 예측 로그 채점 (해당 회차 수집 후)
+### 방법 2 · 개발 서버 핫리로드 (`API :18000` + `Web :5173`)
+```bash
+# 1) DB & 개발 컨테이너 기동
+docker compose up -d
+
+# 2) API 서버 실행 (터미널 1)
+docker compose exec app uv run guna api serve --host 0.0.0.0 --port 18000
+
+# 3) 프론트엔드 개발 서버 실행 (터미널 2)
+docker run --rm -it -p 5173:5173 -v "$PWD":/work -w /work/web node:22-alpine sh -c "corepack enable && corepack prepare pnpm@10 --activate && pnpm dev"
+```
+- PC 브라우저: `http://localhost:5173`
+- 같은 Wi-Fi의 스마트폰: `http://<PC-IP주소>:5173` (단, 카메라 QR 권한은 보안 정책상 HTTPS 또는 `localhost`에서만 활성화되며, 일반 HTTP에서는 **사진에서 QR 불러오기 / 빠른 체험 버튼**으로 확인 가능)
+
+---
+
+## 검증 & 주요 CLI 명령
+
+```bash
+# 백엔드 전체 검증 (Alembic + OpenAPI + ruff + ty + pytest)
+docker compose exec -T app sh -c "uv run alembic upgrade head && uv run alembic check && uv run guna api export-openapi && uv run ruff check . && uv run ruff format --check . && uv run ty check src tests && uv run pytest"
+
+# 프론트엔드 전체 검증 (frozen lockfile + OpenAPI 타입 + Biome + tsc + Vitest + build)
+docker run --rm -v "$PWD":/work -w /work/web node:22-alpine sh -c "corepack enable && corepack prepare pnpm@10 --activate && pnpm install --frozen-lockfile && pnpm gen:api && pnpm check && pnpm typecheck && pnpm test && pnpm build"
 ```
 
-## 데이터
-
-| 경로 | 내용 | Git |
-|---|---|---|
-| `data/raw/baseline_mirror_1-1253.json` | 최초 기준 스냅샷 (1~1253회, 변경 금지) | 커밋 |
-| `data/processed/draws.csv` | 정제된 전체 이력 (회차, 추첨일, 번호 6개, 보너스) | 커밋 |
-| `data/raw/snapshots/` | 수집 때마다 저장되는 원본 응답 + `manifest.jsonl` (sha256) | 무시 |
-
-### 소스
-
-1. **공식**: `https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=all` (브라우저 User-Agent + `Referer` 필요)
-2. **폴백**: 공개 미러 `jinhom6225/lotto-results` (`docs/lotto_v1.json`)
-
-예전 `common.do?method=getLottoNumber&drwNo=N` 주소는 2026년 사이트 개편 후 JSON을 주지 않으므로 지원하지 않습니다.
-공식 API는 영구 제공이 보장되지 않기 때문에 스키마가 바뀌면 `ParseError`로 멈추고 기존 파일은 보존합니다.
-
-## 품질 규칙 (하나라도 어기면 저장하지 않음)
-
-- 회차가 1부터 빠짐·중복 없이 이어질 것
-- 번호 6개는 1~45, 중복 없음, 오름차순, 보너스는 본번호와 겹치지 않을 것
-- 추첨일은 토요일이며 `2002-12-07 + 7일 × (회차-1)` 과 일치할 것
-- 미래 날짜 금지 (한국 시간 기준)
-- **이미 저장된 과거 회차와 새로 받은 데이터가 다르면 거부** (과거 결과는 바뀌지 않으므로 소스 이상 신호)
-
-## 예측 로그 규칙
-
-`predictions/<회차>.json` 은 **추첨 전에 커밋·푸시**합니다. 추첨 후 수정하지 않습니다 (사전 등록).
-추첨 결과 수집 후 `lotto score predictions/<회차>.json` 으로 채점합니다.
-
-## 구조
-
-```
-src/lotto/
-  models.py         # Draw, 상수, 추첨 일정
-  validate.py       # 품질 규칙, 과거 데이터 대조(reconcile)
-  ingest/           # sources(공식·미러) / store(CSV·스냅샷) / pipeline
-  scoring.py        # 1~5등 판정
-  cli.py            # lotto ingest | verify | score
-tests/              # pytest (HTTP 는 MockTransport 로 격리)
-predictions/        # 추첨 전 예측 로그
+```bash
+# 데이터 수집·검증·DB 적재 (docker compose exec app uv run guna ...)
+guna ingest --source official    # 공식 API 수집(실패 시 폴백) 및 CSV 저장
+guna verify                      # draws.csv 무결성 검증
+guna db load && guna db verify   # PostgreSQL 멱등 적재 및 검증
+guna prizes sync                 # 회차별 매출액·1~5등 당첨금 동기화
+guna retailers sync --recent 52  # 최근 52주 1·2등 명당 판매점 동기화
+guna analyze --source db         # 피처 요약 및 무작위성 검정
+guna backtest --source db        # 워크포워드 전략 vs 무작위 순열검정
 ```
 
-## 로드맵
+---
 
-1. ✅ 뼈대 · 수집(`ingest`) · 검증 · 테스트
-2. `features` / `stats`: 합계·홀짝·번호대 피처, 카이제곱·런 검정·자기상관
-3. `backtest`: 전략 vs 무작위 (순열검정)
-4. DB(PostgreSQL) 적재, API(FastAPI), 웹 프론트
-5. GitHub Actions 주간 자동 수집
+## 문서 지도
+
+- [`AGENTS.md`](./AGENTS.md) — Antigravity 자동 온보딩, 현재 상태, 코딩·검증 규칙
+- [`docs/roadmap.md`](./docs/roadmap.md) — 구나 v2.1 마스터 로드맵, IA, 배지 명세, 2027-01-01 D-8 일정
+- [`docs/business-plan.md`](./docs/business-plan.md) — 사업성·수익화 모델·규제 준수·2027 신년 런칭 전략
+- [`docs/deploy-gcp.md`](./docs/deploy-gcp.md) — GCP(`guna-518216`) 설치·배포·운영 가이드
