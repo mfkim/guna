@@ -118,10 +118,16 @@
 - [x] 홈 화면 소셜 하이라이트 카드(주간 예측 배틀 · 단톡방 로또 팟 바로가기) 및 OpenAPI/TypeScript 계약 동기화
 - [x] 검증: 백엔드 `alembic check`/`ruff`/`ty`/`pytest`(172 passed, 97.84%), 프론트엔드 `biome`/`tsc`/`vitest`(18 passed)/`vite build` 통과
 
+### ✅ Phase 6.5 — 커뮤니티 중심 홈 · 인기글 정렬 · 공유 번호 UX 강화
+- [x] `GET /api/v1/community/posts?sort=popular|latest` 인기순 정렬 API (좋아요×2 + 댓글×3 가중치) 및 OpenAPI/TS 계약 동기화
+- [x] 홈 화면 전면 개편 (`HomeTab.tsx`): **실시간 인기글 · 당첨 인증 쇼케이스**(토글·`HOT` 배지·작성자 배지/테두리·글 클릭 시 댓글 자동 오픈), **실시간 주간 예측 배틀(참여자 수·TOP 3) & 단톡방 로또 팟** 카드, 히어로 `커뮤니티` 바로가기
+- [x] 내비게이션 승격 (`App.tsx`, `MyCommunityTab.tsx`): 5번 탭 `커뮤니티`로 변경 및 기본 서브탭 `피드` 전환(`피드`·`예측 배틀`·`로또 팟`·`MY`), 헤더 아바타로 `MY` 1탭 접근, 피드 `인기순`/`최신순` 토글, 공유 번호 원클릭 **`OMR 보기` / `번호 복사`**
+- [x] 검증: 백엔드 `ruff`/`ty`/`pytest`(173 passed, 97.84%), 프론트엔드 `biome`/`tsc`/`vitest`(18 passed)/`vite build` 통과
+
 ### 🔜 런칭 준비 (다음 작업)
-- [ ] `feat/phase6-social` → `main` PR #12 머지
+- [ ] `feat/community-first-home` → `main` PR 머지 & GCP(`guna-518216`) 재배포
 - [ ] 실기기 QA (iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, `?pot=` 링크)
-- [ ] GCP(`guna-518216`) 재배포(`0005` 마이그레이션 반영), 커스텀 도메인·카카오/구글 OAuth 키 연결 & **2027-01-01 공식 오픈**
+- [ ] 커스텀 도메인·카카오/구글 OAuth 키 연결 & **2027-01-01 공식 오픈**
 
 ---
 

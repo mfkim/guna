@@ -334,3 +334,46 @@ def test_group_lotto_pots_lifecycle_and_split_math(client: TestClient, phase6_db
         json={"participant_name": "초과자", "numbers": [1, 2, 3, 4, 5, 6]},
     )
     assert overflow.status_code == 409
+
+
+def test_community_posts_sort_popular_orders_by_engagement(client: TestClient) -> None:
+    tok_a = _register(client, "pop_a@example.com", "인기작성자")
+    tok_b = _register(client, "pop_b@example.com", "최신작성자")
+    hdr_a = {"Authorization": f"Bearer {tok_a}"}
+    hdr_b = {"Authorization": f"Bearer {tok_b}"}
+
+    # Older post gets engagement (1 like + 1 comment = 2 + 3 = 5)
+    p1 = client.post(
+        "/api/v1/community/posts",
+        headers=hdr_a,
+        json={"category": "free", "title": "인기글", "content": "좋아요와 댓글이 있어요"},
+    )
+    assert p1.status_code == 201
+    p1_id = p1.json()["id"]
+
+    # Newer post has 0 engagement
+    p2 = client.post(
+        "/api/v1/community/posts",
+        headers=hdr_b,
+        json={"category": "free", "title": "최신글", "content": "방금 올린 글"},
+    )
+    assert p2.status_code == 201
+    p2_id = p2.json()["id"]
+
+    assert client.post(f"/api/v1/community/posts/{p1_id}/like", headers=hdr_b).status_code == 200
+    assert (
+        client.post(
+            f"/api/v1/community/posts/{p1_id}/comments",
+            headers=hdr_b,
+            json={"content": "대박 기운 받아갑니다!"},
+        ).status_code
+        == 201
+    )
+
+    latest = client.get("/api/v1/community/posts?sort=latest")
+    assert latest.status_code == 200
+    assert [item["id"] for item in latest.json()["items"]] == [p2_id, p1_id]
+
+    popular = client.get("/api/v1/community/posts?sort=popular")
+    assert popular.status_code == 200
+    assert [item["id"] for item in popular.json()["items"]] == [p1_id, p2_id]

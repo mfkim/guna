@@ -84,6 +84,7 @@ async def list_posts(
     *,
     category: Literal["win_cert", "number_share", "free"] | None = None,
     round_no: int | None = None,
+    sort: Literal["latest", "popular"] = "latest",
     limit: int = 20,
     offset: int = 0,
     viewer_id: int | None = None,
@@ -95,15 +96,22 @@ async def list_posts(
     if round_no is not None:
         filters.append(PostRow.round == round_no)
 
+    order_by = (
+        (
+            (PostRow.like_count * 2 + PostRow.comment_count * 3).desc(),
+            PostRow.like_count.desc(),
+            PostRow.created_at.desc(),
+            PostRow.id.desc(),
+        )
+        if sort == "popular"
+        else (PostRow.created_at.desc(), PostRow.id.desc())
+    )
+
     total = int(await session.scalar(select(func.count(PostRow.id)).where(*filters)) or 0)
     rows = list(
         (
             await session.scalars(
-                select(PostRow)
-                .where(*filters)
-                .order_by(PostRow.created_at.desc(), PostRow.id.desc())
-                .limit(limit)
-                .offset(offset)
+                select(PostRow).where(*filters).order_by(*order_by).limit(limit).offset(offset)
             )
         ).all()
     )

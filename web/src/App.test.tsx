@@ -83,6 +83,66 @@ describe("guna mobile-first App shell", () => {
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
+        if (url.includes("/api/v1/community/posts")) {
+          return new Response(
+            JSON.stringify({
+              total: 1,
+              limit: 4,
+              offset: 0,
+              items: [
+                {
+                  id: 101,
+                  category: "win_cert",
+                  title: "이번 주 4등 당첨 인증합니다!",
+                  content: "구나로 QR 찍자마자 확인했어요",
+                  round: 1254,
+                  shared_numbers: null,
+                  ticket_ledger_id: 1,
+                  verified_rank: 4,
+                  verified_net_prize_krw: 50_000,
+                  like_count: 14,
+                  comment_count: 6,
+                  liked_by_me: false,
+                  author: {
+                    user_id: 7,
+                    nickname: "행운왕",
+                    avatar_url: null,
+                    best_rank: 4,
+                    best_rank_wins: 2,
+                    frame_code: "rank_4",
+                    representative_badge: "rank_4",
+                    compact_rank_tag: "4등·2",
+                    compact_total_tag: "총 2회",
+                    current_title_label: "첫 손맛",
+                  },
+                  created_at: "2026-12-27T10:00:00Z",
+                  updated_at: "2026-12-27T10:00:00Z",
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (url.includes("/api/v1/battle/current")) {
+          return new Response(
+            JSON.stringify({
+              latest_drawn_round: 1254,
+              target_round: 1255,
+              latest_scored_round: null,
+              participant_count: 12,
+              my_entry: null,
+              entries: [],
+              last_round_top: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (url.includes("/api/v1/battle/leaderboard")) {
+          return new Response(JSON.stringify({ round_filter: null, total: 0, items: [] }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
         if (url.includes("/api/v1/tickets/scan-qr")) {
           return new Response(
             JSON.stringify({
@@ -141,6 +201,8 @@ describe("guna mobile-first App shell", () => {
 
     expect(screen.getByText("구나")).toBeInTheDocument();
     expect(await screen.findByText("제 1254회")).toBeInTheDocument();
+    expect(await screen.findByText("이번 주 4등 당첨 인증합니다!")).toBeInTheDocument();
+    expect(await screen.findByText("제 1255회 · 12명 도전 중")).toBeInTheDocument();
 
     // Theme toggle switches light <-> dark
     fireEvent.click(screen.getByRole("button", { name: "다크 모드로 전환" }));

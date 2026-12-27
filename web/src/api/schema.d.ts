@@ -2855,6 +2855,7 @@ export interface operations {
             query?: {
                 category?: ("win_cert" | "number_share" | "free") | null;
                 round?: number | null;
+                sort?: "latest" | "popular";
                 limit?: number;
                 offset?: number;
             };
