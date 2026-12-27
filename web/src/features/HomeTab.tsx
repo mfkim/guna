@@ -12,10 +12,12 @@ import {
   ArrowRight,
   Clock,
   CloudUpload,
+  Flame,
   History,
   Navigation,
   QrCode,
   Sparkles,
+  Users2,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -27,7 +29,17 @@ export function HomeTab({
   localSummary: LocalLedgerSummary;
   onNavigate: (
     tab: "qr" | "recommend" | "explore" | "my",
-    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine" | "nearby",
+    sub?:
+      | "scan"
+      | "manual"
+      | "ledger"
+      | "lucky"
+      | "timemachine"
+      | "nearby"
+      | "profile"
+      | "feed"
+      | "battle"
+      | "pot",
   ) => void;
 }) {
   const { user, openAuthModal } = useAuth();
@@ -343,6 +355,49 @@ export function HomeTab({
               반경 내 1등 판매점 찾기
             </p>
           </div>
+        </button>
+      </section>
+
+      {/* Social Highlight Card: Battle & Pots */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onNavigate("my", "battle")}
+          className="guna-card flex items-center justify-between gap-3 p-4 text-left transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+              <Flame className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-extrabold text-[var(--text-primary)]">주간 예측 배틀</p>
+              <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                이번 주 1조합 도전하고 명예의 전당 등극
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate("my", "pot")}
+          className="guna-card flex items-center justify-between gap-3 p-4 text-left transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+              <Users2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                단톡방 로또 팟 만들기
+              </p>
+              <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                친구·팀원과 링크 하나로 번호 모아 균등 분배
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
         </button>
       </section>
 

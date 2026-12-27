@@ -204,6 +204,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/battle/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Battle Current
+         * @description Return active battle round entries, caller pick, and last round's top 10.
+         */
+        get: operations["getCurrentBattle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battle/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Battle Entry
+         * @description Register or update the caller's single prediction for an undrawn round.
+         */
+        post: operations["upsertBattleEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battle/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Leaderboard
+         * @description Return scored prediction battle leaderboard overall or for a single round.
+         */
+        get: operations["getBattleLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/community/posts": {
         parameters: {
             query?: never;
@@ -498,6 +558,86 @@ export interface paths {
          * @description Update claim status or memo on a saved ledger ticket.
          */
         patch: operations["updateLedgerTicket"];
+        trace?: never;
+    };
+    "/api/v1/pots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Create Pot
+         * @description Create a shareable group lotto pot room (login optional).
+         */
+        post: operations["createLottoPot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pots/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Pots
+         * @description List lotto pots hosted by or joined by the authenticated user.
+         */
+        get: operations["listMyLottoPots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pots/{invite_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pot
+         * @description Fetch a group lotto pot room by invite code with live scoring and split math.
+         */
+        get: operations["getLottoPot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pots/{invite_code}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Pot Entry
+         * @description Add a participant game entry to a group lotto pot (login optional).
+         */
+        post: operations["addLottoPotEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/predictions": {
@@ -882,6 +1022,72 @@ export interface components {
             /** Wins To Next Title */
             wins_to_next_title: number;
         };
+        /** BattleEntryResponse */
+        BattleEntryResponse: {
+            author: components["schemas"]["AuthorBadgeSummarySchema"];
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Matches */
+            matches?: number | null;
+            /** Motto */
+            motto?: string | null;
+            /** Numbers */
+            numbers: number[];
+            /** Points */
+            points?: number | null;
+            /** Rank */
+            rank?: number | null;
+            /** Round */
+            round: number;
+            /** Scored At */
+            scored_at?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** BattleEntryUpsertRequest */
+        BattleEntryUpsertRequest: {
+            /** Motto */
+            motto?: string | null;
+            /** Numbers */
+            numbers: number[];
+            /** Round */
+            round?: number | null;
+        };
+        /** BattleLeaderboardResponse */
+        BattleLeaderboardResponse: {
+            /** Items */
+            items: components["schemas"]["BattleLeaderboardRowSchema"][];
+            /** Round Filter */
+            round_filter?: number | null;
+            /** Total */
+            total: number;
+        };
+        /** BattleLeaderboardRowSchema */
+        BattleLeaderboardRowSchema: {
+            author: components["schemas"]["AuthorBadgeSummarySchema"];
+            /** Best Rank */
+            best_rank?: number | null;
+            /** Hit Count */
+            hit_count: number;
+            /** Position */
+            position: number;
+            /** Rounds Participated */
+            rounds_participated: number;
+            /** Total Matches */
+            total_matches: number;
+            /** Total Points */
+            total_points: number;
+        };
         /** CommentCreateRequest */
         CommentCreateRequest: {
             /** Content */
@@ -906,6 +1112,22 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** CurrentBattleResponse */
+        CurrentBattleResponse: {
+            /** Entries */
+            entries: components["schemas"]["BattleEntryResponse"][];
+            /** Last Round Top */
+            last_round_top: components["schemas"]["BattleEntryResponse"][];
+            /** Latest Drawn Round */
+            latest_drawn_round: number;
+            /** Latest Scored Round */
+            latest_scored_round?: number | null;
+            my_entry?: components["schemas"]["BattleEntryResponse"] | null;
+            /** Participant Count */
+            participant_count: number;
+            /** Target Round */
+            target_round: number;
         };
         /** DrawDetail */
         DrawDetail: {
@@ -1523,6 +1745,143 @@ export interface components {
             content?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** PotCreateRequest */
+        PotCreateRequest: {
+            /** Host Nickname */
+            host_nickname?: string | null;
+            /** Initial Numbers */
+            initial_numbers?: number[] | null;
+            /** Note */
+            note?: string | null;
+            /** Round */
+            round?: number | null;
+            /** Title */
+            title: string;
+        };
+        /** PotDetailResponse */
+        PotDetailResponse: {
+            /** Bonus Number */
+            bonus_number?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Drawn On */
+            drawn_on?: string | null;
+            /** Entries */
+            entries: components["schemas"]["PotEntryResponse"][];
+            /** Entry Cost Krw */
+            entry_cost_krw: number;
+            /** Entry Count */
+            entry_count: number;
+            /** Host Nickname */
+            host_nickname: string;
+            /** Invite Code */
+            invite_code: string;
+            /** Max Entries */
+            max_entries: number;
+            /** Note */
+            note?: string | null;
+            /** Participant Count */
+            participant_count: number;
+            /** Per Person Net Prize Krw */
+            per_person_net_prize_krw: number;
+            /** Round */
+            round: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "won" | "lost";
+            /** Title */
+            title: string;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Winning Numbers */
+            winning_numbers?: number[] | null;
+        };
+        /** PotEntryCreateRequest */
+        PotEntryCreateRequest: {
+            /** Numbers */
+            numbers: number[];
+            /** Participant Name */
+            participant_name?: string | null;
+        };
+        /** PotEntryResponse */
+        PotEntryResponse: {
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Id */
+            id: number;
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Numbers */
+            numbers: number[];
+            /** Participant Name */
+            participant_name: string;
+            /** Rank */
+            rank?: number | null;
+            /** Result Label */
+            result_label: string;
+            /** Tax Krw */
+            tax_krw: number;
+            /** User Id */
+            user_id?: number | null;
+        };
+        /** PotListResponse */
+        PotListResponse: {
+            /** Items */
+            items: components["schemas"]["PotSummaryResponse"][];
+            /** Total */
+            total: number;
+        };
+        /** PotSummaryResponse */
+        PotSummaryResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Entry Count */
+            entry_count: number;
+            /** Host Nickname */
+            host_nickname: string;
+            /** Invite Code */
+            invite_code: string;
+            /** Note */
+            note?: string | null;
+            /** Participant Count */
+            participant_count: number;
+            /** Round */
+            round: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "won" | "lost";
+            /** Title */
+            title: string;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
         };
         /** PredictionCreateRequest */
         PredictionCreateRequest: {
@@ -2406,6 +2765,91 @@ export interface operations {
             };
         };
     };
+    getCurrentBattle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentBattleResponse"];
+                };
+            };
+        };
+    };
+    upsertBattleEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BattleEntryUpsertRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleEntryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBattleLeaderboard: {
+        parameters: {
+            query?: {
+                round?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleLeaderboardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listCommunityPosts: {
         parameters: {
             query?: {
@@ -2952,6 +3396,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerTicketSaveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createLottoPot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PotCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PotDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listMyLottoPots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PotListResponse"];
+                };
+            };
+        };
+    };
+    getLottoPot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PotDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addLottoPotEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PotEntryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PotDetailResponse"];
                 };
             };
             /** @description Validation Error */

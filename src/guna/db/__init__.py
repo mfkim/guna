@@ -23,6 +23,8 @@ from guna.db.models import (
     Base,
     CommentRow,
     DrawRow,
+    LottoPotEntryRow,
+    LottoPotRow,
     OAuthAccountRow,
     PostLikeRow,
     PostRow,
@@ -31,6 +33,7 @@ from guna.db.models import (
     RetailerRow,
     TicketLedgerRow,
     UserRow,
+    WeeklyBattleEntryRow,
     WinningRetailerRow,
 )
 
@@ -42,6 +45,8 @@ __all__ = [
     "DatabaseConflictError",
     "DrawRow",
     "LoadReport",
+    "LottoPotEntryRow",
+    "LottoPotRow",
     "OAuthAccountRow",
     "PostLikeRow",
     "PostRow",
@@ -52,6 +57,7 @@ __all__ = [
     "RetailerRow",
     "TicketLedgerRow",
     "UserRow",
+    "WeeklyBattleEntryRow",
     "WinningRetailerRow",
     "build_async_engine",
     "build_engine",
