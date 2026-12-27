@@ -341,6 +341,229 @@
         "title": "BadgeProfileSchema",
         "type": "object"
       },
+      "BattleEntryResponse": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorBadgeSummarySchema"
+          },
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "matches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matches"
+          },
+          "motto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motto"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "scored_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored At"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "numbers",
+          "bonus_matched",
+          "author",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BattleEntryResponse",
+        "type": "object"
+      },
+      "BattleEntryUpsertRequest": {
+        "properties": {
+          "motto": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motto"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          }
+        },
+        "required": [
+          "numbers"
+        ],
+        "title": "BattleEntryUpsertRequest",
+        "type": "object"
+      },
+      "BattleLeaderboardResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BattleLeaderboardRowSchema"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "round_filter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Filter"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "BattleLeaderboardResponse",
+        "type": "object"
+      },
+      "BattleLeaderboardRowSchema": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorBadgeSummarySchema"
+          },
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "hit_count": {
+            "title": "Hit Count",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "rounds_participated": {
+            "title": "Rounds Participated",
+            "type": "integer"
+          },
+          "total_matches": {
+            "title": "Total Matches",
+            "type": "integer"
+          },
+          "total_points": {
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "author",
+          "total_points",
+          "rounds_participated",
+          "hit_count",
+          "total_matches"
+        ],
+        "title": "BattleLeaderboardRowSchema",
+        "type": "object"
+      },
       "CommentCreateRequest": {
         "properties": {
           "content": {
@@ -393,6 +616,66 @@
           "updated_at"
         ],
         "title": "CommentResponse",
+        "type": "object"
+      },
+      "CurrentBattleResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/BattleEntryResponse"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "last_round_top": {
+            "items": {
+              "$ref": "#/components/schemas/BattleEntryResponse"
+            },
+            "title": "Last Round Top",
+            "type": "array"
+          },
+          "latest_drawn_round": {
+            "title": "Latest Drawn Round",
+            "type": "integer"
+          },
+          "latest_scored_round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Scored Round"
+          },
+          "my_entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BattleEntryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participant_count": {
+            "title": "Participant Count",
+            "type": "integer"
+          },
+          "target_round": {
+            "title": "Target Round",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "latest_drawn_round",
+          "target_round",
+          "participant_count",
+          "entries",
+          "last_round_top"
+        ],
+        "title": "CurrentBattleResponse",
         "type": "object"
       },
       "DrawDetail": {
@@ -2367,6 +2650,427 @@
           }
         },
         "title": "PostUpdateRequest",
+        "type": "object"
+      },
+      "PotCreateRequest": {
+        "properties": {
+          "host_nickname": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Nickname"
+          },
+          "initial_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial Numbers"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "PotCreateRequest",
+        "type": "object"
+      },
+      "PotDetailResponse": {
+        "properties": {
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "drawn_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn On"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/PotEntryResponse"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "entry_cost_krw": {
+            "title": "Entry Cost Krw",
+            "type": "integer"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "host_nickname": {
+            "title": "Host Nickname",
+            "type": "string"
+          },
+          "invite_code": {
+            "title": "Invite Code",
+            "type": "string"
+          },
+          "max_entries": {
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "participant_count": {
+            "title": "Participant Count",
+            "type": "integer"
+          },
+          "per_person_net_prize_krw": {
+            "title": "Per Person Net Prize Krw",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "won",
+              "lost"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_cost_krw": {
+            "title": "Total Cost Krw",
+            "type": "integer"
+          },
+          "total_gross_prize_krw": {
+            "title": "Total Gross Prize Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          },
+          "total_tax_krw": {
+            "title": "Total Tax Krw",
+            "type": "integer"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          }
+        },
+        "required": [
+          "invite_code",
+          "title",
+          "round",
+          "host_nickname",
+          "entry_count",
+          "participant_count",
+          "status",
+          "total_cost_krw",
+          "total_net_prize_krw",
+          "created_at",
+          "entry_cost_krw",
+          "max_entries",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "per_person_net_prize_krw",
+          "entries"
+        ],
+        "title": "PotDetailResponse",
+        "type": "object"
+      },
+      "PotEntryCreateRequest": {
+        "properties": {
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "participant_name": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Name"
+          }
+        },
+        "required": [
+          "numbers"
+        ],
+        "title": "PotEntryCreateRequest",
+        "type": "object"
+      },
+      "PotEntryResponse": {
+        "properties": {
+          "bonus_matched": {
+            "title": "Bonus Matched",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gross_prize_krw": {
+            "title": "Gross Prize Krw",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Matched Numbers",
+            "type": "array"
+          },
+          "net_prize_krw": {
+            "title": "Net Prize Krw",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "participant_name": {
+            "title": "Participant Name",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "result_label": {
+            "title": "Result Label",
+            "type": "string"
+          },
+          "tax_krw": {
+            "title": "Tax Krw",
+            "type": "integer"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "participant_name",
+          "numbers",
+          "matched_numbers",
+          "bonus_matched",
+          "result_label",
+          "gross_prize_krw",
+          "tax_krw",
+          "net_prize_krw",
+          "created_at"
+        ],
+        "title": "PotEntryResponse",
+        "type": "object"
+      },
+      "PotListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PotSummaryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "PotListResponse",
+        "type": "object"
+      },
+      "PotSummaryResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "host_nickname": {
+            "title": "Host Nickname",
+            "type": "string"
+          },
+          "invite_code": {
+            "title": "Invite Code",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "participant_count": {
+            "title": "Participant Count",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "won",
+              "lost"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_cost_krw": {
+            "title": "Total Cost Krw",
+            "type": "integer"
+          },
+          "total_net_prize_krw": {
+            "title": "Total Net Prize Krw",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invite_code",
+          "title",
+          "round",
+          "host_nickname",
+          "entry_count",
+          "participant_count",
+          "status",
+          "total_cost_krw",
+          "total_net_prize_krw",
+          "created_at"
+        ],
+        "title": "PotSummaryResponse",
         "type": "object"
       },
       "PredictionCreateRequest": {
@@ -4536,6 +5240,143 @@
         ]
       }
     },
+    "/api/v1/battle/current": {
+      "get": {
+        "description": "Return active battle round entries, caller pick, and last round's top 10.",
+        "operationId": "getCurrentBattle",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentBattleResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Battle Current",
+        "tags": [
+          "battle"
+        ]
+      }
+    },
+    "/api/v1/battle/entries": {
+      "post": {
+        "description": "Register or update the caller's single prediction for an undrawn round.",
+        "operationId": "upsertBattleEntry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BattleEntryUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleEntryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Battle Entry",
+        "tags": [
+          "battle"
+        ]
+      }
+    },
+    "/api/v1/battle/leaderboard": {
+      "get": {
+        "description": "Return scored prediction battle leaderboard overall or for a single round.",
+        "operationId": "getBattleLeaderboard",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "round",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleLeaderboardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Leaderboard",
+        "tags": [
+          "battle"
+        ]
+      }
+    },
     "/api/v1/community/posts": {
       "get": {
         "description": "List community posts with compact author badge tags and frame codes.",
@@ -5493,6 +6334,185 @@
         "summary": "Patch Ticket",
         "tags": [
           "ledger"
+        ]
+      }
+    },
+    "/api/v1/pots": {
+      "post": {
+        "description": "Create a shareable group lotto pot room (login optional).",
+        "operationId": "createLottoPot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PotCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PotDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Create Pot",
+        "tags": [
+          "pots"
+        ]
+      }
+    },
+    "/api/v1/pots/mine": {
+      "get": {
+        "description": "List lotto pots hosted by or joined by the authenticated user.",
+        "operationId": "listMyLottoPots",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PotListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Pots",
+        "tags": [
+          "pots"
+        ]
+      }
+    },
+    "/api/v1/pots/{invite_code}": {
+      "get": {
+        "description": "Fetch a group lotto pot room by invite code with live scoring and split math.",
+        "operationId": "getLottoPot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_code",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Invite Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PotDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pot",
+        "tags": [
+          "pots"
+        ]
+      }
+    },
+    "/api/v1/pots/{invite_code}/entries": {
+      "post": {
+        "description": "Add a participant game entry to a group lotto pot (login optional).",
+        "operationId": "addLottoPotEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_code",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Invite Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PotEntryCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PotDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Pot Entry",
+        "tags": [
+          "pots"
         ]
       }
     },

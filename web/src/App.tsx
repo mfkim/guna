@@ -38,12 +38,21 @@ const TABS: ReadonlyArray<{
   { id: "my", label: "MY·피드", icon: User },
 ];
 
+function readInitialPotCode(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("pot");
+  if (!raw) return null;
+  const cleaned = raw.trim().toUpperCase();
+  return /^[A-Z0-9]{6,16}$/.test(cleaned) ? cleaned : null;
+}
+
 export function App() {
   const { user, openAuthModal } = useAuth();
   const { resolved, toggle } = useTheme();
   const localLedger = useLocalLedger();
+  const [initialPotCode] = useState<string | null>(() => readInitialPotCode());
 
-  const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [activeTab, setActiveTab] = useState<TabId>(() => (initialPotCode ? "my" : "home"));
   const [qrInitialMode, setQrInitialMode] = useState<"scan" | "manual" | "ledger">("scan");
   const [recInitialSub, setRecInitialSub] = useState<"lucky" | "anticrowding" | "predictions">(
     "lucky",
@@ -51,6 +60,9 @@ export function App() {
   const [exploreInitialSub, setExploreInitialSub] = useState<
     "timemachine" | "nearby" | "overview" | "backtest" | "retailers"
   >("timemachine");
+  const [myInitialSub, setMyInitialSub] = useState<"profile" | "feed" | "battle" | "pot">(() =>
+    initialPotCode ? "pot" : "profile",
+  );
   const [navSeq, setNavSeq] = useState(0);
 
   const healthQuery = useQuery({
@@ -64,7 +76,17 @@ export function App() {
 
   function handleNavigate(
     tab: "qr" | "recommend" | "explore" | "my",
-    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine" | "nearby",
+    sub?:
+      | "scan"
+      | "manual"
+      | "ledger"
+      | "lucky"
+      | "timemachine"
+      | "nearby"
+      | "profile"
+      | "feed"
+      | "battle"
+      | "pot",
   ) {
     if (tab === "qr" && (sub === "scan" || sub === "manual" || sub === "ledger")) {
       setQrInitialMode(sub);
@@ -72,6 +94,11 @@ export function App() {
       setRecInitialSub("lucky");
     } else if (tab === "explore" && (sub === "timemachine" || sub === "nearby")) {
       setExploreInitialSub(sub);
+    } else if (
+      tab === "my" &&
+      (sub === "profile" || sub === "feed" || sub === "battle" || sub === "pot")
+    ) {
+      setMyInitialSub(sub);
     }
     setNavSeq((s) => s + 1);
     setActiveTab(tab);
@@ -206,8 +233,13 @@ export function App() {
           )}
           {activeTab === "my" && (
             <MyCommunityTab
+              key={`my-${myInitialSub}-${navSeq}`}
               localSummary={localLedger.summary}
+              latestRound={latestRound}
+              initialSub={myInitialSub}
+              initialPotCode={initialPotCode}
               onGoToLedger={() => handleNavigate("qr", "ledger")}
+              onGoToQrScan={() => handleNavigate("qr", "scan")}
             />
           )}
         </Suspense>

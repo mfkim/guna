@@ -12,7 +12,7 @@
 
 ---
 
-## 현재 개발 현황 (`main` + `feat/phase5-experience`)
+## 현재 개발 현황 (`main` + `feat/phase6-social`)
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
@@ -23,8 +23,9 @@
 | **Phase 3B** | 회원/이메일(Argon2id)/카카오·구글 OAuth2, JWT/Refresh Rotation, 서버 가계부 동기화, 배지/테두리, 커뮤니티 CRUD 백엔드 (`0004`) | ✅ 완료 |
 | **Phase 4** | 모바일 퍼스트 UI 리부트(라이트 기본 + 다크 전환), 하단 5탭 PWA, 카메라/사진 QR 스캐너, 수동 채점, 로컬→클라우드 가계부, GitHub Pro 자동화 | ✅ 완료 |
 | **Phase 4.5** | `lotto` → **`guna`** 전면 리브랜딩, `guna` DB·공식 데이터 초기화, **Recharts v3** 업그레이드, CodeQL 올그린 & PR #10 `main` 머지, 사업성 전략서·2027-01-01 런칭 문서 정비 | ✅ 완료 |
-| **Phase 5** | 럭키 스튜디오(양력/음력·오행 바·독식 게이지), 실전 OMR 1:1 마킹 뷰(Wake Lock), 타임머신 1080×1350 공유 카드(`guna.kr`), GPS 내 주변 1등 명당 레이더(카카오/네이버 길찾기), 신년 배너/`AdSlot`/PWA 설치 배너 | ✅ 완료 |
-| **Phase 6** | 당첨 인증 피드 고도화, 주간 예측 배틀, 단톡방 로또 팟, 실기기 QA & **2027-01-01 GCP 라이브 오픈** | 🔜 다음 작업 |
+| **Phase 5** | 럭키 스튜디오(양력/음력·오행 바·독식 게이지), 실전 OMR 1:1 마킹 뷰(Wake Lock), 타임머신 1080×1350 공유 카드(`guna.kr`), GPS 내 주변 1등 명당 레이더(카카오/네이버 길찾기), 신년 배너/`AdSlot`/PWA 설치 배너 (PR #11 머지) | ✅ 완료 |
+| **Phase 6** | Alembic `0005`, 당첨 인증 피드 고도화(인라인 댓글·3종 작성기), 주간 예측 배틀 & 명예의 전당, 단톡방 로또 팟(`?pot=` 딥링크·세후 균등 분배·OMR 뷰) | ✅ 완료 |
+| **런칭 준비** | 실기기 QA, GCP(`guna-518216`) 재배포, 커스텀 도메인·OAuth 키 연결 & **2027-01-01 공식 오픈** | 🔜 다음 작업 |
 
 ---
 
@@ -56,6 +57,8 @@
 | **Users** | `GET/PATCH /api/v1/users/me`, `GET /{user_id}/profile` | 내 프로필·연동 계정·공개 배지 미니 프로필 |
 | **Ledger** | `GET /api/v1/ledger/summary`, `/tickets`, `POST /qr`, `/manual`, `/sync`, `PATCH/DELETE /{id}` | 서버 가계부·자동 채점·ROI/D-day·로컬→클라우드 일괄 동기화 |
 | **Community** | `GET/POST /api/v1/community/posts`, `/{id}`, `POST /like`, `/comments` | 당첨 인증(QR 검증 필수)·번호 공유·자유글·댓글·좋아요 |
+| **Battle** | `GET /api/v1/battle/current`, `/leaderboard`, `POST /entries` | 주간 예측 배틀(회차당 1조합)·자동 채점·포인트 명예의 전당 |
+| **Pots** | `POST /api/v1/pots`, `GET /mine`, `/{invite_code}`, `POST /{invite_code}/entries` | 단톡방 로또 팟(무로그인 참여)·초대 코드·세후 균등 분배 |
 
 ---
 

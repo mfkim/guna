@@ -110,11 +110,18 @@
 - [x] 브랜치 정리(`feat/v2-overhaul` 삭제, PR #10 `main` 머지 반영) 및 `.github/dependabot.yml` `target-branch: "main"` 복원
 - [x] 검증: `biome`/`tsc`/`vitest`(16 passed)/`vite build`, 백엔드 `ruff`/`ty`/`pytest`(170 passed, 97.87%) 통과
 
-### 🔜 Phase 6 — 커뮤니티 · 주간 예측 배틀 · 2027-01-01 GCP 라이브 오픈 (다음 작업)
-- [ ] 당첨 인증 피드 고도화 (등수별 테두리·배지·댓글/좋아요·미니 프로필 바텀시트)
-- [ ] 주간 사전등록 예측 배틀 & 명예의 전당
-- [ ] 친구/직장 단톡방 로또 팟 링크
-- [ ] 실기기 QA & GCP(`guna-518216`) 최신 배포 · 커스텀 도메인·OAuth 키 연결
+### ✅ Phase 6 — 커뮤니티 고도화 · 주간 예측 배틀 · 단톡방 로또 팟
+- [x] Alembic `0005_battle_and_pots` 마이그레이션 (`weekly_battle_entries`, `lotto_pots`, `lotto_pot_entries`) 및 `alembic check` 통과
+- [x] **주간 예측 배틀** (`/api/v1/battle/current`, `/entries`, `/leaderboard` + `BattlePanel.tsx`): 회차당 1조합 등록/수정, 마감 회차 `409` 차단, 추첨 후 멱등 자동 채점·포인트(1등 1,000P ~ 2개 적중 3P), 이번 주 출사표 & 명예의 전당(TOP 1~3 강조, 미니 프로필 연동)
+- [x] **단톡방 로또 팟** (`/api/v1/pots`, `/mine`, `/{invite_code}`, `/{invite_code}/entries` + `PotPanel.tsx`, `potStorage.ts`): `secrets.choice` 초대 코드(8자리), 무로그인 참여/생성, `score_ticket_games` 기반 세후 총 당첨금 & 1인당 균등 분배액 자동 계산, `?pot=CODE` 딥링크 진입, 최근 방문 팟(`localStorage`), Web Share 공유 & OMR 마킹 뷰 연동
+- [x] **당첨 인증 피드 고도화** (`MyCommunityTab.tsx`): MY·커뮤니티 4탭(`MY 프로필`·`당첨 피드`·`예측 배틀`·`로또 팟`), 인라인 댓글 스레드 조회/작성/삭제, 본인 게시글 삭제, 3종 작성기(`자유` · `번호 공유` 1~3게임 선택기 · `당첨 인증` QR 검증 복권 선택기), 공용 미니 프로필 모달
+- [x] 홈 화면 소셜 하이라이트 카드(주간 예측 배틀 · 단톡방 로또 팟 바로가기) 및 OpenAPI/TypeScript 계약 동기화
+- [x] 검증: 백엔드 `alembic check`/`ruff`/`ty`/`pytest`(172 passed, 97.84%), 프론트엔드 `biome`/`tsc`/`vitest`(18 passed)/`vite build` 통과
+
+### 🔜 런칭 준비 (다음 작업)
+- [ ] `feat/phase6-social` → `main` PR #12 머지
+- [ ] 실기기 QA (iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, `?pot=` 링크)
+- [ ] GCP(`guna-518216`) 재배포(`0005` 마이그레이션 반영), 커스텀 도메인·카카오/구글 OAuth 키 연결 & **2027-01-01 공식 오픈**
 
 ---
 
@@ -122,8 +129,8 @@
 
 | 날짜 | 목표 | 핵심 작업 |
 |---|---|---|
-| **12/27 (오늘)** | **GCP 배포 · PR #10 머지 · Phase 5 구현 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`latest_round: 1256`), CodeQL 올그린 & `main` 머지, Phase 5(럭키 스튜디오·OMR·타임머신 공유 카드·GPS 명당·신년 배너/`AdSlot`/PWA 배너) 완료 |
-| **12/28~29** | **Phase 6 MVP** | 당첨 인증 피드 댓글/작성/미니 프로필 고도화, 주간 예측 배틀, 단톡방 로또 팟 |
+| **12/27 (오늘)** | **GCP 배포 · PR #10/#11 머지 · Phase 5/6 구현 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`latest_round: 1256`), CodeQL 올그린 & PR #10/#11 `main` 머지, Phase 5(럭키 스튜디오·OMR·공유 카드·GPS 명당) 및 Phase 6(당첨 피드 고도화·주간 예측 배틀·단톡방 로또 팟) 완료 |
+| **12/28~29** | **PR #12 머지 & GCP 재배포** | `feat/phase6-social` → `main` PR 머지, GCP(`guna-518216`) 최신 이미지 재배포(`0005_battle_and_pots` 자동 반영) |
 | **12/30** | **실기기 QA** | iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, OAuth 키 연결 점검 |
 | **12/31** | **프리즈 & 도메인** | 최종 `main` 머지, 커스텀 도메인/HTTPS 및 Dependabot 대상 브랜치(`main`) 전환 |
 | **2027-01-01 (목)** | 🚀 **공식 오픈** | *"2027 첫 로또, 사주·띠로 뽑고 올해 가계부 시작하자!"* → **1/2(토) 1257회 첫 추첨 피크** |
@@ -132,6 +139,6 @@
 
 ## 6. 브랜치 & 머지 전략
 
-- **1차 머지 완료**: PR #10(`feat/v2-overhaul` → `main`) 머지 및 원격/로컬 브랜치 정리 완료, `.github/dependabot.yml`의 `target-branch`를 `main`으로 복원했습니다.
-- **후속 개발**: Phase 5 (`feat/phase5-experience`) · Phase 6 기능은 짧은 기능 브랜치 PR로 `main`에 깔끔하게 반영합니다.
+- **1·2차 머지 완료**: PR #10(`feat/v2-overhaul` → `main`), PR #11(`feat/phase5-experience` → `main`) 머지 및 브랜치 정리 완료, `.github/dependabot.yml`의 `target-branch`는 `main`입니다.
+- **현재 진행 브랜치**: Phase 6(`feat/phase6-social`) 작업 완료, PR #12 머지 및 GCP 재배포 예정입니다.
 - **동기화 원칙**: 다른 PC에서 이어서 작업하기 전에 항상 `origin`에 푸시해 두세요.

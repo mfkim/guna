@@ -609,3 +609,114 @@ class PostLikeRow(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+class WeeklyBattleEntryRow(Base):
+    """User's single weekly prediction entry for a draw round."""
+
+    __tablename__ = "weekly_battle_entries"
+    __table_args__ = (
+        CheckConstraint("round >= 1", name="round_positive"),
+        CheckConstraint(
+            "matches IS NULL OR (matches >= 0 AND matches <= 6)",
+            name="matches_range",
+        ),
+        CheckConstraint(
+            "rank IS NULL OR (rank >= 1 AND rank <= 5)",
+            name="rank_range",
+        ),
+        CheckConstraint("points IS NULL OR points >= 0", name="points_non_negative"),
+        UniqueConstraint("round", "user_id", name="uq_weekly_battle_round_user"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    round: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    numbers: Mapped[list[int]] = mapped_column(JSONB, nullable=False)
+    motto: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    matches: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    bonus_matched: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
+    rank: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    points: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    scored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class LottoPotRow(Base):
+    """Shareable group lotto pot room identified by a short invite code."""
+
+    __tablename__ = "lotto_pots"
+    __table_args__ = (
+        CheckConstraint("round >= 1", name="round_positive"),
+        CheckConstraint("entry_cost_krw >= 0", name="entry_cost_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    invite_code: Mapped[str] = mapped_column(String(16), nullable=False, unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    round: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    host_nickname: Mapped[str] = mapped_column(String(40), nullable=False)
+    host_user_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    entry_cost_krw: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=1000,
+        server_default=text("1000"),
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class LottoPotEntryRow(Base):
+    """Single participant game entry submitted to a group lotto pot."""
+
+    __tablename__ = "lotto_pot_entries"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    pot_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("lotto_pots.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    participant_name: Mapped[str] = mapped_column(String(40), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    numbers: Mapped[list[int]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )

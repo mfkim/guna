@@ -11,10 +11,12 @@ from guna.api.errors import register_exception_handlers
 from guna.api.routers import (
     analytics,
     auth,
+    battle,
     community,
     draws,
     health,
     ledger,
+    pots,
     recommendations,
     retailers,
     tickets,
@@ -62,4 +64,6 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
     app.include_router(users.router)
     app.include_router(ledger.router)
     app.include_router(community.router)
+    app.include_router(battle.router)
+    app.include_router(pots.router)
     return app
