@@ -49,7 +49,7 @@ export function App() {
     "lucky",
   );
   const [exploreInitialSub, setExploreInitialSub] = useState<
-    "timemachine" | "overview" | "backtest" | "retailers"
+    "timemachine" | "nearby" | "overview" | "backtest" | "retailers"
   >("timemachine");
   const [navSeq, setNavSeq] = useState(0);
 
@@ -64,14 +64,14 @@ export function App() {
 
   function handleNavigate(
     tab: "qr" | "recommend" | "explore" | "my",
-    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine",
+    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine" | "nearby",
   ) {
     if (tab === "qr" && (sub === "scan" || sub === "manual" || sub === "ledger")) {
       setQrInitialMode(sub);
     } else if (tab === "recommend" && sub === "lucky") {
       setRecInitialSub("lucky");
-    } else if (tab === "explore" && sub === "timemachine") {
-      setExploreInitialSub("timemachine");
+    } else if (tab === "explore" && (sub === "timemachine" || sub === "nearby")) {
+      setExploreInitialSub(sub);
     }
     setNavSeq((s) => s + 1);
     setActiveTab(tab);

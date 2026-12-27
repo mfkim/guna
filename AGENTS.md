@@ -17,13 +17,14 @@
 ## 2. 현재 진행 상태 (Living Status)
 
 - **원격 저장소**: `https://github.com/mfkim/guna.git` (Python 패키지명: `src/guna`, CLI: `guna`, 환경변수: `GUNA_API_*`, DB: `guna`)
-- **작업 브랜치**: `feat/v2-overhaul` (`main`은 v1 기준 `107e0af`)
+- **작업 브랜치**: `feat/phase5-experience` (`main`에 PR #10까지 머지 완료, Dependabot `target-branch: "main"` 복원)
 - **목표 오픈일**: **2027-01-01** (신년 런칭 → 1/2 토요일 첫 추첨 피크 연동)
 - **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — **첫 라이브 배포 완료!**)
   - Web: `https://guna-web-khwzyfaalq-du.a.run.app`
   - API: `https://guna-api-khwzyfaalq-du.a.run.app`
   - Cloud SQL: `guna-518216:asia-northeast3:guna-pg` (`POSTGRES_17`)
   - Cloud Scheduler: `guna-weekly-sync-trigger` (매주 토요일 `21:05, 21:30, 21:55` KST 자동 수집)
+  - `/health/ready`: `latest_round: 1256` 확인
 - **사업성/수익화 문서**: `docs/business-plan.md`
 - **단계별 현황**:
   - ✅ **v1**: 데이터 파이프라인(`ingest`/`validate`), 통계/무작위성 검정(`stats`), 백테스트(`backtest`), 안티크라우딩 추천(`recommend`), 명당 분석(`retailers`), PostgreSQL 19 + Alembic (`0003`), FastAPI v1, React v1
@@ -32,9 +33,9 @@
   - ✅ **Phase 3A**: 무로그인 백엔드 코어 엔진 (동행복권 QR 파서·세후 실수령액·지급기한, 타임머신 시뮬레이터, 럭키 스튜디오 사주/꿈/기분 + 독식 지수 크로스 진단) — `pytest` 160 passed, 99.81% branch coverage
   - ✅ **Phase 3B**: 회원·소셜 로그인·서버 가계부·배지·커뮤니티 백엔드 (Alembic `0004`, Argon2id + 카카오/구글 OAuth2 + JWT/HttpOnly Refresh Token Rotation, 로컬→서버 가계부 동기화, 자동 채점·ROI·KST D-day, QR 인증 배지/테두리/칭호, 커뮤니티 CRUD/댓글/좋아요) — `pytest` 170 passed, 97.87% branch coverage
   - ✅ **Phase 4**: 구나 모바일 퍼스트 UI 리부트 & QR 가계부 MVP (라이트 기본 + 다크/시스템 테마 전환, 하단 5탭 PWA 셸, 카메라 `BarcodeDetector`+`jsQR` / 사진 업로드 / 샘플 체험 QR 스캐너, 수동 1~45 번호판 채점, 무로그인 로컬 가계부 + 원클릭 클라우드 동기화, 배지/테두리 프로필 & 커뮤니티 피드, GitHub Pro 자동화 `.github/dependabot.yml`·`codeql.yml`·`CODEOWNERS`·PR 템플릿·`.gitattributes`) — `biome`/`tsc`/`vitest` 8 passed/`vite build` 통과
-  - ✅ **Phase 4.5**: `lotto` → `guna` 전면 리브랜딩(`src/guna`, `guna` CLI, `GUNA_API_*`, `urn:guna:error:*`, `guna` DB), 불필요 캐시(`.pnpm-store`, `.coverage`) 정리, Recharts v3 업그레이드, `guna` DB·공식 1255회 데이터 초기화, 브랜드 아이콘 리뉴얼 & Pretendard Variable 전면 통일, GCP 배포 스크립트 JWT 시크릿/보안 쿠키 자동화, `compose.local.yaml` 포트 분리(`18080`), Dependabot 대상 브랜치 `feat/v2-overhaul` 지정, 사업성 전략서(`docs/business-plan.md`) 및 2027-01-01 런칭 일정 수립
-  - 🔜 **Phase 5 (다음 작업)**: 추천 2-트랙 고도화(럭키 스튜디오·독식 지수 UI 다듬기), 실전 OMR 1:1 마킹 뷰, 타임머신 이미지 공유 카드(`guna.kr` 워터마크), GPS 내 주변 1등 명당 레이더, 비침해 광고 슬롯/신년 배너 훅
-  - ⏳ **Phase 6**: 당첨 인증 피드 고도화, 주간 예측 배틀, 단톡방 로또 팟, `main` 머지 & 2027-01-01 GCP 라이브 오픈
+  - ✅ **Phase 4.5**: `lotto` → `guna` 전면 리브랜딩(`src/guna`, `guna` CLI, `GUNA_API_*`, `urn:guna:error:*`, `guna` DB), 불필요 캐시(`.pnpm-store`, `.coverage`) 정리, Recharts v3 업그레이드, `guna` DB·공식 1255회 데이터 초기화, 브랜드 아이콘 리뉴얼 & Pretendard Variable 전면 통일, GCP 배포 스크립트 JWT 시크릿/보안 쿠키 자동화, `compose.local.yaml` 포트 분리(`18080`), CodeQL 올그린 & PR #10 `main` 머지 완료, 사업성 전략서(`docs/business-plan.md`) 및 2027-01-01 런칭 일정 수립
+  - ✅ **Phase 5**: 럭키 스튜디오(양력/음력 토글·오행 분포 바·행운 끝수·독식 지수 게이지 바·전체 번호 복사), 실전 OMR 1:1 마킹 뷰(`OmrSlipView` + Screen Wake Lock + 1게임 확대 스테퍼), 타임머신 1080×1350 이미지 공유 카드(`guna.kr` 워터마크 + Web Share API/PNG 저장), GPS 내 주변 1등 명당 레이더(`NearbyRetailersPanel` + 거점 6곳 프리셋 + 반경 필터 + 라이트/다크 지도 타일 + 카카오/네이버 길찾기), 2027 신년 배너 · 비침해 `AdSlot` · `PwaInstallBanner`, Dependabot `target-branch: "main"` 복원 — 프론트엔드 `biome`/`tsc`/`vitest` 16 passed/`vite build` 통과, 백엔드 `ruff`/`ty`/`pytest` 170 passed (97.87%)
+  - 🔜 **Phase 6 (다음 작업)**: 당첨 인증 피드 고도화, 주간 예측 배틀, 단톡방 로또 팟, 실기기 QA, `main` 머지 & 2027-01-01 GCP 라이브 오픈
 
 ## 3. 저장소 구조
 
@@ -83,5 +84,5 @@ docker run --rm -v "$PWD":/work -w /work/web node:22-alpine sh -c "corepack enab
 - API 스키마/라우터 변경 시 **반드시** `openapi.json`과 `web/src/api/schema.d.ts`를 함께 갱신합니다(`tests/test_api.py::test_committed_openapi_matches_app` 및 CI에서 검증).
 - DB 스키마 변경 시 Alembic 마이그레이션 추가 후 `alembic upgrade head` 및 `alembic check`를 통과시킵니다.
 - `.env`, `.env.prod`, `.env.gcp`, `.env.gcp.local`, `backups/` 등 시크릿/백업 파일은 절대 커밋하지 않습니다.
-- 각 Phase 완료 시 `feat/v2-overhaul`에 원자적 커밋을 남기고, **`AGENTS.md`의 "현재 진행 상태"와 `docs/roadmap.md`를 함께 업데이트**하세요.
-- `main` 브랜치 머지는 Phase 4 모바일 MVP 종단간 동작 검증 완료 시점에 PR로 진행합니다.
+- 각 Phase 완료 시 짧은 기능 브랜치에 원자적 커밋을 남기고, **`AGENTS.md`의 "현재 진행 상태"와 `docs/roadmap.md`를 함께 업데이트**하세요.
+- `main` 브랜치 머지는 CI 및 CodeQL 올그린 확인 후 PR로 진행합니다.

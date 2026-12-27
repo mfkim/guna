@@ -101,18 +101,20 @@
 - [x] Dependabot `target-branch: feat/v2-overhaul` 지정(구 `main` 대상 노이즈 PR 방지)
 - [x] 사업성·수익화·규제 준수 전략서 [`docs/business-plan.md`](./business-plan.md) 작성 및 `README.md`/`AGENTS.md`/`docs/deploy-gcp.md` 최신화
 
-### 🔜 Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당 (다음 작업)
-- [ ] 안티크라우딩 독식 지수 + 통계 필터 UI & 럭키 스튜디오(사주/꿈/기분) UI 고도화
-- [ ] 실전 OMR 1:1 마킹 뷰 (실제 용지 1:1 배치)
-- [ ] 타임머신 결과 이미지 공유 카드 (`guna.kr` 워터마크 + 카카오톡/인스타 스토리 공유 최적화)
-- [ ] GPS 내 주변 1등 명당 레이더 + 지도 앱 길찾기 연동
-- [ ] 수익화/전환 훅: 비침해 광고 슬롯 예약 컴포넌트(`AdSlot`), PWA 홈 화면 추가 배너, 2027 신년 운세 진입 카드
+### ✅ Phase 5 — 추천 2-트랙 고도화 · OMR · 타임머신 공유 카드 · GPS 명당
+- [x] 럭키 스튜디오 UI 고도화: 양력/음력 토글, 오행(목·화·토·금·수) 분포 바 & 강한/보완 기운 배지, 행운 끝수 칩, 독식 지수 게이지 바 & 합계/홀짝/고번호 메타 칩, 전체 번호 복사
+- [x] 실전 OMR 1:1 마킹 뷰 (`OmrSlipView.tsx`): 실제 용지 7×7 배치(A~E), 전체 보기 / 1게임 확대 스테퍼 모드, Screen Wake Lock 화면 유지 토글, 번호 복사 (럭키 스튜디오 & 안티크라우딩 랩 연동)
+- [x] 타임머신 결과 이미지 공유 카드 (`TimeMachineShareCard.tsx`, `shareCard.ts`): 1080×1350 Canvas 2D 카드(`guna.kr · 내 손안의 로또 가계부` 워터마크), Web Share API Level 2 공유, PNG 저장 및 텍스트 복사 폴백
+- [x] GPS 내 주변 1등 명당 레이더 (`NearbyRetailersPanel.tsx`, `geo.ts`): 현재 GPS + 주요 거점 6곳 프리셋, 반경(`1km`/`3km`/`5km`/`10km`/`전체`) 및 1등 배출점 필터, 라이트/다크 자동 전환 Leaflet 지도, 카카오맵/네이버지도 길찾기 연동
+- [x] 수익화/전환 훅: 비침해 `AdSlot` 컴포넌트(홈 하단·QR 결과·타임머신 결과), `PwaInstallBanner`(Android `beforeinstallprompt` + iOS Safari 안내), 2027 신년 운세 진입 카드
+- [x] 브랜치 정리(`feat/v2-overhaul` 삭제, PR #10 `main` 머지 반영) 및 `.github/dependabot.yml` `target-branch: "main"` 복원
+- [x] 검증: `biome`/`tsc`/`vitest`(16 passed)/`vite build`, 백엔드 `ruff`/`ty`/`pytest`(170 passed, 97.87%) 통과
 
-### ⏳ Phase 6 — 커뮤니티 · 주간 예측 배틀 · 2027-01-01 GCP 라이브 오픈
+### 🔜 Phase 6 — 커뮤니티 · 주간 예측 배틀 · 2027-01-01 GCP 라이브 오픈 (다음 작업)
 - [ ] 당첨 인증 피드 고도화 (등수별 테두리·배지·댓글/좋아요·미니 프로필 바텀시트)
 - [ ] 주간 사전등록 예측 배틀 & 명예의 전당
 - [ ] 친구/직장 단톡방 로또 팟 링크
-- [ ] `feat/v2-overhaul` → `main` PR 머지 & GCP(`guna-518216`) 라이브 오픈 + 커스텀 도메인·OAuth 키 연결
+- [ ] 실기기 QA & GCP(`guna-518216`) 최신 배포 · 커스텀 도메인·OAuth 키 연결
 
 ---
 
@@ -120,9 +122,8 @@
 
 | 날짜 | 목표 | 핵심 작업 |
 |---|---|---|
-| **12/27 (오늘)** | **GCP 첫 라이브 배포 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`https://guna-web-khwzyfaalq-du.a.run.app`), 최신 회차·당첨금·명당 초기 동기화, `feat/v2-overhaul` → `main` 1차 MVP PR 머지 권장 |
-| **12/28** | **Phase 5 구현** | 럭키 스튜디오/독식 지수 UI 고도화, 실전 OMR 1:1 마킹 뷰, 타임머신 공유 카드(`guna.kr` 워터마크), GPS 명당 레이더 |
-| **12/29** | **Phase 6 MVP** | 당첨 인증 피드 댓글/작성 플로우 완성, 신년 배너, `AdSlot` 예약 컴포넌트, PWA 설치 배너 |
+| **12/27 (오늘)** | **GCP 배포 · PR #10 머지 · Phase 5 구현 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`latest_round: 1256`), CodeQL 올그린 & `main` 머지, Phase 5(럭키 스튜디오·OMR·타임머신 공유 카드·GPS 명당·신년 배너/`AdSlot`/PWA 배너) 완료 |
+| **12/28~29** | **Phase 6 MVP** | 당첨 인증 피드 댓글/작성/미니 프로필 고도화, 주간 예측 배틀, 단톡방 로또 팟 |
 | **12/30** | **실기기 QA** | iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, OAuth 키 연결 점검 |
 | **12/31** | **프리즈 & 도메인** | 최종 `main` 머지, 커스텀 도메인/HTTPS 및 Dependabot 대상 브랜치(`main`) 전환 |
 | **2027-01-01 (목)** | 🚀 **공식 오픈** | *"2027 첫 로또, 사주·띠로 뽑고 올해 가계부 시작하자!"* → **1/2(토) 1257회 첫 추첨 피크** |
@@ -131,6 +132,6 @@
 
 ## 6. 브랜치 & 머지 전략
 
-- **1차 머지 권장 (현재 시점)**: GCP 라이브 배포 및 헬스체크(`/health/ready`)가 통과했으므로 지금 `feat/v2-overhaul` → `main` PR 머지하여 안정적인 라이브 기준선을 확보합니다. (머지 후 `.github/dependabot.yml`의 `target-branch`를 `main`으로 전환 권장)
-- **후속 개발**: Phase 5 · Phase 6 기능은 짧은 기능 브랜치 PR로 `main`에 깔끔하게 반영합니다.
+- **1차 머지 완료**: PR #10(`feat/v2-overhaul` → `main`) 머지 및 원격/로컬 브랜치 정리 완료, `.github/dependabot.yml`의 `target-branch`를 `main`으로 복원했습니다.
+- **후속 개발**: Phase 5 (`feat/phase5-experience`) · Phase 6 기능은 짧은 기능 브랜치 PR로 `main`에 깔끔하게 반영합니다.
 - **동기화 원칙**: 다른 PC에서 이어서 작업하기 전에 항상 `origin`에 푸시해 두세요.

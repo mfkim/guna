@@ -1,9 +1,10 @@
 import { api, unwrap } from "@/api/client";
 import { LottoBall } from "@/components/LottoBall";
+import { OmrSlipView } from "@/components/OmrSlipView";
 import { Badge, ErrorBanner, LoadingBlock, SectionCard } from "@/components/UiPrimitives";
 import { FEATURE_WEIGHT_LABELS, formatNumber } from "@/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, Check, Dices, Info, ShieldAlert, Sparkles } from "lucide-react";
+import { BookmarkPlus, Check, Dices, Info, LayoutGrid, ShieldAlert, Sparkles } from "lucide-react";
 import { useState } from "react";
 import {
   Bar,
@@ -36,6 +37,7 @@ export function RecommendTab({
   const [targetRound, setTargetRound] = useState(defaultTargetRound);
   const [label, setLabel] = useState(`anti-crowding-r${defaultTargetRound}-s42`);
   const [registeredId, setRegisteredId] = useState<number | null>(null);
+  const [omrOpen, setOmrOpen] = useState(false);
 
   const recQuery = useQuery({
     queryKey: ["recommendations", submitted],
@@ -200,6 +202,16 @@ export function RecommendTab({
           <SectionCard
             title={`추천 ${data.games.length}게임 (예상 크라우딩 배수 낮은 순)`}
             subtitle={`전략 ${data.strategy} · 학습 ${formatNumber(data.trained_rounds)}회차 · R² = ${data.model_r2 !== null ? data.model_r2.toFixed(4) : "n/a"} · pool ${formatNumber(data.pool_size)} · seed ${data.seed}`}
+            action={
+              <button
+                type="button"
+                onClick={() => setOmrOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                실전 OMR 마킹 뷰
+              </button>
+            }
           >
             <div className="space-y-3">
               {data.games.map((game, idx) => {
@@ -377,6 +389,14 @@ export function RecommendTab({
               </ResponsiveContainer>
             </div>
           </SectionCard>
+
+          <OmrSlipView
+            open={omrOpen}
+            onClose={() => setOmrOpen(false)}
+            games={data.games.slice(0, 5).map((g) => g.numbers)}
+            title={`제 ${targetRound}회 안티크라우딩 OMR 마킹 뷰`}
+            subtitle="상위 5게임을 종이 용지 A~E 위치 그대로 마킹할 수 있습니다."
+          />
         </>
       )}
     </div>
