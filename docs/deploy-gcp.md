@@ -93,16 +93,16 @@ API 활성화, Artifact Registry, Cloud SQL 인스턴스/DB, Secret Manager DB �
 `guna-migrate`는 `draws.csv` 기본 회차를 적재합니다. 전체 회차의 당첨금/매출액과 전국 1·2등 명당 판매점 이력까지 채우려면 최초 1회 아래 명령을 실행하세요.
 
 ```bash
-# 1) 당첨금/매출액 동기화 (`guna-migrate`는 command=sh로 설정되어 있어 args override로 즉시 실행 가능)
+# 1) 당첨금/매출액 동기화 (`guna-migrate`는 entrypoint.sh를 거쳐 /data 시드를 보장한 뒤 인자를 실행)
 gcloud run jobs execute guna-migrate \
   --region=asia-northeast3 \
-  --args="-c,guna prizes sync" \
+  --args="guna,prizes,sync" \
   --wait
 
-# 2) 전국 명당 판매점 동기화 (전체 회차는 수 분 소요될 수 있음)
+# 2) 전국 명당 판매점 동기화 (최근 52주 권장; 전체 회차는 수 분 소요 가능)
 gcloud run jobs execute guna-migrate \
   --region=asia-northeast3 \
-  --args="-c,guna retailers sync" \
+  --args="guna,retailers,sync,--recent,52" \
   --wait
 
 # 3) 스냅샷 캐시 갱신 (WEB_URL은 배포 완료 시 출력된 주소)

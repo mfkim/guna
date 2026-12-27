@@ -55,17 +55,21 @@ CONNECTION_NAME="$(gcloud sql instances describe "$CLOUDSQL_INSTANCE" --format="
 
 echo "[deploy] tag=${TAG} project=${GCP_PROJECT_ID} region=${GCP_REGION}"
 
-echo "[deploy] 1/6 building & pushing API image via Cloud Build..."
-gcloud builds submit "$REPO_ROOT" \
-  --region="$GCP_REGION" \
-  --config="${REPO_ROOT}/deploy/gcp/cloudbuild-api.yaml" \
-  --substitutions="_IMAGE=${API_IMAGE}"
+if [ "${SKIP_BUILD:-0}" = "1" ]; then
+  echo "[deploy] 1-2/6 skipping Cloud Build (SKIP_BUILD=1, reusing tag=${TAG})..."
+else
+  echo "[deploy] 1/6 building & pushing API image via Cloud Build..."
+  gcloud builds submit "$REPO_ROOT" \
+    --region="$GCP_REGION" \
+    --config="${REPO_ROOT}/deploy/gcp/cloudbuild-api.yaml" \
+    --substitutions="_IMAGE=${API_IMAGE}"
 
-echo "[deploy] 2/6 building & pushing Web image via Cloud Build..."
-gcloud builds submit "$REPO_ROOT" \
-  --region="$GCP_REGION" \
-  --config="${REPO_ROOT}/deploy/gcp/cloudbuild-web.yaml" \
-  --substitutions="_IMAGE=${WEB_IMAGE}"
+  echo "[deploy] 2/6 building & pushing Web image via Cloud Build..."
+  gcloud builds submit "$REPO_ROOT" \
+    --region="$GCP_REGION" \
+    --config="${REPO_ROOT}/deploy/gcp/cloudbuild-web.yaml" \
+    --substitutions="_IMAGE=${WEB_IMAGE}"
+fi
 
 echo "[deploy] 3/6 deploying & running migration job (${MIGRATE_JOB})..."
 gcloud run jobs deploy "$MIGRATE_JOB" \
@@ -78,8 +82,8 @@ gcloud run jobs deploy "$MIGRATE_JOB" \
   --cpu=1 \
   --task-timeout=300s \
   --max-retries=0 \
-  --command=sh \
-  --args="^~^-c~alembic upgrade head && guna db load --data-dir /data && guna db verify"
+  --command=/app/entrypoint.sh \
+  --args="^~^sh~-c~alembic upgrade head && guna db load --data-dir /data && guna db verify"
 
 gcloud run jobs execute "$MIGRATE_JOB" --region="$GCP_REGION" --wait
 
@@ -141,7 +145,8 @@ gcloud run jobs deploy "$SYNC_JOB" \
   --cpu=1 \
   --task-timeout=600s \
   --max-retries=1 \
-  --command="/app/scripts/weekly-sync.sh"
+  --command=/app/entrypoint.sh \
+  --args="/app/scripts/weekly-sync.sh"
 
 gcloud run jobs add-iam-policy-binding "$SYNC_JOB" \
   --region="$GCP_REGION" \
