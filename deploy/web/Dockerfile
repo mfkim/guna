@@ -11,7 +11,7 @@ COPY web/ ./
 RUN pnpm build
 
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 COPY deploy/web/nginx.conf.template /etc/nginx/templates/default.conf.template
 
