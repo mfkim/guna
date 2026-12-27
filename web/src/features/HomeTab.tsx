@@ -1,12 +1,23 @@
 import { api, unwrap } from "@/api/client";
+import { AdSlot } from "@/components/AdSlot";
 import { LottoBall } from "@/components/LottoBall";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { Badge } from "@/components/UiPrimitives";
 import { useAuth } from "@/lib/auth";
 import { formatCompactKrw, formatKrw, formatNumber } from "@/lib/format";
 import type { LocalLedgerSummary } from "@/lib/localLedger";
 import { estimateAfterTaxPrize, formatCountdownParts } from "@/lib/schedule";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, CloudUpload, History, QrCode, Sparkles, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Clock,
+  CloudUpload,
+  History,
+  Navigation,
+  QrCode,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function HomeTab({
@@ -16,7 +27,7 @@ export function HomeTab({
   localSummary: LocalLedgerSummary;
   onNavigate: (
     tab: "qr" | "recommend" | "explore" | "my",
-    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine",
+    sub?: "scan" | "manual" | "ledger" | "lucky" | "timemachine" | "nearby",
   ) => void;
 }) {
   const { user, openAuthModal } = useAuth();
@@ -99,6 +110,33 @@ export function HomeTab({
           </button>
         </div>
       </section>
+
+      {/* 2027 New Year Banner */}
+      <section className="guna-card overflow-hidden border-[var(--brand-border)] bg-gradient-to-r from-[#1d4ed8]/10 via-violet-500/10 to-sky-500/10 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand)] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+              2027 신년 스페셜
+            </span>
+            <h2 className="mt-1.5 text-[15px] font-extrabold tracking-tight text-[var(--text-primary)]">
+              새해 첫 추첨, 사주 · 오행 행운 번호로 시작해 볼까요?
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              양력/음력 오행 분석 + 독식 지수 진단 + 실전 OMR 1:1 마킹 뷰까지 한 번에.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("recommend", "lucky")}
+            className="guna-btn-primary h-9 shrink-0 px-4 text-xs"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            신년 번호 뽑기
+          </button>
+        </div>
+      </section>
+
+      <PwaInstallBanner />
 
       {/* Latest draw card */}
       <section className="guna-card p-4 sm:p-5">
@@ -242,7 +280,7 @@ export function HomeTab({
       </section>
 
       {/* Quick Discovery Grid */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => onNavigate("qr", "manual")}
@@ -290,7 +328,25 @@ export function HomeTab({
             </p>
           </div>
         </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate("explore", "nearby")}
+          className="guna-card flex items-center gap-3 p-4 text-left transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+        >
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-300">
+            <Navigation className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[var(--text-primary)]">내 주변 명당 레이더</p>
+            <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+              반경 내 1등 판매점 찾기
+            </p>
+          </div>
+        </button>
       </section>
+
+      <AdSlot placement="home_bottom" />
     </div>
   );
 }

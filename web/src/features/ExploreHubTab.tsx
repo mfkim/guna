@@ -1,10 +1,12 @@
 import { api, unwrap } from "@/api/client";
+import { AdSlot } from "@/components/AdSlot";
 import { LottoBall } from "@/components/LottoBall";
+import { TimeMachineShareCard } from "@/components/TimeMachineShareCard";
 import { Badge, ErrorBanner, LoadingBlock } from "@/components/UiPrimitives";
 import { formatCompactKrw, formatKrw } from "@/lib/format";
 import { useMutation } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import { Compass, Dices, FlaskConical, History, MapPin } from "lucide-react";
+import { Compass, Dices, FlaskConical, History, MapPin, Navigation, Share2 } from "lucide-react";
 import { Suspense, lazy, useState } from "react";
 
 const OverviewTab = lazy(() => import("./OverviewTab").then((m) => ({ default: m.OverviewTab })));
@@ -12,8 +14,11 @@ const BacktestTab = lazy(() => import("./BacktestTab").then((m) => ({ default: m
 const RetailersTab = lazy(() =>
   import("./RetailersTab").then((m) => ({ default: m.RetailersTab })),
 );
+const NearbyRetailersPanel = lazy(() =>
+  import("./NearbyRetailersPanel").then((m) => ({ default: m.NearbyRetailersPanel })),
+);
 
-type SubTab = "timemachine" | "overview" | "backtest" | "retailers";
+type SubTab = "timemachine" | "nearby" | "overview" | "backtest" | "retailers";
 
 function randomSixSorted(): number[] {
   const pool = Array.from({ length: 45 }, (_, i) => i + 1);
@@ -35,9 +40,10 @@ export function ExploreHubTab({ initialSub = "timemachine" }: { initialSub?: Sub
         {(
           [
             { id: "timemachine", label: "타임머신", icon: History },
+            { id: "nearby", label: "내 주변 명당", icon: Navigation },
             { id: "overview", label: "회차·통계", icon: Compass },
             { id: "backtest", label: "백테스트", icon: FlaskConical },
-            { id: "retailers", label: "명당 지도", icon: MapPin },
+            { id: "retailers", label: "전국 지도", icon: MapPin },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -62,6 +68,11 @@ export function ExploreHubTab({ initialSub = "timemachine" }: { initialSub?: Sub
       </div>
 
       {sub === "timemachine" && <TimeMachinePanel />}
+      {sub === "nearby" && (
+        <Suspense fallback={<LoadingBlock label="내 주변 명당 레이더를 불러오는 중..." />}>
+          <NearbyRetailersPanel />
+        </Suspense>
+      )}
       {sub === "overview" && (
         <div className="guna-legacy-panel">
           <Suspense fallback={<LoadingBlock label="회차 통계를 불러오는 중..." />}>
@@ -89,6 +100,7 @@ export function ExploreHubTab({ initialSub = "timemachine" }: { initialSub?: Sub
 
 function TimeMachinePanel() {
   const [numbers, setNumbers] = useState<number[]>([3, 12, 19, 27, 34, 42]);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const simMutation = useMutation({
     mutationFn: async () =>
@@ -170,14 +182,24 @@ function TimeMachinePanel() {
 
       {simMutation.data && (
         <section className="guna-card space-y-4 p-4 sm:p-5">
-          <div>
-            <Badge tone="sky">
-              {simMutation.data.first_round}~{simMutation.data.last_round}회 (
-              {simMutation.data.rounds_simulated}회)
-            </Badge>
-            <h3 className="mt-2 text-lg font-extrabold leading-snug text-[var(--text-primary)]">
-              {simMutation.data.share_headline}
-            </h3>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <Badge tone="sky">
+                {simMutation.data.first_round}~{simMutation.data.last_round}회 (
+                {simMutation.data.rounds_simulated}회)
+              </Badge>
+              <h3 className="mt-2 text-lg font-extrabold leading-snug text-[var(--text-primary)]">
+                {simMutation.data.share_headline}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="guna-btn-primary h-9 px-3.5 text-xs"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              이미지 카드 공유
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -241,7 +263,16 @@ function TimeMachinePanel() {
               ))}
             </div>
           )}
+          <AdSlot placement="timemachine_result" />
         </section>
+      )}
+
+      {simMutation.data && (
+        <TimeMachineShareCard
+          data={simMutation.data}
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+        />
       )}
     </div>
   );

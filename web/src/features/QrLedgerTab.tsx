@@ -1,4 +1,5 @@
 import { ApiProblemError, api, unwrap } from "@/api/client";
+import { AdSlot } from "@/components/AdSlot";
 import { LottoBall } from "@/components/LottoBall";
 import { QrCameraScanner } from "@/components/QrCameraScanner";
 import { Badge, ErrorBanner } from "@/components/UiPrimitives";
@@ -562,15 +563,18 @@ export function QrLedgerTab({
 
           {qrError ? <ErrorBanner error={qrError} /> : null}
           {qrResult && (
-            <TicketResultCard
-              result={qrResult}
-              source="qr"
-              memo={qrMemo}
-              onMemoChange={setQrMemo}
-              onSave={handleSaveQr}
-              saving={saveServerQrMutation.isPending}
-              savedMessage={qrSavedMsg}
-            />
+            <>
+              <TicketResultCard
+                result={qrResult}
+                source="qr"
+                memo={qrMemo}
+                onMemoChange={setQrMemo}
+                onSave={handleSaveQr}
+                saving={saveServerQrMutation.isPending}
+                savedMessage={qrSavedMsg}
+              />
+              <AdSlot placement="qr_result" />
+            </>
           )}
         </div>
       )}
@@ -707,15 +711,18 @@ export function QrLedgerTab({
 
           {manualError ? <ErrorBanner error={manualError} /> : null}
           {manualResult && (
-            <TicketResultCard
-              result={manualResult}
-              source="manual"
-              memo={manualMemo}
-              onMemoChange={setManualMemo}
-              onSave={handleSaveManual}
-              saving={saveServerManualMutation.isPending}
-              savedMessage={manualSavedMsg}
-            />
+            <>
+              <TicketResultCard
+                result={manualResult}
+                source="manual"
+                memo={manualMemo}
+                onMemoChange={setManualMemo}
+                onSave={handleSaveManual}
+                saving={saveServerManualMutation.isPending}
+                savedMessage={manualSavedMsg}
+              />
+              <AdSlot placement="qr_result" />
+            </>
           )}
         </div>
       )}
