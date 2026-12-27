@@ -83,7 +83,7 @@ gcloud run jobs deploy "$MIGRATE_JOB" \
   --task-timeout=300s \
   --max-retries=0 \
   --command=/app/entrypoint.sh \
-  --args="^~^sh~-c~alembic upgrade head && guna db load --data-dir /data && guna db verify"
+  --args="^~^sh~-c~alembic upgrade head && (guna ingest --source official --data-dir /data || true) && guna db load --data-dir /data && guna db verify"
 
 gcloud run jobs execute "$MIGRATE_JOB" --region="$GCP_REGION" --wait
 
@@ -157,7 +157,7 @@ SCHEDULER_URI="https://${GCP_REGION}-run.googleapis.com/apis/run.googleapis.com/
 if gcloud scheduler jobs describe "$SCHEDULER_JOB" --location="$GCP_REGION" >/dev/null 2>&1; then
   gcloud scheduler jobs update http "$SCHEDULER_JOB" \
     --location="$GCP_REGION" \
-    --schedule="5,30 21 * * 6" \
+    --schedule="5,30,55 21 * * 6" \
     --time-zone="Asia/Seoul" \
     --http-method=POST \
     --uri="$SCHEDULER_URI" \
@@ -165,7 +165,7 @@ if gcloud scheduler jobs describe "$SCHEDULER_JOB" --location="$GCP_REGION" >/de
 else
   gcloud scheduler jobs create http "$SCHEDULER_JOB" \
     --location="$GCP_REGION" \
-    --schedule="5,30 21 * * 6" \
+    --schedule="5,30,55 21 * * 6" \
     --time-zone="Asia/Seoul" \
     --http-method=POST \
     --uri="$SCHEDULER_URI" \

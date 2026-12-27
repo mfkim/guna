@@ -18,7 +18,7 @@
 |---|---|---|
 | **v1** | 데이터 수집·검증, PostgreSQL 19 + Alembic(`0003`), 통계/무작위성/백테스트, 안티크라우딩, 명당 분석, FastAPI + React v1 | ✅ 완료 |
 | **Phase 1** | **구나(`guna`)** v2.1 기획 · 무로그인 우선 전략 · 모바일 5탭 IA · 당첨 배지/테두리 명세 | ✅ 완료 |
-| **Phase 2** | GCP 서버리스 스택 (`Cloud Run` + `Cloud SQL` + `Jobs` + `Scheduler` + `Secret Manager` + WIF CD) | ✅ 코드 완료 *(배포 대기)* |
+| **Phase 2** | GCP 서버리스 스택 (`Cloud Run` + `Cloud SQL` + `Jobs` + `Scheduler` + `Secret Manager` + WIF CD) | ✅ **라이브 배포 완료** (`guna-518216`) |
 | **Phase 3A** | QR 파서·세후 실수령액, 타임머신 시뮬레이터, 럭키 스튜디오(사주/꿈/기분) + 독식 지수 크로스 진단 백엔드 | ✅ 완료 |
 | **Phase 3B** | 회원/이메일(Argon2id)/카카오·구글 OAuth2, JWT/Refresh Rotation, 서버 가계부 동기화, 배지/테두리, 커뮤니티 CRUD 백엔드 (`0004`) | ✅ 완료 |
 | **Phase 4** | 모바일 퍼스트 UI 리부트(라이트 기본 + 다크 전환), 하단 5탭 PWA, 카메라/사진 QR 스캐너, 수동 채점, 로컬→클라우드 가계부, GitHub Pro 자동화 | ✅ 완료 |

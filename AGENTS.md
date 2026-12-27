@@ -19,7 +19,11 @@
 - **원격 저장소**: `https://github.com/mfkim/guna.git` (Python 패키지명: `src/guna`, CLI: `guna`, 환경변수: `GUNA_API_*`, DB: `guna`)
 - **작업 브랜치**: `feat/v2-overhaul` (`main`은 v1 기준 `107e0af`)
 - **목표 오픈일**: **2027-01-01** (신년 런칭 → 1/2 토요일 첫 추첨 피크 연동)
-- **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — *로컬 `gcloud` 연결 및 첫 배포는 아직 미실행*)
+- **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — **첫 라이브 배포 완료!**)
+  - Web: `https://guna-web-khwzyfaalq-du.a.run.app`
+  - API: `https://guna-api-khwzyfaalq-du.a.run.app`
+  - Cloud SQL: `guna-518216:asia-northeast3:guna-pg` (`POSTGRES_17`)
+  - Cloud Scheduler: `guna-weekly-sync-trigger` (매주 토요일 `21:05, 21:30, 21:55` KST 자동 수집)
 - **사업성/수익화 문서**: `docs/business-plan.md`
 - **단계별 현황**:
   - ✅ **v1**: 데이터 파이프라인(`ingest`/`validate`), 통계/무작위성 검정(`stats`), 백테스트(`backtest`), 안티크라우딩 추천(`recommend`), 명당 분석(`retailers`), PostgreSQL 19 + Alembic (`0003`), FastAPI v1, React v1

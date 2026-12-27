@@ -19,8 +19,13 @@ Cloud Run: guna-web (Nginx + React SPA)
                         ▲
                         │  자동 백업 (매일 04:00 KST, 7일 보관)
 Cloud Scheduler ────────┴──► Cloud Run Job: guna-weekly-sync
-(매주 토요일 21:05 / 21:30 KST)      └── 수집 → 적재 → 검증 → 당첨금/명당 → 스냅샷 갱신
+(매주 토요일 21:05 / 21:30 / 21:55 KST)  └── 수집 → 적재 → 검증 → 당첨금/명당 → 스냅샷 갱신
 ```
+
+> **라이브 운영 URL (`guna-518216`, `asia-northeast3`)**
+> - **Web**: `https://guna-web-khwzyfaalq-du.a.run.app`
+> - **API**: `https://guna-api-khwzyfaalq-du.a.run.app`
+> - **Cloud SQL**: `guna-518216:asia-northeast3:guna-pg` (`POSTGRES_17`)
 
 | GCP 리소스 | 이름(기본값) | 역할 |
 |---|---|---|
@@ -29,9 +34,9 @@ Cloud Scheduler ────────┴──► Cloud Run Job: guna-weekly-
 | Secret Manager | `guna-database-url`, `guna-jwt-secret` | DB 접속 URL(`DATABASE_URL`) 및 JWT 서명 키 자동 생성·암호화 저장 |
 | Cloud Run Service | `guna-api` | FastAPI 백엔드 (`min=0, max=5`, `1Gi`, `1 vCPU`) |
 | Cloud Run Service | `guna-web` | Nginx 프론트 + `/api` 프록시 (`min=0, max=5`, `256Mi`, `1 vCPU`) |
-| Cloud Run Job | `guna-migrate` | 배포 시 `alembic upgrade head` + `draws.csv` 적재/검증 |
+| Cloud Run Job | `guna-migrate` | 배포 시 `alembic upgrade head` + 공식 최신 회차 자동 수집 시도 + 적재/검증 |
 | Cloud Run Job | `guna-weekly-sync` | 주간 데이터 수집·적재·검증·스냅샷 갱신 |
-| Cloud Scheduler | `guna-weekly-sync-trigger` | 매주 토요일 `21:05`, `21:30` KST 배치 실행 |
+| Cloud Scheduler | `guna-weekly-sync-trigger` | 매주 토요일 `21:05`, `21:30`, `21:55` KST 배치 실행 |
 | IAM Service Account | `guna-runtime`, `guna-scheduler` | 최소 권한 분리 |
 
 > **장점**: 로컬 Mac에 Docker가 없어도 `deploy.sh`가 **Cloud Build**로 이미지를 원격 빌드하므로 `gcloud` CLI만으로 배포할 수 있습니다.
@@ -81,19 +86,22 @@ API 활성화, Artifact Registry, Cloud SQL 인스턴스/DB, Secret Manager DB �
 
 1. `guna-api` 이미지 원격 빌드 & 푸시 (Cloud Build)
 2. `guna-web` 이미지 원격 빌드 & 푸시 (Cloud Build)
-3. `guna-migrate` Cloud Run Job 실행 및 완료 대기 (`alembic upgrade head && guna db load && guna db verify`)
+3. `guna-migrate` Cloud Run Job 실행 및 완료 대기 (`alembic upgrade head`, 공식 최신 회차 자동 수집 시도, 적재/검증)
 4. `guna-api` Cloud Run 서비스 배포
 5. `guna-web` Cloud Run 서비스 배포 (`API_UPSTREAM_URL` 자동 연결)
 6. `guna-weekly-sync` Cloud Run Job + `guna-weekly-sync-trigger` Cloud Scheduler 설정
 
 ---
 
-## 5. Step 3 · 최초 1회 당첨금 · 명당 판매점 전체 동기화
+## 5. Step 3 · 최신 회차 즉시 반영 · 당첨금 · 명당 판매점 동기화
 
-`guna-migrate`는 `draws.csv` 기본 회차를 적재합니다. 전체 회차의 당첨금/매출액과 전국 1·2등 명당 판매점 이력까지 채우려면 최초 1회 아래 명령을 실행하세요.
+매주 토요일 밤 `guna-weekly-sync-trigger`가 자동으로 `guna-weekly-sync`를 3회(`21:05`, `21:30`, `21:55` KST) 실행합니다. **지금 즉시 최신 회차를 반영하거나 최초 1회 당첨금·명당 전체를 채우려면** 아래 명령을 실행하세요.
 
 ```bash
-# 1) 당첨금/매출액 동기화 (`guna-migrate`는 entrypoint.sh를 거쳐 /data 시드를 보장한 뒤 인자를 실행)
+# 0) 지금 즉시 최신 공식 회차 수집 + DB 반영 + 스냅샷 갱신
+gcloud run jobs execute guna-weekly-sync --region=asia-northeast3 --wait
+
+# 1) 전체 회차 당첨금/매출액 동기화
 gcloud run jobs execute guna-migrate \
   --region=asia-northeast3 \
   --args="guna,prizes,sync" \
@@ -106,7 +114,7 @@ gcloud run jobs execute guna-migrate \
   --wait
 
 # 3) 스냅샷 캐시 갱신 (WEB_URL은 배포 완료 시 출력된 주소)
-curl -X POST "<WEB_URL>/api/v1/analytics/snapshots/refresh"
+curl -X POST "https://guna-web-khwzyfaalq-du.a.run.app/api/v1/analytics/snapshots/refresh"
 ```
 
 ---
