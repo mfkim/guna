@@ -7,7 +7,7 @@ import { useLocalLedger } from "@/lib/localLedger";
 import { useTheme } from "@/lib/theme";
 import { useQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import { BarChart3, Home, LogIn, Moon, QrCode, Sparkles, Sun, User } from "lucide-react";
+import { BarChart3, Home, LogIn, Moon, QrCode, Sparkles, Sun, Users } from "lucide-react";
 import { Suspense, lazy, useState } from "react";
 
 const HomeTab = lazy(() => import("./features/HomeTab").then((m) => ({ default: m.HomeTab })));
@@ -35,7 +35,7 @@ const TABS: ReadonlyArray<{
   { id: "qr", label: "QR·가계부", icon: QrCode },
   { id: "recommend", label: "추천", icon: Sparkles },
   { id: "explore", label: "통계·명당", icon: BarChart3 },
-  { id: "my", label: "MY·피드", icon: User },
+  { id: "my", label: "커뮤니티", icon: Users },
 ];
 
 function readInitialPotCode(): string | null {
@@ -61,8 +61,13 @@ export function App() {
     "timemachine" | "nearby" | "overview" | "backtest" | "retailers"
   >("timemachine");
   const [myInitialSub, setMyInitialSub] = useState<"profile" | "feed" | "battle" | "pot">(() =>
-    initialPotCode ? "pot" : "profile",
+    initialPotCode ? "pot" : "feed",
   );
+  const [initialOpenPostId, setInitialOpenPostId] = useState<number | null>(null);
+  const [initialFeedSort, setInitialFeedSort] = useState<"popular" | "latest">("popular");
+  const [initialFeedCategory, setInitialFeedCategory] = useState<
+    "all" | "win_cert" | "number_share" | "free"
+  >("all");
   const [navSeq, setNavSeq] = useState(0);
 
   const healthQuery = useQuery({
@@ -99,9 +104,41 @@ export function App() {
       (sub === "profile" || sub === "feed" || sub === "battle" || sub === "pot")
     ) {
       setMyInitialSub(sub);
+      if (sub === "feed") {
+        setInitialOpenPostId(null);
+      }
     }
     setNavSeq((s) => s + 1);
     setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleOpenPost(
+    postId: number,
+    options?: {
+      sort?: "popular" | "latest";
+      category?: "all" | "win_cert" | "number_share" | "free";
+    },
+  ) {
+    setMyInitialSub("feed");
+    setInitialOpenPostId(postId);
+    setInitialFeedSort(options?.sort ?? "popular");
+    setInitialFeedCategory(options?.category ?? "all");
+    setNavSeq((s) => s + 1);
+    setActiveTab("my");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleOpenFeed(options?: {
+    sort?: "popular" | "latest";
+    category?: "all" | "win_cert" | "number_share" | "free";
+  }) {
+    setMyInitialSub("feed");
+    setInitialOpenPostId(null);
+    setInitialFeedSort(options?.sort ?? "popular");
+    setInitialFeedCategory(options?.category ?? "all");
+    setNavSeq((s) => s + 1);
+    setActiveTab("my");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -174,7 +211,7 @@ export function App() {
             {user ? (
               <button
                 type="button"
-                onClick={() => setActiveTab("my")}
+                onClick={() => handleNavigate("my", "profile")}
                 aria-label="내 프로필"
                 className="flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] py-1 pr-2.5 pl-1 text-xs font-bold text-[var(--text-primary)]"
               >
@@ -208,7 +245,12 @@ export function App() {
       >
         <Suspense fallback={<LoadingBlock label="화면을 불러오는 중..." />}>
           {activeTab === "home" && (
-            <HomeTab localSummary={localLedger.summary} onNavigate={handleNavigate} />
+            <HomeTab
+              localSummary={localLedger.summary}
+              onNavigate={handleNavigate}
+              onOpenPost={handleOpenPost}
+              onOpenFeed={handleOpenFeed}
+            />
           )}
           {activeTab === "qr" && (
             <QrLedgerTab
@@ -238,6 +280,9 @@ export function App() {
               latestRound={latestRound}
               initialSub={myInitialSub}
               initialPotCode={initialPotCode}
+              initialOpenPostId={initialOpenPostId}
+              initialFeedSort={initialFeedSort}
+              initialFeedCategory={initialFeedCategory}
               onGoToLedger={() => handleNavigate("qr", "ledger")}
               onGoToQrScan={() => handleNavigate("qr", "scan")}
             />

@@ -41,6 +41,7 @@ async def get_posts(
     viewer: Annotated[UserRow | None, Depends(get_optional_current_user)],
     category: Annotated[Literal["win_cert", "number_share", "free"] | None, Query()] = None,
     round_no: Annotated[int | None, Query(alias="round", ge=1)] = None,
+    sort: Annotated[Literal["latest", "popular"], Query()] = "latest",
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PostListResponse:
@@ -49,6 +50,7 @@ async def get_posts(
         session,
         category=category,
         round_no=round_no,
+        sort=sort,
         limit=limit,
         offset=offset,
         viewer_id=viewer.id if viewer is not None else None,

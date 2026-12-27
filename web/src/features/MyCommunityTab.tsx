@@ -1,6 +1,7 @@
 import { ApiProblemError, api, unwrap } from "@/api/client";
 import { BadgeAvatar, BadgeProgressCard, CompactBadgeTags } from "@/components/BadgeAvatar";
 import { LottoBall } from "@/components/LottoBall";
+import { OmrSlipView } from "@/components/OmrSlipView";
 import { Badge, ErrorBanner, LoadingBlock } from "@/components/UiPrimitives";
 import { useAuth } from "@/lib/auth";
 import { formatKrw } from "@/lib/format";
@@ -9,9 +10,12 @@ import { type ThemeMode, useTheme } from "@/lib/theme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import {
+  Check,
+  Copy,
   Dices,
   Flame,
   Heart,
+  LayoutGrid,
   LogIn,
   LogOut,
   MessageSquare,
@@ -57,8 +61,11 @@ function randomSixSorted(): number[] {
 export function MyCommunityTab({
   localSummary,
   latestRound,
-  initialSub = "profile",
+  initialSub = "feed",
   initialPotCode = null,
+  initialOpenPostId = null,
+  initialFeedSort = "popular",
+  initialFeedCategory = "all",
   onGoToLedger,
   onGoToQrScan,
 }: {
@@ -66,6 +73,9 @@ export function MyCommunityTab({
   latestRound: number | null;
   initialSub?: SubTab;
   initialPotCode?: string | null;
+  initialOpenPostId?: number | null;
+  initialFeedSort?: "popular" | "latest";
+  initialFeedCategory?: CategoryFilter;
   onGoToLedger: () => void;
   onGoToQrScan: () => void;
 }) {
@@ -88,10 +98,10 @@ export function MyCommunityTab({
       <div className="guna-card grid grid-cols-4 gap-1 p-1.5">
         {(
           [
-            { id: "profile", label: "MY 프로필", icon: User },
-            { id: "feed", label: "당첨 피드", icon: Users },
+            { id: "feed", label: "피드", icon: Users },
             { id: "battle", label: "예측 배틀", icon: Flame },
             { id: "pot", label: "로또 팟", icon: Users2 },
+            { id: "profile", label: "MY", icon: User },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -115,11 +125,17 @@ export function MyCommunityTab({
         })}
       </div>
 
+      {sub === "feed" && (
+        <CommunityFeedPanel
+          initialOpenPostId={initialOpenPostId}
+          initialSort={initialFeedSort}
+          initialCategory={initialFeedCategory}
+          onSelectUser={setSelectedUserId}
+          onGoToQrScan={onGoToQrScan}
+        />
+      )}
       {sub === "profile" && (
         <ProfilePanel localSummary={localSummary} onGoToLedger={onGoToLedger} />
-      )}
-      {sub === "feed" && (
-        <CommunityFeedPanel onSelectUser={setSelectedUserId} onGoToQrScan={onGoToQrScan} />
       )}
       {sub === "battle" && (
         <Suspense fallback={<LoadingBlock label="주간 예측 배틀을 불러오는 중..." />}>
@@ -539,17 +555,26 @@ function PostCommentsSection({
 }
 
 function CommunityFeedPanel({
+  initialOpenPostId = null,
+  initialSort = "popular",
+  initialCategory = "all",
   onSelectUser,
   onGoToQrScan,
 }: {
+  initialOpenPostId?: number | null;
+  initialSort?: "popular" | "latest";
+  initialCategory?: CategoryFilter;
   onSelectUser: (userId: number) => void;
   onGoToQrScan: () => void;
 }) {
   const { user, openAuthModal } = useAuth();
   const qc = useQueryClient();
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [category, setCategory] = useState<CategoryFilter>(initialCategory);
+  const [sortOrder, setSortOrder] = useState<"popular" | "latest">(initialSort);
   const [composerOpen, setComposerOpen] = useState(false);
-  const [openCommentsPostId, setOpenCommentsPostId] = useState<number | null>(null);
+  const [openCommentsPostId, setOpenCommentsPostId] = useState<number | null>(initialOpenPostId);
+  const [omrGames, setOmrGames] = useState<number[][] | null>(null);
+  const [copiedPostId, setCopiedPostId] = useState<number | null>(null);
 
   const [postCategory, setPostCategory] = useState<ComposerCategory>("free");
   const [postTitle, setPostTitle] = useState("");
@@ -560,19 +585,33 @@ function CommunityFeedPanel({
   const [postError, setPostError] = useState<string | null>(null);
 
   const feedQuery = useQuery({
-    queryKey: ["community", "posts", category, user?.id],
+    queryKey: ["community", "posts", category, sortOrder, user?.id],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/community/posts", {
           params: {
             query: {
               category: category === "all" ? undefined : category,
+              sort: sortOrder,
               limit: 30,
             },
           },
         }),
       ),
   });
+
+  async function handleCopySharedNumbers(postId: number, games: number[][]) {
+    const text = games
+      .map((nums, idx) => `${String.fromCharCode(65 + idx)}: ${nums.join(", ")}`)
+      .join("\n");
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedPostId(postId);
+      window.setTimeout(() => setCopiedPostId((prev) => (prev === postId ? null : prev)), 1800);
+    } catch {
+      setCopiedPostId(null);
+    }
+  }
 
   const wonTicketsQuery = useQuery({
     queryKey: ["ledger", "tickets", "won-for-cert", user?.id],
@@ -664,7 +703,7 @@ function CommunityFeedPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: "all", label: "전체" },
@@ -689,20 +728,45 @@ function CommunityFeedPanel({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (!user) {
-              openAuthModal("글을 작성하고 좋아요를 누르려면 로그인해 주세요.");
-              return;
-            }
-            setComposerOpen(true);
-          }}
-          className="guna-btn-primary h-9 px-3.5 text-xs"
-        >
-          <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-          글쓰기
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl bg-[var(--bg-subtle)] p-1">
+            {(
+              [
+                { id: "popular", label: "인기순" },
+                { id: "latest", label: "최신순" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSortOrder(opt.id)}
+                className={clsx(
+                  "rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors",
+                  sortOrder === opt.id
+                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                    : "text-[var(--text-secondary)]",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!user) {
+                openAuthModal("글을 작성하고 좋아요를 누르려면 로그인해 주세요.");
+                return;
+              }
+              setComposerOpen(true);
+            }}
+            className="guna-btn-primary h-9 px-3.5 text-xs"
+          >
+            <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+            글쓰기
+          </button>
+        </div>
       </div>
 
       {feedQuery.isError && <ErrorBanner error={feedQuery.error} />}
@@ -791,14 +855,53 @@ function CommunityFeedPanel({
                 )}
 
                 {post.shared_numbers && post.shared_numbers.length > 0 && (
-                  <div className="space-y-1.5">
-                    {post.shared_numbers.map((nums) => (
-                      <div key={nums.join("-")} className="flex flex-wrap gap-1">
-                        {nums.map((n) => (
-                          <LottoBall key={n} number={n} size="xs" />
-                        ))}
-                      </div>
-                    ))}
+                  <div className="guna-subtle space-y-2 p-3">
+                    <div className="space-y-1.5">
+                      {post.shared_numbers.map((nums, idx) => (
+                        <div
+                          key={`${String.fromCharCode(65 + idx)}-${nums.join("-")}`}
+                          className="flex flex-wrap items-center gap-1.5"
+                        >
+                          <span className="w-4 font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            {nums.map((n) => (
+                              <LottoBall key={n} number={n} size="xs" />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 border-t border-[var(--border-default)] pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setOmrGames(post.shared_numbers ?? null)}
+                        className="guna-btn-secondary h-7 px-2.5 text-[11px]"
+                      >
+                        <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+                        OMR 보기
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleCopySharedNumbers(post.id, post.shared_numbers ?? []);
+                        }}
+                        className="guna-btn-secondary h-7 px-2.5 text-[11px]"
+                      >
+                        {copiedPostId === post.id ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                            복사됨
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            번호 복사
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1043,6 +1146,15 @@ function CommunityFeedPanel({
             </button>
           </form>
         </dialog>
+      )}
+      {omrGames && (
+        <OmrSlipView
+          open={true}
+          onClose={() => setOmrGames(null)}
+          games={omrGames}
+          title="공유 번호 OMR 마킹 뷰"
+          subtitle="커뮤니티에서 공유된 번호를 종이 용지 위치 그대로 확인해 보세요."
+        />
       )}
     </div>
   );
