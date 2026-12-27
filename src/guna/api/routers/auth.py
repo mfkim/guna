@@ -23,7 +23,7 @@ from guna.api.schemas_auth import (
 )
 from guna.api.service_auth import (
     clear_refresh_cookie,
-    complete_oauth_callback,
+    complete_social_login,
     get_oauth_authorize_url,
     login_with_email,
     logout_session,
@@ -51,14 +51,14 @@ async def register(
     settings: Annotated[ApiSettings, Depends(get_settings)],
 ) -> AuthTokenResponse:
     """Register a new email/password account and set the HttpOnly refresh cookie."""
-    token_resp, raw_refresh = await register_with_email(
+    issued = await register_with_email(
         session,
         body=body,
         settings=settings,
         user_agent=request.headers.get("user-agent"),
     )
-    set_refresh_cookie(response, raw_refresh, settings)
-    return token_resp
+    set_refresh_cookie(response, issued.cookie_value, settings)
+    return issued.auth
 
 
 @router.post(
@@ -74,14 +74,14 @@ async def login(
     settings: Annotated[ApiSettings, Depends(get_settings)],
 ) -> AuthTokenResponse:
     """Authenticate with email/password and set the HttpOnly refresh cookie."""
-    token_resp, raw_refresh = await login_with_email(
+    issued = await login_with_email(
         session,
         body=body,
         settings=settings,
         user_agent=request.headers.get("user-agent"),
     )
-    set_refresh_cookie(response, raw_refresh, settings)
-    return token_resp
+    set_refresh_cookie(response, issued.cookie_value, settings)
+    return issued.auth
 
 
 @router.post(
@@ -97,14 +97,14 @@ async def refresh(
 ) -> AuthTokenResponse:
     """Rotate the HttpOnly refresh token cookie and issue a new JWT access token."""
     raw_token = request.cookies.get(settings.refresh_cookie_name)
-    token_resp, new_refresh = await refresh_session(
+    issued = await refresh_session(
         session,
         raw_refresh_token=raw_token,
         settings=settings,
         user_agent=request.headers.get("user-agent"),
     )
-    set_refresh_cookie(response, new_refresh, settings)
-    return token_resp
+    set_refresh_cookie(response, issued.cookie_value, settings)
+    return issued.auth
 
 
 @router.post(
@@ -158,7 +158,7 @@ async def oauth_callback(
     http_client: Annotated[httpx.AsyncClient, Depends(get_oauth_http_client)],
 ) -> AuthTokenResponse:
     """Exchange a Kakao/Google authorization code and issue a guna session."""
-    token_resp, raw_refresh = await complete_oauth_callback(
+    issued = await complete_social_login(
         session,
         provider=provider,
         body=body,
@@ -166,5 +166,5 @@ async def oauth_callback(
         http_client=http_client,
         user_agent=request.headers.get("user-agent"),
     )
-    set_refresh_cookie(response, raw_refresh, settings)
-    return token_resp
+    set_refresh_cookie(response, issued.cookie_value, settings)
+    return issued.auth

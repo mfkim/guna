@@ -2,6 +2,7 @@
 
 import secrets
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -42,11 +43,24 @@ from guna.auth import (
 from guna.db.models import OAuthAccountRow, RefreshTokenRow, UserRow
 
 
-def set_refresh_cookie(response: Response, raw_token: str, settings: ApiSettings) -> None:
-    """Attach the rotating HttpOnly refresh token cookie."""
+@dataclass(frozen=True, slots=True)
+class IssuedSession:
+    """Auth response paired with a newly minted opaque refresh cookie value.
+
+    Only the SHA-256 digest of ``cookie_value`` is stored in ``refresh_tokens``;
+    the opaque value itself is delivered exclusively via an HttpOnly cookie
+    (``SameSite=Lax``, ``Secure=true`` in production).
+    """
+
+    auth: AuthTokenResponse
+    cookie_value: str
+
+
+def set_refresh_cookie(response: Response, cookie_value: str, settings: ApiSettings) -> None:
+    """Attach the rotating HttpOnly refresh session cookie."""
     response.set_cookie(
         key=settings.refresh_cookie_name,
-        value=raw_token,
+        value=cookie_value,
         max_age=settings.refresh_token_ttl_days * 86_400,
         httponly=True,
         secure=settings.refresh_cookie_secure,
@@ -152,7 +166,7 @@ async def register_with_email(
     body: RegisterRequest,
     settings: ApiSettings,
     user_agent: str | None = None,
-) -> tuple[AuthTokenResponse, str]:
+) -> IssuedSession:
     """Create a new email/password account and issue initial tokens."""
     existing_email = await session.scalar(select(UserRow.id).where(UserRow.email == body.email))
     if existing_email is not None:
@@ -189,7 +203,7 @@ async def register_with_email(
         user_agent=user_agent,
     )
     await session.commit()
-    return resp, raw_refresh
+    return IssuedSession(auth=resp, cookie_value=raw_refresh)
 
 
 async def login_with_email(
@@ -198,7 +212,7 @@ async def login_with_email(
     body: LoginRequest,
     settings: ApiSettings,
     user_agent: str | None = None,
-) -> tuple[AuthTokenResponse, str]:
+) -> IssuedSession:
     """Authenticate an email/password user and issue fresh access/refresh tokens."""
     user = await session.scalar(select(UserRow).where(UserRow.email == body.email))
     if (
@@ -230,7 +244,7 @@ async def login_with_email(
         user_agent=user_agent,
     )
     await session.commit()
-    return resp, raw_refresh
+    return IssuedSession(auth=resp, cookie_value=raw_refresh)
 
 
 async def refresh_session(
@@ -239,7 +253,7 @@ async def refresh_session(
     raw_refresh_token: str | None,
     settings: ApiSettings,
     user_agent: str | None = None,
-) -> tuple[AuthTokenResponse, str]:
+) -> IssuedSession:
     """Rotate a valid refresh token, revoking the entire family if reuse is detected."""
     if not raw_refresh_token:
         raise ApiError(
@@ -311,7 +325,7 @@ async def refresh_session(
     stored.revoked_at = now
     stored.replaced_by_id = new_rt.id
     await session.commit()
-    return resp, new_raw
+    return IssuedSession(auth=resp, cookie_value=new_raw)
 
 
 async def logout_session(
@@ -451,7 +465,7 @@ async def _resolve_oauth_user(
     return user
 
 
-async def complete_oauth_callback(
+async def complete_social_login(
     session: AsyncSession,
     *,
     provider: OAuthProvider,
@@ -459,7 +473,7 @@ async def complete_oauth_callback(
     settings: ApiSettings,
     http_client: httpx.AsyncClient,
     user_agent: str | None = None,
-) -> tuple[AuthTokenResponse, str]:
+) -> IssuedSession:
     """Verify state, exchange OAuth2 code, link/create user, and issue tokens."""
     try:
         link_user_id = verify_oauth_state(
@@ -501,7 +515,7 @@ async def complete_oauth_callback(
         user_agent=user_agent,
     )
     await session.commit()
-    return resp, raw_refresh
+    return IssuedSession(auth=resp, cookie_value=raw_refresh)
 
 
 async def update_my_profile(
