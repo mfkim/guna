@@ -17,7 +17,7 @@
 ## 2. 현재 진행 상태 (Living Status)
 
 - **원격 저장소**: `https://github.com/mfkim/guna.git` (Python 패키지명: `src/guna`, CLI: `guna`, 환경변수: `GUNA_API_*`, DB: `guna`)
-- **작업 브랜치**: `feat/community-first-home` (`main`에 PR #29까지 머지 완료, Dependabot 묶음 설정 적용)
+- **작업 브랜치**: `feat/launch-2027-ready` (`main`에 PR #30까지 머지 완료, Dependabot 묶음 설정 적용)
 - **목표 오픈일**: **2027-01-01** (신년 런칭 → 1/2 토요일 첫 추첨 피크 연동)
 - **GCP 프로젝트**: `guna-518216` (리전 `asia-northeast3`, 서울 — **첫 라이브 배포 완료!**)
   - Web: `https://guna-web-khwzyfaalq-du.a.run.app`
@@ -36,8 +36,9 @@
   - ✅ **Phase 4.5**: `lotto` → `guna` 전면 리브랜딩(`src/guna`, `guna` CLI, `GUNA_API_*`, `urn:guna:error:*`, `guna` DB), 불필요 캐시(`.pnpm-store`, `.coverage`) 정리, Recharts v3 업그레이드, `guna` DB·공식 1255회 데이터 초기화, 브랜드 아이콘 리뉴얼 & Pretendard Variable 전면 통일, GCP 배포 스크립트 JWT 시크릿/보안 쿠키 자동화, `compose.local.yaml` 포트 분리(`18080`), CodeQL 올그린 & PR #10 `main` 머지 완료, 사업성 전략서(`docs/business-plan.md`) 및 2027-01-01 런칭 일정 수립
   - ✅ **Phase 5**: 럭키 스튜디오(양력/음력 토글·오행 분포 바·행운 끝수·독식 지수 게이지 바·전체 번호 복사), 실전 OMR 1:1 마킹 뷰(`OmrSlipView` + Screen Wake Lock + 1게임 확대 스테퍼), 타임머신 1080×1350 이미지 공유 카드(`guna.kr` 워터마크 + Web Share API/PNG 저장), GPS 내 주변 1등 명당 레이더(`NearbyRetailersPanel` + 거점 6곳 프리셋 + 반경 필터 + 라이트/다크 지도 타일 + 카카오/네이버 길찾기), 2027 신년 배너 · 비침해 `AdSlot` · `PwaInstallBanner`, Dependabot `target-branch: "main"` 복원 & PR #11 `main` 머지 완료 — 프론트엔드 `biome`/`tsc`/`vitest` 16 passed/`vite build` 통과, 백엔드 `ruff`/`ty`/`pytest` 170 passed (97.87%)
   - ✅ **Phase 6**: Alembic `0005_battle_and_pots`(`weekly_battle_entries`, `lotto_pots`, `lotto_pot_entries`), 주간 예측 배틀(`/api/v1/battle/*` 자동 채점·포인트·명예의 전당), 단톡방 로또 팟(`/api/v1/pots/*` 무로그인 참여·초대 코드·세후 1인당 균등 분배·`?pot=CODE` 딥링크·OMR 뷰 연동), 커뮤니티 피드 고도화(인라인 댓글·작성/삭제·`free`/`number_share`/`win_cert` 3종 작성기·공용 미니 프로필 모달), Dependabot 묶음(`groups`) 설정 & PR #29 `main` 머지 및 GCP 재배포 완료 — 백엔드 `pytest` 172 passed (97.84%), 프론트엔드 `vitest` 18 passed
-  - ✅ **Phase 6.5 (커뮤니티 중심 홈·인기글 강화)**: `GET /api/v1/community/posts?sort=popular|latest`(좋아요×2 + 댓글×3 가중 인기순), 홈 상단 **실시간 인기글 · 당첨 인증 쇼케이스** & **실시간 주간 예측 배틀(참여자 수·TOP 3)/단톡방 로또 팟 카드**, 하단 5번 탭 `MY·피드` → **`커뮤니티`** 승격 및 기본 탭 `피드` 전환(MY는 상단 아바타 & 4번째 서브탭), 피드 인기순/최신순 토글 & 공유 번호 원클릭 `OMR 보기`/`번호 복사` — 백엔드 `ruff`/`ty`/`pytest` 173 passed (97.84%), 프론트엔드 `biome`/`tsc`/`vitest` 18 passed/`vite build` 통과
-  - 🔜 **런칭 준비 (다음 작업)**: PR #30 `main` 머지, GCP(`guna-518216`) 재배포, 실기기 QA(카메라 QR·GPS·공유 이미지·라이트/다크), 커스텀 도메인·카카오/구글 OAuth 키 연결 & **2027-01-01 공식 오픈**
+  - ✅ **Phase 6.5 (커뮤니티 중심 홈·인기글 강화)**: `GET /api/v1/community/posts?sort=popular|latest`(좋아요×2 + 댓글×3 가중 인기순), 홈 상단 **실시간 인기글 · 당첨 인증 쇼케이스** & **실시간 주간 예측 배틀(참여자 수·TOP 3)/단톡방 로또 팟 카드**, 하단 5번 탭 `MY·피드` → **`커뮤니티`** 승격 및 기본 탭 `피드` 전환(MY는 상단 아바타 & 4번째 서브탭), 피드 인기순/최신순 토글 & 공유 번호 원클릭 `OMR 보기`/`번호 복사`, PR #30 `main` 머지 완료 — 백엔드 `ruff`/`ty`/`pytest` 173 passed (97.84%), 프론트엔드 `biome`/`tsc`/`vitest` 18 passed/`vite build` 통과
+  - ✅ **Launch Freeze (`feat/launch-2027-ready`, 2026-12-31)**: CodeQL Alert #4(`py/clear-text-logging-sensitive-data` on `src/guna/cli.py`) 해소, 공식 데이터 `draws.csv` 1256회 최신화, OG 배너(`web/public/og-image.png`, 1200×630) & Open Graph/Twitter 메타태그 + `robots.txt`, 법적 고지·약관/개인정보처리방침/건전성 모달(`LegalFooter.tsx`), PWA SW `guna-shell-v2` 캐시 갱신, Nginx `Permissions-Policy` 및 SW/manifest `no-cache` 헤더 강화 — 백엔드 `alembic check`/`ruff`/`ty`/`pytest` 173 passed (97.84%), 프론트엔드 `biome`/`tsc`/`vitest` 19 passed/`vite build` 통과
+  - 🔜 **2027-01-01 공식 오픈 (최종 단계)**: `feat/launch-2027-ready` → `main` PR #31 머지 & CodeQL 0 알림 확인, GCP(`guna-518216`) 최종 `./deploy/gcp/deploy.sh` 재배포, (선택) 커스텀 도메인·카카오/구글 OAuth 키 연결
 
 ## 3. 저장소 구조
 

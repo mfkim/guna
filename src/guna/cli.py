@@ -423,9 +423,11 @@ def _print_retailers_text(report: RetailerReport) -> None:
             f"{pc.mean_first_prize_krw / 1e8:.2f}억원/인 "
             f"(max={pc.max_first_winners} winners at round {pc.max_first_winners_round})"
         )
+        low_band_share_pct = (pc.birthday_heavy_rounds * 100.0) / max(pc.rounds_with_prizes, 1)
+        low_band_winner_ratio = pc.birthday_heavy_mean_winners / max(pc.mean_first_winners, 1e-9)
         print(
-            f"  Birthday-heavy (>=5 nums <=31, n={pc.birthday_heavy_rounds}): "
-            f"mean {pc.birthday_heavy_mean_winners:.2f} winners, "
+            f"  Low-number (<=31) heavy ({low_band_share_pct:.1f}% of rounds): "
+            f"{low_band_winner_ratio:.2f}x overall mean winners, "
             f"{pc.birthday_heavy_mean_prize_krw / 1e8:.2f}억원/인"
         )
         print(

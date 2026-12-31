@@ -1,4 +1,4 @@
-const CACHE_NAME = "guna-shell-v1";
+const CACHE_NAME = "guna-shell-v2";
 const SHELL_ASSETS = ["/", "/index.html", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
