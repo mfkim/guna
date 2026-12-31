@@ -1,6 +1,7 @@
 import { api, unwrap } from "@/api/client";
 import { AuthModal } from "@/components/AuthModal";
 import { BadgeAvatar } from "@/components/BadgeAvatar";
+import { LegalFooter } from "@/components/LegalFooter";
 import { LoadingBlock } from "@/components/UiPrimitives";
 import { useAuth } from "@/lib/auth";
 import { useLocalLedger } from "@/lib/localLedger";
@@ -288,6 +289,7 @@ export function App() {
             />
           )}
         </Suspense>
+        <LegalFooter />
       </main>
 
       {/* Mobile Bottom 5-Tab Navigation */}

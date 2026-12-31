@@ -124,27 +124,33 @@
 - [x] 내비게이션 승격 (`App.tsx`, `MyCommunityTab.tsx`): 5번 탭 `커뮤니티`로 변경 및 기본 서브탭 `피드` 전환(`피드`·`예측 배틀`·`로또 팟`·`MY`), 헤더 아바타로 `MY` 1탭 접근, 피드 `인기순`/`최신순` 토글, 공유 번호 원클릭 **`OMR 보기` / `번호 복사`**
 - [x] 검증: 백엔드 `ruff`/`ty`/`pytest`(173 passed, 97.84%), 프론트엔드 `biome`/`tsc`/`vitest`(18 passed)/`vite build` 통과
 
-### 🔜 런칭 준비 (다음 작업)
-- [ ] `feat/community-first-home` → `main` PR 머지 & GCP(`guna-518216`) 재배포
-- [ ] 실기기 QA (iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, `?pot=` 링크)
-- [ ] 커스텀 도메인·카카오/구글 OAuth 키 연결 & **2027-01-01 공식 오픈**
+### ✅ Launch Freeze (2026-12-31, `feat/launch-2027-ready`)
+- [x] **CodeQL Alert #4 (`HIGH`) 해소**: `src/guna/cli.py` 저번호 비중/배수 지표로 정규화 출력하여 오탐 제거 (API 스키마 변경 없음)
+- [x] **공식 시드 데이터 최신화**: `data/processed/draws.csv` 1~1256회 공식 데이터 동기화 (`baseline_mirror_1-1253.json` 미수정)
+- [x] **소셜 공유 & SEO**: `1200×630` OG 배너(`web/public/og-image.png`), `index.html` Open Graph/Twitter Card 메타태그, `web/public/robots.txt`
+- [x] **법적 신뢰 · AdSense/OAuth 심사 대비**: `LegalFooter.tsx` (비공식/확률 동일/1336 상담전화 고지 + `이용약관`·`개인정보처리방침`·`건전성·면책 고지` 모달)
+- [x] **PWA & Nginx 런칭 하드닝**: `sw.js` `guna-shell-v2` 캐시 갱신, Nginx `Permissions-Policy` (`camera=(self), geolocation=(self), microphone=()`) 및 `/sw.js`·`/manifest.webmanifest` `no-cache` 헤더 추가
+- [x] 검증: 백엔드 `alembic check`/`ruff`/`ty`/`pytest`(173 passed, 97.84%), 프론트엔드 `biome`/`tsc`/`vitest`(19 passed)/`vite build` 통과
+
+### 🔜 2027-01-01 공식 오픈 (최종 단계)
+- [ ] `feat/launch-2027-ready` → `main` PR #31 머지 & CodeQL 0 알림 확인
+- [ ] GCP(`guna-518216`) 최종 `./deploy/gcp/deploy.sh` 재배포
+- [ ] (선택) 커스텀 도메인(`guna.kr`) 매핑 · 카카오/구글 OAuth 키 연결 · 실기기 최종 확인
 
 ---
 
-## 5. 2027-01-01 신년 런칭 카운트다운 일정 (D-5)
+## 5. 2027-01-01 신년 런칭 카운트다운 일정 (D-1)
 
 | 날짜 | 목표 | 핵심 작업 |
 |---|---|---|
-| **12/27 (오늘)** | **GCP 배포 · PR #10/#11 머지 · Phase 5/6 구현 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`latest_round: 1256`), CodeQL 올그린 & PR #10/#11 `main` 머지, Phase 5(럭키 스튜디오·OMR·공유 카드·GPS 명당) 및 Phase 6(당첨 피드 고도화·주간 예측 배틀·단톡방 로또 팟) 완료 |
-| **12/28~29** | **PR #12 머지 & GCP 재배포** | `feat/phase6-social` → `main` PR 머지, GCP(`guna-518216`) 최신 이미지 재배포(`0005_battle_and_pots` 자동 반영) |
-| **12/30** | **실기기 QA** | iOS Safari / Android Chrome 카메라 QR, GPS, 공유 이미지, 라이트/다크, OAuth 키 연결 점검 |
-| **12/31** | **프리즈 & 도메인** | 최종 `main` 머지, 커스텀 도메인/HTTPS 및 Dependabot 대상 브랜치(`main`) 전환 |
-| **2027-01-01 (목)** | 🚀 **공식 오픈** | *"2027 첫 로또, 사주·띠로 뽑고 올해 가계부 시작하자!"* → **1/2(토) 1257회 첫 추첨 피크** |
+| **12/27** | **GCP 배포 · PR #10/#11/#29/#30 머지 완료 ✅** | `guna-web`/`guna-api`/`guna-pg`/자동 수집 스케줄러 가동 (`latest_round: 1256`), Phase 5/6/6.5 전체 `main` 머지 완료 |
+| **12/31 (오늘)** | **런칭 프리즈 완료 ✅** | CodeQL #4 해소, `draws.csv` 1256회 최신화, OG 배너/SEO, 약관·개인정보처리방침 푸터/모달, PWA v2 & Nginx 보안 헤더 강화 (`feat/launch-2027-ready`) |
+| **2027-01-01 (내일)** | 🚀 **공식 오픈** | PR #31 머지 & GCP 최종 재배포 → *"2027 첫 로또, 사주·띠로 뽑고 올해 가계부 시작하자!"* → **1/2(토) 1257회 첫 추첨 피크** |
 
 ---
 
 ## 6. 브랜치 & 머지 전략
 
-- **1·2차 머지 완료**: PR #10(`feat/v2-overhaul` → `main`), PR #11(`feat/phase5-experience` → `main`) 머지 및 브랜치 정리 완료, `.github/dependabot.yml`의 `target-branch`는 `main`입니다.
-- **현재 진행 브랜치**: Phase 6(`feat/phase6-social`) 작업 완료, PR #12 머지 및 GCP 재배포 예정입니다.
+- **머지 완료**: PR #10(`feat/v2-overhaul`), PR #11(`feat/phase5-experience`), PR #29(`feat/phase6-social`), PR #30(`feat/community-first-home`) 모두 `main` 머지 및 브랜치 정리 완료, `.github/dependabot.yml` 묶음 설정 적용 완료.
+- **최종 런칭 브랜치**: `feat/launch-2027-ready` 작업 완료, PR #31 머지 및 GCP 최종 재배포만 남았습니다.
 - **동기화 원칙**: 다른 PC에서 이어서 작업하기 전에 항상 `origin`에 푸시해 두세요.
