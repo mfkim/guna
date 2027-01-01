@@ -1,23 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Database,
-  Home,
-  LogIn,
-  Moon,
-  QrCode,
-  Sparkles,
-  Sun,
-  User,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { Dices, Home, LogIn, Moon, QrCode, Sun, Users } from "lucide-react";
 import { useState } from "react";
 import { api, unwrap } from "@/api/client";
 import { AuthSheet } from "@/components/AuthSheet";
 import { ProfileSheet } from "@/components/ProfileSheet";
+import { HomeTab } from "@/features/HomeTab";
+import { LedgerTab } from "@/features/LedgerTab";
+import { PickTab } from "@/features/PickTab";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 
@@ -27,13 +17,14 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; icon: typeof Home }> = [
   { id: "home", label: "홈", icon: Home },
   { id: "ledger", label: "QR·가계부", icon: QrCode },
   { id: "community", label: "커뮤니티", icon: Users },
-  { id: "pick", label: "번호 뽑기", icon: Sparkles },
+  { id: "pick", label: "번호 뽑기", icon: Dices },
 ];
 
 export function App() {
   const { user, openAuthSheet, openProfileSheet } = useAuth();
   const { resolved, toggle } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [ledgerSubTab, setLedgerSubTab] = useState<"list" | "scan">("list");
 
   const readyQuery = useQuery({
     queryKey: ["health", "ready"],
@@ -41,7 +32,18 @@ export function App() {
     retry: 1,
   });
 
-  const pgVersion = readyQuery.data?.postgres_version;
+  const latestDrawQuery = useQuery({
+    queryKey: ["draws", "latest"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/draws/latest")),
+    staleTime: 60_000,
+  });
+
+  const defaultRound = latestDrawQuery.data?.next_round ?? 1257;
+
+  const openLedger = (sub: "list" | "scan") => {
+    setLedgerSubTab(sub);
+    setActiveTab("ledger");
+  };
 
   return (
     <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -67,7 +69,7 @@ export function App() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => (tab.id === "ledger" ? openLedger("list") : setActiveTab(tab.id))}
                   aria-current={active ? "page" : undefined}
                   className={clsx(
                     "inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold transition-colors",
@@ -127,121 +129,23 @@ export function App() {
       {/* Main Content */}
       <main className="mx-auto max-w-4xl space-y-4 px-4 pt-5 pb-24 md:pb-12">
         {activeTab === "home" && (
-          <>
-            <section className="guna-card space-y-3 p-5 sm:p-6">
-              <p className="text-xs font-bold text-[var(--brand)]">
-                {user ? `${user.nickname}님, 반가워요` : "찍으면 기록되는 로또 가계부"}
-              </p>
-              <h1 className="text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-                이번 주 번호는
-                <br className="sm:hidden" /> 이거구나.
-              </h1>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                복잡한 기능 없이 꼭 필요한 4가지 화면만 담았습니다.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("ledger")}
-                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--brand)] px-5 text-sm font-extrabold text-white sm:flex-none"
-                >
-                  <QrCode className="h-4 w-4" aria-hidden="true" />
-                  QR·가계부 열기
-                </button>
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => openAuthSheet("가입 30초 만에 나만의 가계부를 시작해 보세요.")}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-bold text-[var(--text-primary)]"
-                  >
-                    <User className="h-4 w-4" aria-hidden="true" />
-                    로그인 · 가입
-                  </button>
-                )}
-              </div>
-            </section>
-
-            <section className="guna-card space-y-3 p-5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-sm font-bold">
-                  <Database className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
-                  로컬 서버 · DB 상태
-                </span>
-                {readyQuery.isSuccess ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success-soft)] px-2.5 py-1 text-xs font-bold text-[var(--success)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    연결됨
-                  </span>
-                ) : readyQuery.isError ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--danger-soft)] px-2.5 py-1 text-xs font-bold text-[var(--danger)]">
-                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    연결 실패
-                  </span>
-                ) : (
-                  <span className="text-xs font-medium text-[var(--text-muted)]">확인 중...</span>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2.5 text-sm">
-                <div className="rounded-xl bg-[var(--bg-subtle)] p-3">
-                  <p className="text-xs text-[var(--text-muted)]">백엔드</p>
-                  <p className="mt-1 font-bold">FastAPI (Python 3.15)</p>
-                </div>
-                <div className="rounded-xl bg-[var(--bg-subtle)] p-3">
-                  <p className="text-xs text-[var(--text-muted)]">데이터베이스</p>
-                  <p className="mt-1 font-bold">
-                    {pgVersion ? `PostgreSQL ${pgVersion}` : "확인 중..."}
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                {
-                  id: "ledger" as const,
-                  title: "QR · 가계부",
-                  desc: "당첨 확인·세후 실수령액·기록",
-                },
-                {
-                  id: "community" as const,
-                  title: "커뮤니티",
-                  desc: "인기글·당첨 인증·주간 배틀",
-                },
-                {
-                  id: "pick" as const,
-                  title: "번호 뽑기",
-                  desc: "사주·기분·쏠림 회피 추천",
-                },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className="guna-card flex items-center justify-between gap-2 p-4 text-left"
-                >
-                  <div>
-                    <p className="text-sm font-extrabold">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{item.desc}</p>
-                  </div>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
-            </section>
-          </>
+          <HomeTab
+            latestDraw={latestDrawQuery.data}
+            pgVersion={readyQuery.data?.postgres_version}
+            readySuccess={readyQuery.isSuccess}
+            readyError={readyQuery.isError}
+            onOpenScan={() => openLedger("scan")}
+            onOpenLedger={() => openLedger("list")}
+            onOpenPick={() => setActiveTab("pick")}
+          />
         )}
 
         {activeTab === "ledger" && (
-          <section className="guna-card space-y-2 p-6 text-center">
-            <QrCode className="mx-auto h-8 w-8 text-[var(--brand)]" aria-hidden="true" />
-            <h2 className="text-lg font-extrabold">QR · 가계부</h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              다음 단계(Step 4)에서 공식 로또 데이터 수집과 함께 모바일 카메라 QR 스캔·가계부를
-              연결합니다.
-            </p>
-          </section>
+          <LedgerTab
+            defaultRound={defaultRound}
+            initialSubTab={ledgerSubTab}
+            onGoToPick={() => setActiveTab("pick")}
+          />
         )}
 
         {activeTab === "community" && (
@@ -249,19 +153,13 @@ export function App() {
             <Users className="mx-auto h-8 w-8 text-[var(--brand)]" aria-hidden="true" />
             <h2 className="text-lg font-extrabold">커뮤니티</h2>
             <p className="text-sm text-[var(--text-secondary)]">
-              인기글·당첨 인증 피드와 주간 예측 배틀이 이곳에 깔끔하게 들어옵니다.
+              다음 단계(Step 5)에서 인기글·당첨 인증 피드와 주간 예측 배틀이 깔끔하게 들어옵니다.
             </p>
           </section>
         )}
 
         {activeTab === "pick" && (
-          <section className="guna-card space-y-2 p-6 text-center">
-            <Sparkles className="mx-auto h-8 w-8 text-[var(--brand)]" aria-hidden="true" />
-            <h2 className="text-lg font-extrabold">번호 뽑기</h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              복잡한 차트 없이 1탭 번호 추천과 실전 OMR 마킹 뷰에 집중합니다.
-            </p>
-          </section>
+          <PickTab defaultRound={defaultRound} onGoToLedger={() => openLedger("list")} />
         )}
       </main>
 
@@ -278,7 +176,7 @@ export function App() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => (tab.id === "ledger" ? openLedger("list") : setActiveTab(tab.id))}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
                   "flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold transition-colors",

@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from guna_api.config import Settings, get_settings
 from guna_api.db import build_async_engine, build_session_factory
 from guna_api.errors import register_exception_handlers
-from guna_api.routers import auth, health, users
+from guna_api.routers import auth, draws, health, ledger, tickets, users
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -43,4 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(draws.router)
+    app.include_router(tickets.router)
+    app.include_router(ledger.router)
     return app

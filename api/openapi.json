@@ -408,6 +408,570 @@
           }
         }
       }
+    },
+    "/api/v1/draws/latest": {
+      "get": {
+        "tags": [
+          "draws"
+        ],
+        "summary": "Read Latest Draw",
+        "description": "Return the latest official draw alongside next-round countdown metadata.",
+        "operationId": "getLatestDraw",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestDrawResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/draws/{round_no}": {
+      "get": {
+        "tags": [
+          "draws"
+        ],
+        "summary": "Read Draw By Round",
+        "description": "Return official draw details for a specific round.",
+        "operationId": "getDrawByRound",
+        "parameters": [
+          {
+            "name": "round_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 99999,
+              "minimum": 1,
+              "title": "Round No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/scan-qr": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Post Scan Qr",
+        "description": "Parse and score a Donghaeng Lottery 6/45 QR URL or raw payload.",
+        "operationId": "scanQrTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/check": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Post Check Manual",
+        "description": "Score manually entered games against official draw results.",
+        "operationId": "checkManualTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/picks/generate": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Post Generate Picks",
+        "description": "Generate 1..5 recommended games instantaneously with zero heavy deps.",
+        "operationId": "generatePicks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickGenerateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/summary": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Read Ledger Summary",
+        "description": "Return purchased spend, after-tax prize, ROI, and watch-only count.",
+        "operationId": "getLedgerSummary",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/entries": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Read Ledger Entries",
+        "description": "List the caller's ledger entries with lazy auto-scoring for newly drawn rounds.",
+        "operationId": "listLedgerEntries",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "won",
+                "pending",
+                "watch"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Filter"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LedgerEntryResponse"
+                  },
+                  "title": "Response Listledgerentries"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Post Ledger Entry",
+        "description": "Save a QR ticket, recommended pick set, or manual games directly into the ledger.",
+        "operationId": "createLedgerEntry",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/sync": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Post Ledger Sync",
+        "description": "Idempotently sync guest localStorage ledger entries into the user account.",
+        "operationId": "syncLedgerEntries",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerSyncRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSyncResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/entries/{entry_id}": {
+      "patch": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Patch Ledger Entry Route",
+        "description": "Toggle purchased/claimed flags or update memo on an owned ledger entry.",
+        "operationId": "updateLedgerEntry",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Entry Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Delete Ledger Entry Route",
+        "description": "Delete an owned ledger entry.",
+        "operationId": "deleteLedgerEntry",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Entry Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -458,6 +1022,110 @@
         ],
         "title": "AuthResponse"
       },
+      "DrawResponse": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "drawn_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Drawn On"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Numbers"
+          },
+          "bonus": {
+            "type": "integer",
+            "title": "Bonus"
+          },
+          "first_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Prize Amount"
+          },
+          "first_prize_net_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Prize Net Amount"
+          },
+          "first_winners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Winners"
+          },
+          "second_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Prize Amount"
+          },
+          "third_prize_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Third Prize Amount"
+          },
+          "total_sales": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round",
+          "drawn_on",
+          "numbers",
+          "bonus",
+          "first_prize_amount",
+          "first_prize_net_amount",
+          "first_winners",
+          "second_prize_amount",
+          "third_prize_amount",
+          "total_sales"
+        ],
+        "title": "DrawResponse"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -470,6 +1138,468 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LatestDrawResponse": {
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrawResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_rounds": {
+            "type": "integer",
+            "title": "Total Rounds"
+          },
+          "next_round": {
+            "type": "integer",
+            "title": "Next Round"
+          },
+          "next_draw_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Draw At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "latest",
+          "total_rounds",
+          "next_round",
+          "next_draw_at"
+        ],
+        "title": "LatestDrawResponse"
+      },
+      "LedgerCreateRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "qr",
+              "pick",
+              "manual"
+            ],
+            "title": "Source"
+          },
+          "qr_payload": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Payload"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 99999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "games": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ManualGameInput"
+                },
+                "type": "array",
+                "maxItems": 5,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Games"
+          },
+          "is_purchased": {
+            "type": "boolean",
+            "title": "Is Purchased",
+            "default": true
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "client_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Entry Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "LedgerCreateRequest"
+      },
+      "LedgerEntryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "qr",
+              "pick",
+              "manual"
+            ],
+            "title": "Source"
+          },
+          "is_qr_verified": {
+            "type": "boolean",
+            "title": "Is Qr Verified"
+          },
+          "is_purchased": {
+            "type": "boolean",
+            "title": "Is Purchased"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "won",
+              "lost"
+            ],
+            "title": "Status"
+          },
+          "drawn_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn On"
+          },
+          "scheduled_draw_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Scheduled Draw Date"
+          },
+          "claim_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Deadline"
+          },
+          "is_claimed": {
+            "type": "boolean",
+            "title": "Is Claimed"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "game_count": {
+            "type": "integer",
+            "title": "Game Count"
+          },
+          "total_cost_krw": {
+            "type": "integer",
+            "title": "Total Cost Krw"
+          },
+          "total_gross_prize_krw": {
+            "type": "integer",
+            "title": "Total Gross Prize Krw"
+          },
+          "total_tax_krw": {
+            "type": "integer",
+            "title": "Total Tax Krw"
+          },
+          "total_net_prize_krw": {
+            "type": "integer",
+            "title": "Total Net Prize Krw"
+          },
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "win_count": {
+            "type": "integer",
+            "title": "Win Count"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          },
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredGameResponse"
+            },
+            "type": "array",
+            "title": "Games"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round",
+          "source",
+          "is_qr_verified",
+          "is_purchased",
+          "status",
+          "drawn_on",
+          "scheduled_draw_date",
+          "claim_deadline",
+          "is_claimed",
+          "memo",
+          "game_count",
+          "total_cost_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "best_rank",
+          "win_count",
+          "winning_numbers",
+          "bonus_number",
+          "games",
+          "created_at"
+        ],
+        "title": "LedgerEntryResponse"
+      },
+      "LedgerPatchRequest": {
+        "properties": {
+          "is_purchased": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Purchased"
+          },
+          "is_claimed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Claimed"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          }
+        },
+        "type": "object",
+        "title": "LedgerPatchRequest"
+      },
+      "LedgerSummaryResponse": {
+        "properties": {
+          "purchased_entries": {
+            "type": "integer",
+            "title": "Purchased Entries"
+          },
+          "watch_entries": {
+            "type": "integer",
+            "title": "Watch Entries"
+          },
+          "total_games": {
+            "type": "integer",
+            "title": "Total Games"
+          },
+          "total_cost_krw": {
+            "type": "integer",
+            "title": "Total Cost Krw"
+          },
+          "total_gross_prize_krw": {
+            "type": "integer",
+            "title": "Total Gross Prize Krw"
+          },
+          "total_tax_krw": {
+            "type": "integer",
+            "title": "Total Tax Krw"
+          },
+          "total_net_prize_krw": {
+            "type": "integer",
+            "title": "Total Net Prize Krw"
+          },
+          "net_profit_krw": {
+            "type": "integer",
+            "title": "Net Profit Krw"
+          },
+          "roi_percent": {
+            "type": "number",
+            "title": "Roi Percent"
+          },
+          "win_entries": {
+            "type": "integer",
+            "title": "Win Entries"
+          },
+          "pending_entries": {
+            "type": "integer",
+            "title": "Pending Entries"
+          },
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purchased_entries",
+          "watch_entries",
+          "total_games",
+          "total_cost_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "net_profit_krw",
+          "roi_percent",
+          "win_entries",
+          "pending_entries",
+          "best_rank"
+        ],
+        "title": "LedgerSummaryResponse"
+      },
+      "LedgerSyncRequest": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerCreateRequest"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "title": "LedgerSyncRequest"
+      },
+      "LedgerSyncResponse": {
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "title": "Imported"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryResponse"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imported",
+          "skipped",
+          "entries"
+        ],
+        "title": "LedgerSyncResponse"
       },
       "LiveResponse": {
         "properties": {
@@ -516,6 +1646,34 @@
         ],
         "title": "LoginRequest"
       },
+      "ManualGameInput": {
+        "properties": {
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 6,
+            "title": "Numbers"
+          },
+          "purchase_type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual",
+              "semi_auto"
+            ],
+            "title": "Purchase Type",
+            "default": "manual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numbers"
+        ],
+        "title": "ManualGameInput"
+      },
       "NicknameCheckResponse": {
         "properties": {
           "nickname": {
@@ -544,6 +1702,116 @@
           "available"
         ],
         "title": "NicknameCheckResponse"
+      },
+      "PickGameResponse": {
+        "properties": {
+          "game_label": {
+            "type": "string",
+            "title": "Game Label"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Numbers"
+          },
+          "high_count": {
+            "type": "integer",
+            "title": "High Count"
+          },
+          "sum_value": {
+            "type": "integer",
+            "title": "Sum Value"
+          },
+          "odd_count": {
+            "type": "integer",
+            "title": "Odd Count"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_label",
+          "numbers",
+          "high_count",
+          "sum_value",
+          "odd_count",
+          "summary"
+        ],
+        "title": "PickGameResponse"
+      },
+      "PickGenerateRequest": {
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "high",
+              "random"
+            ],
+            "title": "Style",
+            "default": "balanced"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "title": "PickGenerateRequest"
+      },
+      "PickGenerateResponse": {
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "high",
+              "random"
+            ],
+            "title": "Style"
+          },
+          "next_round": {
+            "type": "integer",
+            "title": "Next Round"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/PickGameResponse"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "style",
+          "next_round",
+          "games"
+        ],
+        "title": "PickGenerateResponse"
+      },
+      "QrScanRequest": {
+        "properties": {
+          "payload": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "QrScanRequest"
       },
       "ReadyResponse": {
         "properties": {
@@ -597,6 +1865,256 @@
           "nickname"
         ],
         "title": "RegisterRequest"
+      },
+      "ScoredGameResponse": {
+        "properties": {
+          "game_label": {
+            "type": "string",
+            "title": "Game Label"
+          },
+          "purchase_type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual",
+              "semi_auto"
+            ],
+            "title": "Purchase Type"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Numbers"
+          },
+          "matched_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Matched Numbers"
+          },
+          "bonus_matched": {
+            "type": "boolean",
+            "title": "Bonus Matched"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "result_label": {
+            "type": "string",
+            "title": "Result Label"
+          },
+          "gross_prize_krw": {
+            "type": "integer",
+            "title": "Gross Prize Krw"
+          },
+          "tax_krw": {
+            "type": "integer",
+            "title": "Tax Krw"
+          },
+          "net_prize_krw": {
+            "type": "integer",
+            "title": "Net Prize Krw"
+          },
+          "prize_is_estimated": {
+            "type": "boolean",
+            "title": "Prize Is Estimated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_label",
+          "purchase_type",
+          "numbers",
+          "matched_numbers",
+          "bonus_matched",
+          "rank",
+          "result_label",
+          "gross_prize_krw",
+          "tax_krw",
+          "net_prize_krw",
+          "prize_is_estimated"
+        ],
+        "title": "ScoredGameResponse"
+      },
+      "TicketCheckRequest": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "maximum": 99999.0,
+            "minimum": 1.0,
+            "title": "Round"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ManualGameInput"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round",
+          "games"
+        ],
+        "title": "TicketCheckRequest"
+      },
+      "TicketCheckResponse": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "won",
+              "lost"
+            ],
+            "title": "Status"
+          },
+          "drawn_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn On"
+          },
+          "scheduled_draw_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Scheduled Draw Date"
+          },
+          "claim_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Deadline"
+          },
+          "winning_numbers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Numbers"
+          },
+          "bonus_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus Number"
+          },
+          "ticket_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Fingerprint"
+          },
+          "has_tr_code": {
+            "type": "boolean",
+            "title": "Has Tr Code"
+          },
+          "total_cost_krw": {
+            "type": "integer",
+            "title": "Total Cost Krw"
+          },
+          "total_gross_prize_krw": {
+            "type": "integer",
+            "title": "Total Gross Prize Krw"
+          },
+          "total_tax_krw": {
+            "type": "integer",
+            "title": "Total Tax Krw"
+          },
+          "total_net_prize_krw": {
+            "type": "integer",
+            "title": "Total Net Prize Krw"
+          },
+          "best_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Rank"
+          },
+          "win_count": {
+            "type": "integer",
+            "title": "Win Count"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredGameResponse"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round",
+          "status",
+          "drawn_on",
+          "scheduled_draw_date",
+          "claim_deadline",
+          "winning_numbers",
+          "bonus_number",
+          "ticket_fingerprint",
+          "has_tr_code",
+          "total_cost_krw",
+          "total_gross_prize_krw",
+          "total_tax_krw",
+          "total_net_prize_krw",
+          "best_rank",
+          "win_count",
+          "games"
+        ],
+        "title": "TicketCheckResponse"
       },
       "UpdateProfileRequest": {
         "properties": {

@@ -188,6 +188,194 @@ export interface paths {
         patch: operations["updateMyProfile"];
         trace?: never;
     };
+    "/api/v1/draws/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Latest Draw
+         * @description Return the latest official draw alongside next-round countdown metadata.
+         */
+        get: operations["getLatestDraw"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/draws/{round_no}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Draw By Round
+         * @description Return official draw details for a specific round.
+         */
+        get: operations["getDrawByRound"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/scan-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Scan Qr
+         * @description Parse and score a Donghaeng Lottery 6/45 QR URL or raw payload.
+         */
+        post: operations["scanQrTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Check Manual
+         * @description Score manually entered games against official draw results.
+         */
+        post: operations["checkManualTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/picks/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Generate Picks
+         * @description Generate 1..5 recommended games instantaneously with zero heavy deps.
+         */
+        post: operations["generatePicks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Ledger Summary
+         * @description Return purchased spend, after-tax prize, ROI, and watch-only count.
+         */
+        get: operations["getLedgerSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Ledger Entries
+         * @description List the caller's ledger entries with lazy auto-scoring for newly drawn rounds.
+         */
+        get: operations["listLedgerEntries"];
+        put?: never;
+        /**
+         * Post Ledger Entry
+         * @description Save a QR ticket, recommended pick set, or manual games directly into the ledger.
+         */
+        post: operations["createLedgerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Ledger Sync
+         * @description Idempotently sync guest localStorage ledger entries into the user account.
+         */
+        post: operations["syncLedgerEntries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Ledger Entry Route
+         * @description Delete an owned ledger entry.
+         */
+        delete: operations["deleteLedgerEntry"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Ledger Entry Route
+         * @description Toggle purchased/claimed flags or update memo on an owned ledger entry.
+         */
+        patch: operations["updateLedgerEntry"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -213,10 +401,181 @@ export interface components {
             expires_in: number;
             user: components["schemas"]["UserProfileResponse"];
         };
+        /** DrawResponse */
+        DrawResponse: {
+            /** Round */
+            round: number;
+            /**
+             * Drawn On
+             * Format: date
+             */
+            drawn_on: string;
+            /** Numbers */
+            numbers: number[];
+            /** Bonus */
+            bonus: number;
+            /** First Prize Amount */
+            first_prize_amount: number | null;
+            /** First Prize Net Amount */
+            first_prize_net_amount: number | null;
+            /** First Winners */
+            first_winners: number | null;
+            /** Second Prize Amount */
+            second_prize_amount: number | null;
+            /** Third Prize Amount */
+            third_prize_amount: number | null;
+            /** Total Sales */
+            total_sales: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LatestDrawResponse */
+        LatestDrawResponse: {
+            latest: components["schemas"]["DrawResponse"] | null;
+            /** Total Rounds */
+            total_rounds: number;
+            /** Next Round */
+            next_round: number;
+            /**
+             * Next Draw At
+             * Format: date-time
+             */
+            next_draw_at: string;
+        };
+        /** LedgerCreateRequest */
+        LedgerCreateRequest: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "qr" | "pick" | "manual";
+            /** Qr Payload */
+            qr_payload?: string | null;
+            /** Round */
+            round?: number | null;
+            /** Games */
+            games?: components["schemas"]["ManualGameInput"][] | null;
+            /**
+             * Is Purchased
+             * @default true
+             */
+            is_purchased: boolean;
+            /** Memo */
+            memo?: string | null;
+            /** Client Entry Id */
+            client_entry_id?: string | null;
+        };
+        /** LedgerEntryResponse */
+        LedgerEntryResponse: {
+            /** Id */
+            id: number;
+            /** Round */
+            round: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "qr" | "pick" | "manual";
+            /** Is Qr Verified */
+            is_qr_verified: boolean;
+            /** Is Purchased */
+            is_purchased: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "won" | "lost";
+            /** Drawn On */
+            drawn_on: string | null;
+            /**
+             * Scheduled Draw Date
+             * Format: date
+             */
+            scheduled_draw_date: string;
+            /** Claim Deadline */
+            claim_deadline: string | null;
+            /** Is Claimed */
+            is_claimed: boolean;
+            /** Memo */
+            memo: string | null;
+            /** Game Count */
+            game_count: number;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Best Rank */
+            best_rank: number | null;
+            /** Win Count */
+            win_count: number;
+            /** Winning Numbers */
+            winning_numbers: number[] | null;
+            /** Bonus Number */
+            bonus_number: number | null;
+            /** Games */
+            games: components["schemas"]["ScoredGameResponse"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** LedgerPatchRequest */
+        LedgerPatchRequest: {
+            /** Is Purchased */
+            is_purchased?: boolean | null;
+            /** Is Claimed */
+            is_claimed?: boolean | null;
+            /** Memo */
+            memo?: string | null;
+        };
+        /** LedgerSummaryResponse */
+        LedgerSummaryResponse: {
+            /** Purchased Entries */
+            purchased_entries: number;
+            /** Watch Entries */
+            watch_entries: number;
+            /** Total Games */
+            total_games: number;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Net Profit Krw */
+            net_profit_krw: number;
+            /** Roi Percent */
+            roi_percent: number;
+            /** Win Entries */
+            win_entries: number;
+            /** Pending Entries */
+            pending_entries: number;
+            /** Best Rank */
+            best_rank: number | null;
+        };
+        /** LedgerSyncRequest */
+        LedgerSyncRequest: {
+            /** Entries */
+            entries: components["schemas"]["LedgerCreateRequest"][];
+        };
+        /** LedgerSyncResponse */
+        LedgerSyncResponse: {
+            /** Imported */
+            imported: number;
+            /** Skipped */
+            skipped: number;
+            /** Entries */
+            entries: components["schemas"]["LedgerEntryResponse"][];
         };
         /** LiveResponse */
         LiveResponse: {
@@ -237,6 +596,17 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ManualGameInput */
+        ManualGameInput: {
+            /** Numbers */
+            numbers: number[];
+            /**
+             * Purchase Type
+             * @default manual
+             * @enum {string}
+             */
+            purchase_type: "auto" | "manual" | "semi_auto";
+        };
         /** NicknameCheckResponse */
         NicknameCheckResponse: {
             /** Nickname */
@@ -245,6 +615,52 @@ export interface components {
             available: boolean;
             /** Reason */
             reason?: string | null;
+        };
+        /** PickGameResponse */
+        PickGameResponse: {
+            /** Game Label */
+            game_label: string;
+            /** Numbers */
+            numbers: number[];
+            /** High Count */
+            high_count: number;
+            /** Sum Value */
+            sum_value: number;
+            /** Odd Count */
+            odd_count: number;
+            /** Summary */
+            summary: string;
+        };
+        /** PickGenerateRequest */
+        PickGenerateRequest: {
+            /**
+             * Style
+             * @default balanced
+             * @enum {string}
+             */
+            style: "balanced" | "high" | "random";
+            /**
+             * Count
+             * @default 5
+             */
+            count: number;
+        };
+        /** PickGenerateResponse */
+        PickGenerateResponse: {
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "balanced" | "high" | "random";
+            /** Next Round */
+            next_round: number;
+            /** Games */
+            games: components["schemas"]["PickGameResponse"][];
+        };
+        /** QrScanRequest */
+        QrScanRequest: {
+            /** Payload */
+            payload: string;
         };
         /** ReadyResponse */
         ReadyResponse: {
@@ -269,6 +685,82 @@ export interface components {
             password: string;
             /** Nickname */
             nickname: string;
+        };
+        /** ScoredGameResponse */
+        ScoredGameResponse: {
+            /** Game Label */
+            game_label: string;
+            /**
+             * Purchase Type
+             * @enum {string}
+             */
+            purchase_type: "auto" | "manual" | "semi_auto";
+            /** Numbers */
+            numbers: number[];
+            /** Matched Numbers */
+            matched_numbers: number[];
+            /** Bonus Matched */
+            bonus_matched: boolean;
+            /** Rank */
+            rank: number | null;
+            /** Result Label */
+            result_label: string;
+            /** Gross Prize Krw */
+            gross_prize_krw: number;
+            /** Tax Krw */
+            tax_krw: number;
+            /** Net Prize Krw */
+            net_prize_krw: number;
+            /** Prize Is Estimated */
+            prize_is_estimated: boolean;
+        };
+        /** TicketCheckRequest */
+        TicketCheckRequest: {
+            /** Round */
+            round: number;
+            /** Games */
+            games: components["schemas"]["ManualGameInput"][];
+        };
+        /** TicketCheckResponse */
+        TicketCheckResponse: {
+            /** Round */
+            round: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "won" | "lost";
+            /** Drawn On */
+            drawn_on: string | null;
+            /**
+             * Scheduled Draw Date
+             * Format: date
+             */
+            scheduled_draw_date: string;
+            /** Claim Deadline */
+            claim_deadline: string | null;
+            /** Winning Numbers */
+            winning_numbers: number[] | null;
+            /** Bonus Number */
+            bonus_number: number | null;
+            /** Ticket Fingerprint */
+            ticket_fingerprint: string | null;
+            /** Has Tr Code */
+            has_tr_code: boolean;
+            /** Total Cost Krw */
+            total_cost_krw: number;
+            /** Total Gross Prize Krw */
+            total_gross_prize_krw: number;
+            /** Total Tax Krw */
+            total_tax_krw: number;
+            /** Total Net Prize Krw */
+            total_net_prize_krw: number;
+            /** Best Rank */
+            best_rank: number | null;
+            /** Win Count */
+            win_count: number;
+            /** Games */
+            games: components["schemas"]["ScoredGameResponse"][];
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
@@ -574,6 +1066,359 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLatestDraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestDrawResponse"];
+                };
+            };
+        };
+    };
+    getDrawByRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_no: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scanQrTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkManualTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generatePicks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickGenerateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLedgerSummary: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLedgerEntries: {
+        parameters: {
+            query?: {
+                filter?: "all" | "won" | "pending" | "watch";
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createLedgerEntry: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    syncLedgerEntries: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSyncResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteLedgerEntry: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateLedgerEntry: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryResponse"];
                 };
             };
             /** @description Validation Error */

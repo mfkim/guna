@@ -50,5 +50,6 @@ docker compose exec -T web sh -c "pnpm gen:api && pnpm check && pnpm typecheck &
 - [x] **Step 1**: WSL2 로컬 Docker 환경 구축 (`PostgreSQL 18` + `Python 3.15 슬림 FastAPI` + `Node 26 LTS / React 19 / Vite 8 / Biome v2.6`)
 - [x] **Step 2**: 핵심 **4탭 다이어트 IA**(`홈` · `QR·가계부` · `커뮤니티` · `번호 뽑기`) & **한글 `구` 모노그램 아이콘(시안 B)** 확정
 - [x] **Step 3**: 한글 `구` 벡터 아이콘, 슬림 회원가입/로그인 API(`0001_users_sessions`, Argon2id, HttpOnly Refresh 회전, 실시간 닉네임 확인), 4탭 모바일 셸 & `AuthSheet`/`ProfileSheet`
-- [ ] **Step 4**: 공식 로또 데이터 파이프라인(신규 적재) 및 **QR·가계부** 구현
+- [x] **Step 4**: 공식 로또 데이터 신규 적재(`1~1256회차`), **`번호 뽑기` → 1탭 가계부 저장**(`Dices` 아이콘 교체), **QR·가계부**(카메라/사진/붙여넣기 QR·직접 입력·OMR 1:1 마킹·비로그인 로컬→계정 동기화), `홈` 카운트다운·최신 당첨번호·가계부 요약
+- [ ] **Step 5**: **커뮤니티** (인기글·당첨 인증 피드·주간 예측 배틀)
 - [ ] **최종**: GCP 운영 환경 이관 및 배포
