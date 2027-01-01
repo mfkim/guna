@@ -1,11 +1,11 @@
-import createClient, { type Middleware } from "openapi-fetch";
+import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 
-export interface ProblemDetail {
+export interface ProblemDetails {
   type?: string;
-  title?: string;
-  status?: number;
-  detail?: string;
+  title: string;
+  status: number;
+  detail: string;
   instance?: string;
 }
 
@@ -13,42 +13,18 @@ export class ApiProblemError extends Error {
   readonly status: number;
   readonly title: string;
   readonly detail: string;
-  readonly problemType: string;
 
-  constructor(problem: ProblemDetail, fallbackStatus: number) {
-    const title = problem.title ?? `HTTP ${fallbackStatus}`;
-    const detail = problem.detail ?? "요청을 처리하는 중 오류가 발생했습니다.";
-    super(`${title}: ${detail}`);
+  constructor(problem: ProblemDetails) {
+    super(problem.detail || problem.title);
     this.name = "ApiProblemError";
-    this.status = problem.status ?? fallbackStatus;
-    this.title = title;
-    this.detail = detail;
-    this.problemType = problem.type ?? "about:blank";
+    this.status = problem.status;
+    this.title = problem.title;
+    this.detail = problem.detail;
   }
 }
 
-// Access tokens stay strictly in memory (HttpOnly cookie handles session persistence).
-let memoryAccessToken: string | null = null;
-
-export function setAccessToken(token: string | null): void {
-  memoryAccessToken = token;
-}
-
-export function getAccessToken(): string | null {
-  return memoryAccessToken;
-}
-
-const authMiddleware: Middleware = {
-  onRequest({ request }) {
-    if (memoryAccessToken && !request.headers.has("Authorization")) {
-      request.headers.set("Authorization", `Bearer ${memoryAccessToken}`);
-    }
-    return request;
-  },
-};
-
 const resolvedBaseUrl =
-  typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
+  typeof window !== "undefined" && window.location?.origin
     ? window.location.origin
     : "http://localhost";
 
@@ -58,19 +34,17 @@ export const api = createClient<paths>({
   fetch: (request) => globalThis.fetch(request),
 });
 
-api.use(authMiddleware);
-
-export function unwrap<T>(result: {
-  data?: T;
-  error?: unknown;
-  response: Response;
-}): T {
-  if (result.error !== undefined || !result.response.ok || result.data === undefined) {
-    const problem =
-      typeof result.error === "object" && result.error !== null
-        ? (result.error as ProblemDetail)
-        : {};
-    throw new ApiProblemError(problem, result.response.status);
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+  if (result.error !== undefined || !result.response.ok) {
+    const err = result.error as Partial<ProblemDetails> | undefined;
+    throw new ApiProblemError({
+      status: err?.status ?? result.response.status,
+      title: err?.title ?? result.response.statusText ?? "요청 오류",
+      detail: err?.detail ?? "서버 요청을 처리하지 못했습니다.",
+    });
+  }
+  if (result.data === undefined) {
+    throw new Error("서버 응답 본문이 비어 있습니다.");
   }
   return result.data;
 }

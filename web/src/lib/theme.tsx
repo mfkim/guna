@@ -1,83 +1,58 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
 
 interface ThemeContextValue {
   mode: ThemeMode;
   resolved: "light" | "dark";
-  setMode: (mode: ThemeMode) => void;
+  setMode: (next: ThemeMode) => void;
   toggle: () => void;
 }
 
 const STORAGE_KEY = "guna_theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function resolveTheme(mode: ThemeMode): "light" | "dark" {
+  if (mode === "light" || mode === "dark") return mode;
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return "light";
+}
+
 function readStoredMode(): ThemeMode {
   try {
-    const val = window.localStorage.getItem(STORAGE_KEY);
-    if (val === "light" || val === "dark" || val === "system") {
-      return val;
-    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === "light" || raw === "dark" || raw === "system") return raw;
   } catch {
     // ignore storage errors
   }
   return "light";
 }
 
-function resolveMode(mode: ThemeMode): "light" | "dark" {
-  if (mode === "light" || mode === "dark") return mode;
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  return "light";
-}
-
-function applyTheme(resolved: "light" | "dark") {
-  document.documentElement.classList.toggle("dark", resolved === "dark");
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute("content", resolved === "dark" ? "#0F1115" : "#F4F6F9");
-  }
-}
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() =>
     typeof window === "undefined" ? "light" : readStoredMode(),
   );
-  const [resolved, setResolved] = useState<"light" | "dark">(() => resolveMode(mode));
+  const [resolved, setResolved] = useState<"light" | "dark">(() => resolveTheme(mode));
 
-  const setMode = useCallback((next: ThemeMode) => {
-    setModeState(next);
+  useEffect(() => {
+    const next = resolveTheme(mode);
+    setResolved(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", next === "dark" ? "#0F1115" : "#F4F6F9");
+    }
     try {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      window.localStorage.setItem(STORAGE_KEY, mode);
     } catch {
       // ignore storage errors
     }
-    const nextResolved = resolveMode(next);
-    setResolved(nextResolved);
-    applyTheme(nextResolved);
-  }, []);
-
-  const toggle = useCallback(() => {
-    setMode(resolved === "dark" ? "light" : "dark");
-  }, [resolved, setMode]);
-
-  useEffect(() => {
-    const nextResolved = resolveMode(mode);
-    setResolved(nextResolved);
-    applyTheme(nextResolved);
-
-    if (mode !== "system" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const listener = (ev: MediaQueryListEvent) => {
-      const r = ev.matches ? "dark" : "light";
-      setResolved(r);
-      applyTheme(r);
-    };
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
   }, [mode]);
+
+  const setMode = (next: ThemeMode) => setModeState(next);
+  const toggle = () => setModeState(resolved === "dark" ? "light" : "dark");
 
   return (
     <ThemeContext.Provider value={{ mode, resolved, setMode, toggle }}>
@@ -88,8 +63,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    throw new Error("useTheme must be used inside ThemeProvider");
-  }
+  if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
   return ctx;
 }

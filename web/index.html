@@ -8,39 +8,15 @@
     />
     <meta
       name="description"
-      content="찍으면 기록되고, 당첨되면 배지가 되는 내 손안의 로또 가계부 구나(guna). QR 당첨 확인, 세후 실수령액, ROI, 독식 지수, 타임머신을 한곳에서."
+      content="찍으면 기록되고, 당첨되면 배지가 되는 구나."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="구나 (guna)" />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:title" content="구나 (guna) · 찍으면 기록되는 내 손안의 로또 가계부" />
-    <meta
-      property="og:description"
-      content="QR 3초 당첨확인 · 세후 실수령액 · 사주/오행 럭키 스튜디오 · 주간 예측 배틀 · 단톡방 로또 팟"
-    />
-    <meta property="og:image" content="/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="구나 (guna) · 찍으면 기록되는 내 손안의 로또 가계부" />
-    <meta
-      name="twitter:description"
-      content="QR 3초 당첨확인 · 세후 실수령액 · 사주/오행 럭키 스튜디오 · 주간 예측 배틀 · 단톡방 로또 팟"
-    />
-    <meta name="twitter:image" content="/og-image.png" />
     <meta name="theme-color" content="#F4F6F9" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="구나" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>구나 (guna) · 찍으면 기록되는 내 손안의 로또 가계부</title>
+    <title>구나</title>
     <script>
       (() => {
         try {
           const saved = localStorage.getItem("guna_theme") || "light";
-          const prefersDark =
-            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
           const isDark = saved === "dark" || (saved === "system" && prefersDark);
           document.documentElement.classList.toggle("dark", isDark);
           const meta = document.querySelector('meta[name="theme-color"]');

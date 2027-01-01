@@ -2,7 +2,7 @@ version: 2
 
 updates:
   - package-ecosystem: uv
-    directory: /
+    directory: /api
     target-branch: "main"
     open-pull-requests-limit: 2
     schedule:
@@ -11,7 +11,7 @@ updates:
       time: "09:00"
       timezone: Asia/Seoul
     groups:
-      uv-minor-and-patch:
+      api-minor-and-patch:
         patterns:
           - "*"
         update-types:
@@ -19,7 +19,7 @@ updates:
           - patch
     labels:
       - dependencies
-      - backend
+      - api
 
   - package-ecosystem: npm
     directory: /web
@@ -31,7 +31,7 @@ updates:
       time: "09:00"
       timezone: Asia/Seoul
     groups:
-      npm-minor-and-patch:
+      web-minor-and-patch:
         patterns:
           - "*"
         update-types:
@@ -39,41 +39,7 @@ updates:
           - patch
     labels:
       - dependencies
-      - frontend
-
-  - package-ecosystem: docker
-    directory: /deploy/api
-    target-branch: "main"
-    open-pull-requests-limit: 1
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Seoul
-    groups:
-      docker-api:
-        patterns:
-          - "*"
-    labels:
-      - dependencies
-      - infra
-
-  - package-ecosystem: docker
-    directory: /deploy/web
-    target-branch: "main"
-    open-pull-requests-limit: 1
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Seoul
-    groups:
-      docker-web:
-        patterns:
-          - "*"
-    labels:
-      - dependencies
-      - infra
+      - web
 
   - package-ecosystem: github-actions
     directory: /

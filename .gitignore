@@ -1,3 +1,13 @@
+# Secrets & local env
+.env
+.env.local
+.env.prod
+.env.gcp
+.env.gcp.local
+.env.*.local
+backups/
+
+# Python / uv
 .venv/
 __pycache__/
 *.pyc
@@ -6,15 +16,13 @@ __pycache__/
 .coverage
 htmlcov/
 dist/
-# 주간 수집 스냅샷은 로컬 감사용 (재현 가능). baseline_*.json 과 processed CSV 는 커밋한다.
-data/raw/snapshots/
-.env
-.env.prod
-.env.gcp
-.env.gcp.local
-.env.*.local
-backups/
-.pnpm-store/
+
+# Node / pnpm / Vite
 web/node_modules/
 web/dist/
 web/.vite/
+.pnpm-store/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
