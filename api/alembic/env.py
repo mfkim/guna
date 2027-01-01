@@ -7,6 +7,7 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from guna_api import models as _models  # noqa: F401
 from guna_api.config import get_settings
 from guna_api.db import Base
 

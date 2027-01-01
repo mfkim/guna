@@ -48,6 +48,7 @@ docker compose exec -T web sh -c "pnpm gen:api && pnpm check && pnpm typecheck &
 
 - [x] **Step 0**: `archive/v1` 태그 박제 및 `v2/rebuild` 완전 초기화
 - [x] **Step 1**: WSL2 로컬 Docker 환경 구축 (`PostgreSQL 18` + `Python 3.15 슬림 FastAPI` + `Node 26 LTS / React 19 / Vite 8 / Biome v2.6`)
-- [ ] **Step 2**: 핵심 UX/IA 다이어트, 새 아이콘 시안 확정, 첫 화면·인증 플로우 설계
-- [ ] **Step 3~**: 기능별 구현 및 로컬 브라우저 직접 검증
+- [x] **Step 2**: 핵심 **4탭 다이어트 IA**(`홈` · `QR·가계부` · `커뮤니티` · `번호 뽑기`) & **한글 `구` 모노그램 아이콘(시안 B)** 확정
+- [x] **Step 3**: 한글 `구` 벡터 아이콘, 슬림 회원가입/로그인 API(`0001_users_sessions`, Argon2id, HttpOnly Refresh 회전, 실시간 닉네임 확인), 4탭 모바일 셸 & `AuthSheet`/`ProfileSheet`
+- [ ] **Step 4**: 공식 로또 데이터 파이프라인(신규 적재) 및 **QR·가계부** 구현
 - [ ] **최종**: GCP 운영 환경 이관 및 배포

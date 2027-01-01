@@ -23,19 +23,23 @@
 - **단계별 현황**:
   - ✅ **Step 0**: `archive/v1` 태그 박제, `v2/rebuild` 브랜치 생성, 구 코드/데이터/PG 19 볼륨 완전 초기화 (`.env.gcp` 보존)
   - ✅ **Step 1**: WSL2 로컬 Docker 풀스택 환경 구축 — **PostgreSQL 18 (`postgres:18-alpine`)** + **슬림 FastAPI (Python 3.15 + `uv`)** + **React 19 / TypeScript 5.9 / Vite 8 / Tailwind v4 / Biome v2.6 / Vitest 4 (Node 26 LTS + `pnpm 10`)**, `/health/live`·`/health/ready`·OpenAPI 계약 동기화·CI 워크플로 정비
-  - 🔜 **Step 2 (다음 작업)**: v2 핵심 UX/IA 재설계, 새 브랜드 아이콘 시안 확정, 첫 도메인(인증/유저) 설계
+  - ✅ **Step 2**: 핵심 **4탭 다이어트 IA**(`홈` · `QR·가계부` · `커뮤니티` · `번호 뽑기`) & **한글 `구` 모노그램 아이콘(시안 B)** 확정
+  - ✅ **Step 3**: 한글 `구` 벡터 아이콘(`web/public/icon.svg`, `manifest.webmanifest`), Alembic `0001_users_sessions`(`users`, `refresh_tokens`), 슬림 인증/회원가입 API(`/api/v1/auth/*`, `/api/v1/users/me` — Argon2id + Rotating HttpOnly Refresh Cookie + 실시간 닉네임 중복 검사 + 서버 설정 기반 소셜 버튼 노출), 4탭 모바일 셸 & `AuthSheet`/`ProfileSheet` (`16px` 고정, 비밀번호 보기 토글, 랜덤 닉네임 추천, 라이트/다크/시스템 전환) — 백엔드 `alembic check`/`ruff`/`ty`/`pytest` **7 passed (97.32%)**, 프론트엔드 `biome`/`tsc`/`vitest` **2 passed**/`vite build` (**`242ms`**)
+  - 🔜 **Step 4 (다음 작업)**: 공식 로또 데이터 수집 파이프라인(신규 적재) + **QR·가계부** 핵심 구현
 
 ## 3. 저장소 구조
 
 ```text
-api/            # 슬림 FastAPI (Python 3.15, uv, SQLAlchemy 2 async, Alembic, psycopg 3)
-  src/guna_api/ # config.py, db.py, errors.py, main.py, cli.py, routers/health.py
-  alembic/      # DB 마이그레이션 (비동기)
+api/            # 슬림 FastAPI (Python 3.15, uv, SQLAlchemy 2 async, Alembic, psycopg 3, Argon2id, PyJWT)
+  src/guna_api/ # config.py, db.py, models.py, security.py, deps.py, errors.py, schemas_auth.py, service_auth.py, main.py, cli.py, routers/{health,auth,users}.py
+  alembic/      # DB 마이그레이션 (현재 HEAD: 0001_users_sessions)
   tests/        # pytest (브랜치 커버리지 >= 95%)
   openapi.json  # 자동 생성 OpenAPI 스키마
 web/            # React 19 + TypeScript 5.9 + Vite 8 + Tailwind v4 + Biome v2.6 + Vitest 4
-  src/api/      # openapi-fetch 클라이언트 & schema.d.ts (openapi-typescript 자동 생성)
-  src/lib/      # theme.tsx (라이트 기본 + 다크 전환)
+  public/       # icon.svg (한글 '구' 모노그램), manifest.webmanifest
+  src/api/      # openapi-fetch 클라이언트 (Bearer 미들웨어) & schema.d.ts
+  src/components/ # AuthSheet.tsx, ProfileSheet.tsx
+  src/lib/      # theme.tsx, auth.tsx
 docker/         # PostgreSQL 18 초기화 스크립트 (guna_test 자동 생성)
 compose.yaml    # WSL2 원커맨드 로컬 개발 환경 (db + api + web)
 ```

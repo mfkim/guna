@@ -23,6 +23,16 @@ export class ApiProblemError extends Error {
   }
 }
 
+let inMemoryAccessToken: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  inMemoryAccessToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return inMemoryAccessToken;
+}
+
 const resolvedBaseUrl =
   typeof window !== "undefined" && window.location?.origin
     ? window.location.origin
@@ -32,6 +42,15 @@ export const api = createClient<paths>({
   baseUrl: resolvedBaseUrl,
   credentials: "include",
   fetch: (request) => globalThis.fetch(request),
+});
+
+api.use({
+  onRequest({ request }) {
+    if (inMemoryAccessToken) {
+      request.headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+    }
+    return request;
+  },
 });
 
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
